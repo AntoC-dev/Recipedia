@@ -180,6 +180,17 @@ describe('CustomImage component behavior', () => {
     expect(getByTestId('Test::Image').props.recyclingKey).toBe(dummyUri);
   });
 
+  it('fades in uncached images but skips the fade on any cache hit', async () => {
+    const { getByTestId } = await render(<CustomImage uri={dummyUri} testID={ID} />);
+
+    expect(getByTestId('Test::Image').props.transition).toEqual({
+      duration: 200,
+      effect: 'cross-dissolve',
+      timing: 'ease-out',
+      skipOnCacheHit: 'all',
+    });
+  });
+
   it('shows placeholder icon from Icons', async () => {
     const { getByTestId } = await render(<CustomImage testID={ID} />);
 
