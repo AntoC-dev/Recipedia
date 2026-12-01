@@ -197,4 +197,32 @@ describe('CustomImage component behavior', () => {
     const placeholder = getByTestId('Test::Placeholder::Source');
     expect(placeholder.props.children).toBe('image-off-outline');
   });
+
+  it('scales the placeholder icon to the image size when size is provided', async () => {
+    const { getByTestId } = await render(<CustomImage size={100} testID={ID} />);
+
+    expect(getByTestId('Test::Placeholder').props.size).toBe(40);
+  });
+
+  it('uses the default placeholder icon size when no size is provided', async () => {
+    const { getByTestId } = await render(<CustomImage testID={ID} />);
+
+    expect(getByTestId('Test::Placeholder').props.size).toBe(24);
+  });
+
+  it('clears the error placeholder when the uri changes after a failed load', async () => {
+    const { getByTestId, queryByTestId, rerender } = await render(
+      <CustomImage uri={dummyUri} testID={ID} />
+    );
+
+    await act(() => {
+      getByTestId('Test::Image').props.onError({ nativeEvent: { error: 'error' } });
+    });
+    expect(queryByTestId('Test::Placeholder')).toBeTruthy();
+
+    await rerender(<CustomImage uri='dummy://other-uri' testID={ID} />);
+
+    expect(queryByTestId('Test::Placeholder')).toBeNull();
+    expect(getByTestId('Test::Image')).toHaveStyle({ opacity: 1 });
+  });
 });
