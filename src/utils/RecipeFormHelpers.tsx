@@ -159,21 +159,25 @@ interface FieldInputT extends BaseFieldInput {
 /** Input of {@link buildRecipeImageProps}: the current image URI plus the shared field inputs */
 export interface RecipeImagePropsInput extends BaseFieldInput {
   recipeImage: string;
+  /** Crops the current image */
+  onCrop?: () => void;
 }
 
 /**
  * Builds props for RecipeImage component based on current mode
  *
- * @param input - Stack mode and current image URI
+ * @param input - Stack mode, current image URI and optional crop callback
  * @returns Props object for RecipeImage component, with the mode's overlay button config
  */
 export function buildRecipeImageProps({
   stackMode,
   recipeImage,
+  onCrop,
 }: RecipeImagePropsInput): RecipeImageProps {
   return {
     imgUri: recipeImage,
     overlayButton: IMAGE_BUTTON_CONFIG[stackMode],
+    onCrop,
   };
 }
 

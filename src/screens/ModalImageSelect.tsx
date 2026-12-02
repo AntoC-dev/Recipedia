@@ -56,7 +56,7 @@
  * ```
  */
 
-import { pickImage, takePhoto } from '@utils/ImagePicker';
+import { pickAndCropImage, pickImage, takePhoto } from '@utils/ImagePicker';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { HorizontalList } from '@components/molecules/HorizontalList';
@@ -79,7 +79,7 @@ export type ModalImageSelectProps = {
   onDismissFunction: () => void;
   /** Callback function called when a new image is captured/selected and should be added to the array */
   onImagesUpdated: (imageUri: string) => void;
-  /** When true, camera/gallery picks immediately trigger onSelectFunction (edit mode) */
+  /** When true, camera/gallery picks are cropped then immediately trigger onSelectFunction (edit mode) */
   autoSelect?: boolean;
 };
 
@@ -120,7 +120,7 @@ export function ModalImageSelect({
    * Uses the ImagePicker utility to select an image and processes the result
    */
   async function pickImageInModal() {
-    callSetSelectedImageWithUri(await pickImage(colors));
+    callSetSelectedImageWithUri(await (autoSelect ? pickAndCropImage(colors) : pickImage(colors)));
   }
 
   /**

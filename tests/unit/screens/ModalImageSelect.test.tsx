@@ -6,10 +6,7 @@ import { ModalImageSelect, ModalImageSelectProps } from '@screens/ModalImageSele
 
 jest.mock('@utils/i18n', () => require('@mocks/utils/i18n-mock').i18nMock());
 
-jest.mock('@utils/ImagePicker', () => ({
-  pickImage: jest.fn(),
-  takePhoto: jest.fn(),
-}));
+jest.mock('@utils/ImagePicker', () => require('@mocks/utils/ImagePicker-mock').imagePickerMock());
 
 jest.mock('@components/molecules/HorizontalList', () => ({
   HorizontalList: require('@mocks/components/molecules/HorizontalList-mock').horizontalListMock,
@@ -22,6 +19,7 @@ jest.mock('@components/atomic/RoundButton', () => ({
 describe('ModalImageSelect Screen', () => {
   const mockPickImage = ImagePicker.pickImage as jest.Mock;
   const mockTakePhoto = ImagePicker.takePhoto as jest.Mock;
+  const mockPickAndCropImage = ImagePicker.pickAndCropImage as jest.Mock;
 
   const sampleImages = ['file:///image1.jpg', 'file:///image2.png', 'file:///image3.jpeg'];
 
@@ -438,17 +436,29 @@ describe('ModalImageSelect Screen', () => {
       expect(props.onSelectFunction).toHaveBeenCalledWith('file:///auto-photo.jpg');
     });
 
-    test('gallery pick with autoSelect=true calls both onImagesUpdated and onSelectFunction', async () => {
-      mockPickImage.mockResolvedValue('file:///auto-gallery.jpg');
+    test('gallery pick with autoSelect=true commits the cropped pick once', async () => {
+      mockPickAndCropImage.mockResolvedValue('file:///auto-gallery-cropped.jpg');
 
       const props = { ...defaultProps, autoSelect: true };
       const { getByTestId } = await renderModalImageSelect(props);
 
       await fireEvent.press(getByTestId('Modal::Gallery::RoundButton::OnPressFunction'));
-      await Promise.resolve();
 
-      expect(props.onImagesUpdated).toHaveBeenCalledWith('file:///auto-gallery.jpg');
-      expect(props.onSelectFunction).toHaveBeenCalledWith('file:///auto-gallery.jpg');
+      expect(mockPickImage).not.toHaveBeenCalled();
+      expect(props.onImagesUpdated).toHaveBeenCalledWith('file:///auto-gallery-cropped.jpg');
+      expect(props.onSelectFunction).toHaveBeenCalledTimes(1);
+      expect(props.onSelectFunction).toHaveBeenCalledWith('file:///auto-gallery-cropped.jpg');
+    });
+
+    test('gallery pick without autoSelect is not cropped', async () => {
+      mockPickImage.mockResolvedValue('file:///raw-gallery.jpg');
+
+      const { getByTestId } = await renderModalImageSelect(defaultProps);
+
+      await fireEvent.press(getByTestId('Modal::Gallery::RoundButton::OnPressFunction'));
+
+      expect(mockPickAndCropImage).not.toHaveBeenCalled();
+      expect(defaultProps.onImagesUpdated).toHaveBeenCalledWith('file:///raw-gallery.jpg');
     });
 
     test('autoSelect=true: onImagesUpdated is called before onSelectFunction', async () => {
@@ -504,19 +514,6 @@ describe('ModalImageSelect Screen', () => {
       expect(props.onImagesUpdated).not.toHaveBeenCalled();
     });
 
-    test('gallery pick with autoSelect=true calls onSelectFunction with exact picked URI', async () => {
-      mockPickImage.mockResolvedValue('file:///exact-uri.png');
-
-      const props = { ...defaultProps, autoSelect: true };
-      const { getByTestId } = await renderModalImageSelect(props);
-
-      await fireEvent.press(getByTestId('Modal::Gallery::RoundButton::OnPressFunction'));
-      await Promise.resolve();
-
-      expect(props.onSelectFunction).toHaveBeenCalledTimes(1);
-      expect(props.onSelectFunction).toHaveBeenCalledWith('file:///exact-uri.png');
-    });
-
     test('empty URI with autoSelect=true triggers neither callback', async () => {
       mockTakePhoto.mockResolvedValue('');
 
@@ -531,7 +528,7 @@ describe('ModalImageSelect Screen', () => {
     });
 
     test('gallery empty URI with autoSelect=true triggers neither callback', async () => {
-      mockPickImage.mockResolvedValue('');
+      mockPickAndCropImage.mockResolvedValue('');
 
       const props = { ...defaultProps, autoSelect: true };
       const { getByTestId } = await renderModalImageSelect(props);

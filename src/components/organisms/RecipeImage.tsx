@@ -31,7 +31,7 @@ import { StyleSheet, View } from 'react-native';
 import React from 'react';
 import { recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
 import { useRecipeDialogs } from '@context/RecipeDialogsContext';
-import { IconName } from '@assets/Icons';
+import { IconName, Icons } from '@assets/Icons';
 import { CustomImage } from '@components/atomic/CustomImage';
 import { RoundButton } from '@components/atomic/RoundButton';
 import { padding, screenHeight } from '@styles/spacing';
@@ -51,6 +51,8 @@ export type RecipeImageProps = {
   imgUri: string;
   /** Optional overlay button; its label is shown below the button only when no image is displayed */
   overlayButton?: ImageButtonConfig;
+  /** Crop action for the current image, shown next to the overlay button only while an image is displayed */
+  onCrop?: () => void;
 };
 
 /**
@@ -59,7 +61,8 @@ export type RecipeImageProps = {
  * @param props - The component props
  * @returns JSX element representing a recipe image with dynamic overlay button
  */
-export function RecipeImage({ imgUri, overlayButton }: RecipeImageProps) {
+export function RecipeImage({ imgUri, overlayButton, onCrop }: RecipeImageProps) {
+  const { t } = useI18n();
   const [validUri, setValidUri] = React.useState(imgUri.length > 0);
 
   const imageTestID = 'RecipeImage';
@@ -76,6 +79,15 @@ export function RecipeImage({ imgUri, overlayButton }: RecipeImageProps) {
       />
       {overlayButton ? (
         <View style={validUri ? styles.topRightButtonContainer : styles.centerButtonContainer}>
+          {validUri && onCrop ? (
+            <RoundButton
+              testID={imageTestID + '::Crop'}
+              icon={Icons.cropIcon}
+              onPressFunction={onCrop}
+              label={t('recipe.roundButton.crop')}
+              hideLabel
+            />
+          ) : null}
           <ImageOverlayButton testID={imageTestID} config={overlayButton} hideLabel={validUri} />
         </View>
       ) : null}
@@ -118,6 +130,8 @@ const styles = StyleSheet.create({
   },
   topRightButtonContainer: {
     position: 'absolute',
+    flexDirection: 'row',
+    gap: padding.small,
     top: padding.small,
     right: padding.small,
   },

@@ -135,6 +135,27 @@ describe('RecipeEdit', () => {
       expect(mockDispatch).not.toHaveBeenCalled();
     });
 
+    test('cropping the current image arms the discard guard', async () => {
+      const { getByTestId } = await renderRoute(mockRouteEdit);
+
+      await fireEvent.press(getByTestId('RecipeImage::Crop'));
+
+      await waitFor(() => {
+        expect(isPreventRemoveArmed()).toBe(true);
+      });
+    });
+
+    test('picking a new image arms the discard guard', async () => {
+      const { getByTestId } = await renderRoute(mockRouteEdit);
+
+      await fireEvent.press(getByTestId('RecipeImage::OpenModal'));
+      await fireEvent.press(getByTestId('ModalImageSelect::Select'));
+
+      await waitFor(() => {
+        expect(isPreventRemoveArmed()).toBe(true);
+      });
+    });
+
     test('deleting a preparation step arms the discard guard', async () => {
       const { getByTestId } = await renderRoute(mockRouteEdit);
 

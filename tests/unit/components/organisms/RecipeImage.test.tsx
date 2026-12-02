@@ -2,7 +2,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 import { ImageButtonConfig, RecipeImage } from '@components/organisms/RecipeImage';
 import React from 'react';
 import { recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
-import { IconName } from '@assets/Icons';
+import { IconName, Icons } from '@assets/Icons';
 import {
   IMAGE_MODAL_TARGET_TEST_ID,
   renderWithRecipeDialogs,
@@ -263,6 +263,46 @@ describe('RecipeImage Component', () => {
 
       await unmount();
     }
+  });
+
+  describe('crop button', () => {
+    test('is shown next to the overlay button when an image is displayed', async () => {
+      const onCrop = jest.fn();
+      const { getByTestId } = await renderRecipeImage({ onCrop });
+
+      expect(getByTestId('RecipeImage::Crop::RoundButton::Icon')).toHaveTextContent(Icons.cropIcon);
+      expect(getByTestId('RecipeImage::Crop::RoundButton::Label')).toHaveTextContent(
+        'recipe.roundButton.crop'
+      );
+      expect(getByTestId('RecipeImage::Crop::RoundButton::HideLabel')).toHaveTextContent('true');
+    });
+
+    test('calls onCrop when pressed', async () => {
+      const onCrop = jest.fn();
+      const { getByTestId } = await renderRecipeImage({ onCrop });
+
+      await fireEvent.press(getByTestId('RecipeImage::Crop::RoundButton::OnPressFunction'));
+
+      expect(onCrop).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([
+      ['without onCrop', {}],
+      ['when there is no image', { imgUri: emptyImageUri, onCrop: jest.fn() }],
+      ['without an overlay button', { overlayButton: undefined, onCrop: jest.fn() }],
+    ])('is hidden %s', async (_case, props) => {
+      const { queryByTestId } = await renderRecipeImage(props);
+
+      expect(queryByTestId('RecipeImage::Crop::RoundButton::Icon')).toBeNull();
+    });
+
+    test('disappears when the image fails to load', async () => {
+      const { getByTestId, queryByTestId } = await renderRecipeImage({ onCrop: jest.fn() });
+
+      await simulateImageLoadError(getByTestId);
+
+      expect(queryByTestId('RecipeImage::Crop::RoundButton::Icon')).toBeNull();
+    });
   });
 
   test('maintains component stability during prop changes', async () => {

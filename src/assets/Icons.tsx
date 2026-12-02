@@ -51,6 +51,7 @@ export const Icons = {
   scanImageIcon: 'line-scan',
   backIcon: 'keyboard-backspace',
   pencilIcon: 'pencil',
+  cropIcon: 'crop',
   exportIcon: 'export',
   rotateIcon: 'rotate-right',
   flipHorizontalIcon: 'flip-horizontal',

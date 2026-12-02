@@ -274,6 +274,16 @@ describe('RecipeFormHelpers', () => {
       });
       expect(result.overlayButton?.icon).toBe(Icons.cameraIcon);
     });
+
+    test('forwards onCrop', () => {
+      const onCrop = jest.fn();
+      const result = buildRecipeImageProps({
+        stackMode: recipeStateType.edit,
+        recipeImage: 'image.jpg',
+        onCrop,
+      });
+      expect(result.onCrop).toBe(onCrop);
+    });
   });
 
   describe('buildRecipeTitleProps', () => {

@@ -25,6 +25,7 @@ export default {
     newStep: 'New step',
     newIngredient: 'New ingredient',
     photo: 'Photo',
+    crop: 'Crop',
     scanNames: 'Scan names',
     scanQuantities: 'Scan quantities',
   },

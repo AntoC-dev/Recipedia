@@ -22,3 +22,8 @@ appId: "com.recipedia"
     when:
       platform: iOS
     label: "Select most recent photo from gallery on iOS"
+- runFlow:
+    file: "../adding/ocr/iOS/validateWithoutCropping.yaml"
+    when:
+      platform: iOS
+    label: "Validate the gallery pick in the cropper on iOS"

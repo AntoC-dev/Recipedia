@@ -25,6 +25,7 @@ export default {
     newStep: 'Nouvelle étape',
     newIngredient: 'Nouvel ingrédient',
     photo: 'Photo',
+    crop: 'Recadrer',
     scanNames: 'Scanner les noms',
     scanQuantities: 'Scanner les quantités',
   },
