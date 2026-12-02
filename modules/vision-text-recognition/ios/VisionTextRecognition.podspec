@@ -21,5 +21,12 @@ Pod::Spec.new do |s|
 
   s.dependency 'ExpoModulesCore'
 
+  s.test_spec 'Tests' do |t|
+    t.source_files = 'Tests/**/*.swift'
+    # The test bundle links the static ReactCodegen library, which needs libc++.
+    t.libraries = 'c++'
+    t.pod_target_xcconfig = strict_swift
+  end
+
   install_modules_dependencies(s)
 end

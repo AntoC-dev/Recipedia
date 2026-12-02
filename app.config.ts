@@ -160,6 +160,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       './plugins/withMlKitTelemetryDisabled',
       './plugins/withGradleBuildCache',
       './plugins/withGwpAsanDisabled',
+      ...(process.env.EXPO_NATIVE_MODULE_TESTS === '1' ? ['./plugins/withNativeModuleTests'] : []),
     ],
     extra: {
       eas: {

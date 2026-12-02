@@ -72,6 +72,21 @@ In CI, pytest runs in the `python-unit-tests` job of `build-test.yml` (gates the
 
 ---
 
+## Swift tests (iOS native modules)
+
+- `modules/vision-text-recognition/ios/Tests`: podspec `Tests` test spec. `plugins/withNativeModuleTests.js` adds it to the Podfile only when `EXPO_NATIVE_MODULE_TESTS=1`, so app builds never include it. CI: `swift-tests` job of `build-test.yml`, gating the iOS builds ([ci-setup.md](ci-setup.md#ios-native-tests-swift-tests-job)).
+- Behaviour tests, tolerant of Vision model updates (contains / reading order, never full output): small step numbers read, EXIF orientation, blank image, unreadable file errors, output shape. No skipped tests. Shared helpers (image drawing, line texts) live in `Tests/TestSupport.swift`; recipe card crops are read from `tests/assets` via `#filePath` (no test resources).
+- iOS E2E checks real Vision output.
+
+Run `pnpm run test:native:ios` after touching the module's Swift code or `plugins/withNativeModuleTests.js` (CI runs it before iOS builds). It prebuilds with `EXPO_NATIVE_MODULE_TESTS=1` (with `pod install`), then runs Fastlane `scan` (`brew install fastlane`) on the newest iOS `iPhone 17e` simulator (options in `fastlane/Scanfile`, `brew install xcbeautify`, the formatter that lets scan build the JUnit report `ios/build/test-results/junit.xml`).
+
+### Vision fixtures
+
+- `tests/data/ocrMocks/vision/<card>/<crop>.json`: real Vision output for the recipe card crop in `tests/assets`, frozen as test data for the Jest OCR mocks (`tests/data/ocrMocks`); `visionFixtures.test.ts` checks the shape. Excluded from the EAS upload (`.easignore`) and never imported by `src/`.
+- New crop: on the iOS 26 simulator dev build (never macOS: Vision output differs), temporarily add `console.log(JSON.stringify(recognition))` after `VisionTextRecognitionModule.recognize` in `modules/vision-text-recognition/src/recognizeTextWithVision.ts`, import the crop as in E2E, copy the logged JSON from the Metro terminal, and save it reduced with `jq '{paragraphs: [.paragraphs[] | {text, lines: [.lines[] | {text}]}]}'`.
+
+---
+
 ## E2E tests (Maestro)
 
 Suites are configured in `tests/e2e/{suite}.yaml` and list the cases under `tests/e2e/cases/{feature}/ci/`. Basic usage, from `tests/e2e/`:

@@ -27,6 +27,7 @@ build-test.yml
   e2e-syntax          (no deps; every e2e-tests-* below also needs it)
   install-and-doctor
     ├── bundle-size, reassure-performance, unit-tests-and-coverage, integration-tests
+    ├── swift-tests (gates every iOS job below)
     ├── build-android          ── e2e-tests-android ──┐
     │                              └── e2e-tests-android-performance (waits for the Android matrix)
     ├── build-ios              ── e2e-tests-ios ──────┤
@@ -42,9 +43,10 @@ Pipeline behavior worth knowing:
 
 - Runs are grouped per PR and a new push cancels the in-progress run. `main` runs are never cancelled because `publication.yml` depends on them. `main` re-runs the full pipeline on purpose: branch protection does not require up-to-date branches, so a merge can combine PRs that were never tested together.
 - Fork PRs receive no secrets. They get a secret-free local build (see Builds), skip the performance and production-smoke builds, and run a reduced Android suite list (suites flagged `requiresSecrets` in `.github/e2e-suites.json` are dropped). iOS E2E and the PR comments are skipped for forks.
-- Dependabot PRs skip all iOS, performance and production-smoke jobs.
+- Dependabot PRs skip the iOS builds and E2E, performance and production-smoke jobs.
 - `e2e-syntax` runs `maestro check-syntax` on every flow, case and assert (`pnpm e2e:check-syntax`). Every E2E job needs it, so a malformed flow skips all E2E before any device is booted. Builds don't wait for it.
 - `python-unit-tests` runs the recipe-scraper pytest suite (coverage floor in `modules/recipe-scraper/python/pyproject.toml`) on the Chaquopy Python version (`.python-version`) and adds its results to the PR test summary. Every Android build needs it, so a failure skips them and their E2E. iOS does not run `scraper.py` (it embeds `src/ios/scraperCode.ts`). It runs for forks and Dependabot.
+- `swift-tests` runs the Vision module's Swift tests (`pnpm run test:native:ios`) and adds its results to the PR test summary. Both iOS builds need it, so a failure skips them and iOS E2E. It runs for forks and Dependabot.
 - The `unit-tests-and-coverage` job posts a per-file coverage comment on PRs (75% minimum on changed files, informational only).
 
 ## Code Quality (`quality.yml`)
@@ -62,6 +64,7 @@ After a shared `install` job (caches `node_modules` by `pnpm-lock.yaml` hash), t
 | Security | pnpm audit, fails on `critical` only, comments on the PR |
 | Documentation | `pnpm run docs:build`, zero TypeDoc warnings |
 | Python lint & type check | In `modules/recipe-scraper/python`: `ruff check`, `ruff format --check`, `mypy` |
+| Swift lint | `swift format lint --strict` on `modules/vision-text-recognition/ios` |
 
 ## Builds (`build-app.yml`)
 
@@ -81,6 +84,8 @@ Setup differs per platform:
 
 Without `EXPO_TOKEN` (fork PRs), the workflow skips EAS and builds locally instead (`gradlew assembleRelease` or `xcodebuild` for the simulator) with the test dataset env vars.
 
+Every workflow job sets `timeout-minutes` (15 min minimum).
+
 ### App cache
 
 Outside `main` and tags, the built app is cached under a key hashed from the build inputs (platform directory, `src/**`, `tests/data/**`, `plugins/**`, `modules/**`, `patches/**`, app/EAS/Metro/Babel/TS config, lockfile, `.python-version`). A hit skips the build. The key depends on content rather than commits, so amends, fixups and rebases that leave those files unchanged still hit. `main` and tags always build fresh.
@@ -96,6 +101,10 @@ Outside `main` and tags, the built app is cached under a key hashed from the bui
 | `build-ios-production-maestro` | `build-ios-app-production-maestro` | `Recipedia.app.zip` |
 
 Each build also uploads `build-log-{platform}-{profile}` (7 days).
+
+## iOS native tests (`swift-tests` job)
+
+The `swift-tests` job of `build-test.yml` runs the Swift tests of local Expo modules on `macos-26` with the runner's default Xcode through `pnpm run test:native:ios`: `EXPO_NATIVE_MODULE_TESTS=1 expo prebuild --platform ios` (adds the podspec `Tests` specs to the Podfile through `plugins/withNativeModuleTests.js`, then `pod install`), then Fastlane `scan` on the `VisionTextRecognition-Unit-Tests` scheme (newest iOS `iPhone 17e` simulator, options in `fastlane/Scanfile`). `xcbeautify` formats the output; scan builds the JUnit report `ios/build/test-results/junit.xml` from the xcresult, one test case per parameterized argument (xcpretty counts no Swift Testing tests); `test-summary/action` turns it into the job summary, uploaded as the `swift-test-summary` artifact. On failure, `ios/build/test-results` and `~/Library/Logs/scan` are uploaded as the `swift-test-results` artifact, kept 7 days. Only the CocoaPods download cache is restored: an existing `ios/` makes prebuild skip the native template. App builds never set the env var, so test specs never ship. The podspec treats warnings as errors for the module and its tests only. See [testing.md](testing.md#swift-tests-ios-native-modules).
 
 ## E2E tests (`e2e-maestro.yml`)
 

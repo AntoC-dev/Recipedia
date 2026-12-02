@@ -132,6 +132,16 @@ jobs:
         continue-on-error: true
         run: pnpm run expo:doctor
 
+  swift-lint:
+    name: Swift Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: swift:6.3-noble
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint Swift modules
+        run: swift format lint --strict --recursive modules/vision-text-recognition/ios
+
   security:
     name: Security Audit
     runs-on: ubuntu-latest

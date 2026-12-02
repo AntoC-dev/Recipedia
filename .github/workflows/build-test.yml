@@ -278,6 +278,56 @@ jobs:
       - name: Check Maestro flow syntax
         run: pnpm run e2e:check-syntax
 
+  # Gates every iOS job: a failure skips the iOS builds and iOS E2E. Needs no
+  # secrets, so it runs for forks and dependabot too.
+  swift-tests:
+    name: iOS Native Tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    needs: install-and-doctor
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+
+      # Download cache only: an existing ios/ makes prebuild skip the native template.
+      - name: Cache CocoaPods downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-native-test-pods-${{ hashFiles('pnpm-lock.yaml', 'modules/vision-text-recognition/ios/*.podspec') }}
+          restore-keys: ${{ runner.os }}-native-test-pods-
+
+      - name: Run Swift tests
+        run: pnpm run test:native:ios
+
+      - name: Swift tests summary
+        uses: test-summary/action@v2
+        with:
+          paths: ios/build/test-results/junit.xml
+          output: swift-test-summary.md
+        if: always()
+
+      - name: Upload Swift tests summary
+        uses: actions/upload-artifact@v7
+        with:
+          name: swift-test-summary
+          path: swift-test-summary.md
+        if: always()
+
+      - name: Upload Swift test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: swift-test-results
+          path: |
+            ios/build/test-results
+            ~/Library/Logs/scan
+          retention-days: 7
+          if-no-files-found: warn
+
   build-android:
     name: Build Android APK
     needs: [ install-and-doctor, python-unit-tests ]
@@ -295,7 +345,7 @@ jobs:
     # Skipped for dependabot: iOS-only breakage from a dep bump is caught by
     # build-android; keeps the routine-bump pipeline fast and low-flake.
     if: github.actor != 'dependabot[bot]'
-    needs: install-and-doctor
+    needs: [ install-and-doctor, swift-tests ]
     uses: ./.github/workflows/build-app.yml
     with:
       platform: ios
@@ -341,7 +391,7 @@ jobs:
   build-ios-production-maestro:
     name: Build iOS App (Production Smoke)
     if: needs.install-and-doctor.outputs.is_internal == 'true' && github.actor != 'dependabot[bot]'
-    needs: install-and-doctor
+    needs: [ install-and-doctor, swift-tests ]
     uses: ./.github/workflows/build-app.yml
     with:
       platform: ios
@@ -546,7 +596,7 @@ jobs:
     if: always() && needs.install-and-doctor.outputs.is_internal == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [ merge-test-artifacts, unit-tests-and-coverage, python-unit-tests, install-and-doctor, e2e-syntax ]
+    needs: [ merge-test-artifacts, unit-tests-and-coverage, python-unit-tests, swift-tests, install-and-doctor, e2e-syntax ]
     steps:
       - name: Download unit test results
         if: always()
@@ -560,6 +610,13 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: python-unit-test-summary
+
+      - name: Download Swift test results
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: swift-test-summary
 
       - name: Download merged E2E JUnit report
         if: always()
@@ -598,6 +655,14 @@ jobs:
             cat python-unit-test-summary.md >> full-summary.md
           else
             echo "⚠️ Python unit test results not available" >> full-summary.md
+          fi
+          echo "" >> full-summary.md
+          echo "#### 🍎 Swift Module Tests" >> full-summary.md
+          echo "" >> full-summary.md
+          if [ -f swift-test-summary.md ]; then
+            cat swift-test-summary.md >> full-summary.md
+          else
+            echo "⚠️ Swift test results not available" >> full-summary.md
           fi
           echo "" >> full-summary.md
           echo "#### 📱 E2E Tests (Android + iOS)" >> full-summary.md
