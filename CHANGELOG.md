@@ -1,3 +1,11 @@
+## [2.62.0](https://github.com/AntoC-dev/Recipedia/compare/v2.61.0...v2.62.0) (2026-12-02)
+
+### Features
+
+* **recipe:** reorder ingredients from a row actions menu ([#755](https://github.com/AntoC-dev/Recipedia/issues/755)) ([f98e34b](https://github.com/AntoC-dev/Recipedia/commit/f98e34bd11fcb5cb30053541c5dbfdba6b93d1e6))
+* **recipe:** reorder ingredients from the row actions menu ([6849403](https://github.com/AntoC-dev/Recipedia/commit/6849403ac6720537678d2b9bcbab015eee6f58bf))
+* **ui:** add RowActionsMenu overflow menu molecule ([1bc1035](https://github.com/AntoC-dev/Recipedia/commit/1bc1035218614b3bbd989ed062cd5d256905e02e))
+
 ## [2.61.0](https://github.com/AntoC-dev/Recipedia/compare/v2.60.1...v2.61.0) (2026-11-28)
 
 ### Features
