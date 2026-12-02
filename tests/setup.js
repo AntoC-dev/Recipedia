@@ -44,6 +44,16 @@ jest.mock('@app/modules/recipe-scraper/src/RecipeScraperModule', () => ({
   },
 }));
 
+jest.mock(
+  '@app/modules/vision-text-recognition',
+  () => require('@mocks/modules/vision-text-recognition-mock').visionTextRecognitionMock
+);
+
+jest.mock(
+  '@app/modules/vision-text-recognition/src/VisionTextRecognitionModule',
+  () => require('@mocks/modules/vision-text-recognition-mock').visionTextRecognitionNativeModuleMock
+);
+
 // Store original console methods for tests that need to verify console calls
 global.originalConsole = {
   log: console.log,

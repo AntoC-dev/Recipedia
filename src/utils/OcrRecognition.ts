@@ -1,25 +1,23 @@
 /**
- * OcrRecognition - ML Kit text recognition that corrects its own unreliable reads
+ * OcrRecognition - On-device text recognition (ML Kit on Android, Apple Vision on iOS) that corrects
+ * its own unreliable reads
  *
- * ML Kit output is sensitive to how the input image was produced and to the size of the text in
- * it. This module gives every OCR caller one entry point, {@link readImageText}, which:
+ * Recognizer output is sensitive to how the input image was produced. Its entry point,
+ * {@link readImageText}:
  *
  * 1. Runs a first recognition pass directly on the input file, with no re-encoding.
- * 2. Re-runs recognition on overlapping horizontal strips when ML Kit read the text sideways
+ * 2. Re-runs recognition on overlapping horizontal strips when the text was read sideways
  *    (typically a narrow column of short lines merged into one vertical "word").
- * 3. Re-runs recognition on an upscaled copy when the recognized lines are smaller than ML Kit's
- *    documented minimum character size.
  *
- * Retries need pixel dimensions and a cropable source, so the input is rendered lazily, only when a
- * retry is required. Every returned frame and corner point is expressed in the coordinates of the
- * input image, so callers can keep sorting and grouping by position.
- *
- * @see https://developers.google.com/ml-kit/vision/text-recognition/v2/android#input-image-guidelines
+ * The strip retry needs pixel dimensions and a cropable source, so the input is rendered lazily,
+ * only when a retry is required. Every returned frame and corner point is expressed in the
+ * coordinates of the input image, so callers can keep sorting and grouping by position. Apple
+ * Vision reports no geometry, so its results are never retried and keep Vision's reading order.
  */
 
 import { File } from 'expo-file-system';
 import { ImageManipulator, ImageManipulatorContext, SaveFormat } from 'expo-image-manipulator';
-import TextRecognition, {
+import {
   CornerPoints,
   Frame,
   Point,
@@ -28,21 +26,9 @@ import TextRecognition, {
   TextRecognitionResult,
 } from '@react-native-ml-kit/text-recognition';
 import { ImageSize } from '@utils/imageResize';
+import { recognizeOnDevice } from '@utils/TextRecognizer';
 import { ocrLogger } from '@utils/logger';
 import { epochMillis } from '@utils/time';
-
-/** ML Kit input guideline: each character should be at least this many pixels tall. */
-export const ML_KIT_MIN_CHARACTER_PX = 16;
-
-/** ML Kit input guideline: characters larger than this many pixels bring no accuracy benefit. */
-export const ML_KIT_OPTIMAL_CHARACTER_PX = 24;
-
-/**
- * Longest side, in pixels, an upscaled retry image may have. A 4096 x 4096 RGBA bitmap takes about
- * 64 MB and 4096 is the texture size limit common to mobile GPUs, so staying under it keeps the
- * resize from exhausting native memory on large camera photos.
- */
-export const MAX_OCR_RETRY_SIDE_PX = 4096;
 
 /**
  * A line whose frame lies closer than this fraction of its own height to an inner strip edge is
@@ -74,13 +60,6 @@ async function renderToPng(context: ImageManipulatorContext): Promise<OcrImage> 
   } finally {
     imageRef.release();
   }
-}
-
-async function readImageSize(uri: string): Promise<ImageSize> {
-  const imageRef = await ImageManipulator.manipulate(uri).renderAsync();
-  const { width, height } = imageRef;
-  imageRef.release();
-  return { width, height };
 }
 
 function deleteRenderedImage(uri: string): void {
@@ -139,47 +118,6 @@ export function hasSidewaysText(result: TextRecognitionResult): boolean {
 }
 
 /**
- * Computes the median height of the recognized lines, an estimate of the character size.
- *
- * @param result - ML Kit recognition result
- * @returns Lower median line height in pixels, or undefined when no line has a frame
- */
-export function medianLineHeight(result: TextRecognitionResult): number | undefined {
-  const heights = linesOf(result)
-    .map(line => line.frame?.height)
-    .filter((height): height is number => height !== undefined && height > 0)
-    .sort((a, b) => a - b);
-  return heights[Math.floor((heights.length - 1) / 2)];
-}
-
-/**
- * Computes the upscale factor that brings characters to ML Kit's optimal size.
- *
- * @param characterHeight - Estimated character height in pixels, see {@link medianLineHeight}
- * @returns Scale factor greater than 1, or undefined when the characters are unknown or already
- * big enough
- */
-export function upscaleFactorFor(characterHeight: number | undefined): number | undefined {
-  if (characterHeight === undefined || characterHeight >= ML_KIT_MIN_CHARACTER_PX) {
-    return undefined;
-  }
-  return ML_KIT_OPTIMAL_CHARACTER_PX / characterHeight;
-}
-
-/**
- * Clamps an upscale factor so the upscaled image stays within {@link MAX_OCR_RETRY_SIDE_PX}.
- *
- * @param scale - Wanted upscale factor
- * @param image - Dimensions of the image to upscale
- * @returns The factor to apply, or undefined when the clamped factor no longer enlarges the image
- */
-export function clampUpscaleFactor(scale: number, image: ImageSize): number | undefined {
-  const maxScale = MAX_OCR_RETRY_SIDE_PX / Math.max(image.width, image.height);
-  const clamped = Math.min(scale, maxScale);
-  return clamped > 1 ? clamped : undefined;
-}
-
-/**
  * Splits a tall image into square strips that overlap by half a strip.
  *
  * The strip side equals the image width, so each strip has the aspect ratio ML Kit reads
@@ -211,26 +149,19 @@ export function computeStrips(image: ImageSize): OcrStrip[] {
 }
 
 /**
- * Applies a scale and a vertical offset to every frame and corner point of a recognition result,
- * including its blocks, lines and elements.
+ * Applies a vertical offset to every frame and corner point of a recognition result, including its
+ * blocks, lines and elements.
  *
- * @param result - Result to transform
- * @param scale - Factor applied to every coordinate
- * @param offsetY - Offset added to the vertical position after scaling
- * @returns The transformed result
+ * @param result - Result to offset
+ * @param offsetY - Offset added to every vertical position
+ * @returns The offset result
  */
-export function transformResult(
+export function offsetResult(
   result: TextRecognitionResult,
-  scale: number,
   offsetY: number
 ): TextRecognitionResult {
-  const mapPoint = ({ x, y }: Point): Point => ({ x: x * scale, y: y * scale + offsetY });
-  const mapFrame = ({ top, left, width, height }: Frame): Frame => ({
-    top: top * scale + offsetY,
-    left: left * scale,
-    width: width * scale,
-    height: height * scale,
-  });
+  const mapPoint = ({ x, y }: Point): Point => ({ x, y: y + offsetY });
+  const mapFrame = (frame: Frame): Frame => ({ ...frame, top: frame.top + offsetY });
   const mapCorners = ([a, b, c, d]: CornerPoints): CornerPoints => [
     mapPoint(a),
     mapPoint(b),
@@ -364,7 +295,7 @@ export function mergeStripResults(
   const strips = stripResults.map(({ strip }) => strip);
   const kept: PlacedLine[] = [];
   stripResults.forEach(({ strip, result }, stripIndex) => {
-    transformResult(result, 1, strip.originY).blocks.forEach((block, blockIndex) => {
+    offsetResult(result, strip.originY).blocks.forEach((block, blockIndex) => {
       for (const line of block.lines) {
         if (line.frame === undefined) {
           continue;
@@ -429,35 +360,10 @@ async function recognizeInStrips(image: OcrImage): Promise<TextRecognitionResult
   for (const strip of strips) {
     const context = ImageManipulator.manipulate(image.uri);
     context.crop({ originX: 0, originY: strip.originY, width: image.width, height: strip.height });
-    const result = await withRenderedPng(context, ({ uri }) => TextRecognition.recognize(uri));
+    const result = await withRenderedPng(context, ({ uri }) => recognizeOnDevice(uri));
     stripResults.push({ strip, result });
   }
   return mergeStripResults(stripResults, image.height);
-}
-
-async function recognizeUpscaled(
-  uri: string,
-  size: ImageSize,
-  scale: number
-): Promise<TextRecognitionResult> {
-  const context = ImageManipulator.manipulate(uri);
-  context.resize({
-    width: Math.round(size.width * scale),
-    height: Math.round(size.height * scale),
-  });
-  const upscaled = await withRenderedPng(context, image => TextRecognition.recognize(image.uri));
-  return transformResult(upscaled, 1 / scale, 0);
-}
-
-/**
- * Counts the non-whitespace characters of every recognized line, a measure of how much text a pass
- * read. Compared between passes of the same image, so a pass that loses text scores lower.
- *
- * @param result - ML Kit recognition result
- * @returns Number of non-whitespace characters
- */
-export function readCharacterCount(result: TextRecognitionResult): number {
-  return linesOf(result).reduce((count, line) => count + line.text.replace(/\s/g, '').length, 0);
 }
 
 function uprightLineCount(result: TextRecognitionResult): number {
@@ -467,123 +373,60 @@ function uprightLineCount(result: TextRecognitionResult): number {
 }
 
 /**
- * Decides between a retry and the first pass by comparing how well each one read the image.
- * Strips only replace the first pass when they strictly improve the upright line count, whereas an
- * upscaled copy wins ties since it is the better-sized read of the same text.
- */
-function pickBetter(
-  name: string,
-  retry: TextRecognitionResult,
-  retryScore: number,
-  firstPass: TextRecognitionResult,
-  firstPassScore: number,
-  keepRetryOnTie: boolean
-): TextRecognitionResult {
-  const keepRetry = keepRetryOnTie ? retryScore >= firstPassScore : retryScore > firstPassScore;
-  ocrLogger.debug(`OCR ${name} retry compared with first pass`, {
-    firstPassScore,
-    retryScore,
-    kept: keepRetry ? name : 'firstPass',
-  });
-  return keepRetry ? retry : firstPass;
-}
-
-/**
- * Runs the retry that fits the weakness of a first pass.
- *
- * Sideways text takes precedence over undersized text since strips are cropped from the image at
- * its original scale and already restore the reading direction. The upscaled retry reads the
- * original file again rather than a saved copy, and only the size of the image is learned up front
- * so that an image too large to upscale never writes a file.
+ * Retries a first pass that read its text sideways on overlapping strips of the image.
  *
  * @param uri - URI of the image, with its file scheme
  * @param firstPass - Result of the first pass
- * @param firstPassChars - Non-whitespace character count of the first pass
- * @returns The retry result when it is better, otherwise the first pass
+ * @returns The strip result when it reads strictly more upright lines, otherwise the first pass
  */
-async function retryIfUnreliable(
+async function retryIfSideways(
   uri: string,
-  firstPass: TextRecognitionResult,
-  firstPassChars: number
+  firstPass: TextRecognitionResult
 ): Promise<TextRecognitionResult> {
-  if (hasSidewaysText(firstPass)) {
-    const stripped = await withRenderedPng(ImageManipulator.manipulate(uri), recognizeInStrips);
-    if (stripped === undefined) {
-      ocrLogger.debug('OCR image cannot be split into strips, keeping first pass');
-      return firstPass;
-    }
-    const firstPassLines = uprightLineCount(firstPass);
-    return pickBetter(
-      'strips',
-      stripped,
-      uprightLineCount(stripped),
-      firstPass,
-      firstPassLines,
-      false
-    );
-  }
-
-  const characterHeight = medianLineHeight(firstPass);
-  const wantedScale = upscaleFactorFor(characterHeight);
-  if (wantedScale === undefined) {
-    ocrLogger.debug('OCR first pass reliable, no retry needed', {
-      medianLineHeight: characterHeight,
-    });
+  if (!hasSidewaysText(firstPass)) {
+    ocrLogger.debug('OCR first pass reliable, no retry needed');
     return firstPass;
   }
-  const size = await readImageSize(uri);
-  const scale = clampUpscaleFactor(wantedScale, size);
-  if (scale === undefined) {
-    ocrLogger.debug('OCR text below ML Kit minimum size, image too large to upscale', {
-      wantedScale,
-    });
+  const stripped = await withRenderedPng(ImageManipulator.manipulate(uri), recognizeInStrips);
+  if (stripped === undefined) {
+    ocrLogger.debug('OCR image cannot be split into strips, keeping first pass');
     return firstPass;
   }
-  ocrLogger.debug('OCR text below ML Kit minimum size, retried upscaled', {
-    wantedScale,
-    scale,
-    medianLineHeight: characterHeight,
+  const firstPassScore = uprightLineCount(firstPass);
+  const retryScore = uprightLineCount(stripped);
+  const keepRetry = retryScore > firstPassScore;
+  ocrLogger.debug('OCR strips retry compared with first pass', {
+    firstPassScore,
+    retryScore,
+    kept: keepRetry ? 'strips' : 'firstPass',
   });
-  const upscaled = await recognizeUpscaled(uri, size, scale);
-  return pickBetter(
-    'upscaled',
-    upscaled,
-    readCharacterCount(upscaled),
-    firstPass,
-    firstPassChars,
-    true
-  );
+  return keepRetry ? stripped : firstPass;
 }
 
 /**
- * Recognizes text in an image, correcting sideways reads and undersized text.
+ * Recognizes text in an image, correcting sideways reads.
  *
- * The first pass runs directly on the input file. Only when a retry is needed is the image
- * rendered, to a lossless PNG for the strip retry and to a resized PNG for the upscale retry.
- * Sideways reads are retried on overlapping strips; the strip result is kept only when it reads
- * more upright lines than the first pass. Undersized text is retried on a copy upscaled to ML Kit's
- * optimal character size, capped at {@link MAX_OCR_RETRY_SIDE_PX}; the upscaled result is kept only
- * when it reads at least as many non-whitespace characters as the first pass. A retry that fails
- * never discards the first pass: the failure is logged and the first pass is returned.
+ * The first pass runs directly on the input file. Only when it read its text sideways is the image
+ * rendered to a lossless PNG and retried on overlapping strips; the strip result is kept only when
+ * it reads more upright lines than the first pass. A retry that fails never discards the first
+ * pass: the failure is logged and the first pass is returned.
  *
- * @param imageUri - URI of the image to recognize
+ * @param imageUri - URI of the image to recognize, with or without its file scheme
  * @returns The most reliable recognition result, in the input image coordinates
  */
 export async function readImageText(imageUri: string): Promise<TextRecognitionResult> {
   const uri = imageUri.startsWith('file://') ? imageUri : `file://${imageUri}`;
   const startedAt = epochMillis();
-  const firstPass = await TextRecognition.recognize(uri);
-  const firstPassChars = readCharacterCount(firstPass);
+  const firstPass = await recognizeOnDevice(uri);
   ocrLogger.debug('OCR first pass done', {
     uri,
     blocks: firstPass.blocks.length,
     lines: linesOf(firstPass).length,
-    characters: firstPassChars,
     durationMs: epochMillis() - startedAt,
   });
 
   try {
-    const result = await retryIfUnreliable(uri, firstPass, firstPassChars);
+    const result = await retryIfSideways(uri, firstPass);
     ocrLogger.info('OCR image read', {
       keptRetry: result !== firstPass,
       lines: linesOf(result).length,

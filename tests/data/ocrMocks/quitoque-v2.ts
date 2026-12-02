@@ -1,467 +1,19 @@
-/* eslint-disable no-loss-of-precision */
 import { TextRecognitionResult } from '@react-native-ml-kit/text-recognition';
-import { FormIngredientElement } from '@customTypes/DatabaseElementTypes';
+import type { VisionRecognition } from '@app/modules/vision-text-recognition/src/types';
+import { FormIngredientElement, preparationStepElement } from '@customTypes/DatabaseElementTypes';
+import { nutritionObject } from '@customTypes/OCRTypes';
+import { buildVisionResult } from '@data/ocrMocks/builders';
+import ingredientsNamesVision from '@data/ocrMocks/vision/quitoque-v2/ingredients_names.json';
+import personsAndTimeVision from '@data/ocrMocks/vision/quitoque-v2/personsAndTime.json';
+import titleVision from '@data/ocrMocks/vision/quitoque-v2/title.json';
+import titleRotatedVision from '@data/ocrMocks/vision/quitoque-v2/titleRotated.json';
+import descriptionVision from '@data/ocrMocks/vision/quitoque-v2/description.json';
+import nutritionVision from '@data/ocrMocks/vision/quitoque-v2/nutrition.json';
+import preparationVision from '@data/ocrMocks/vision/quitoque-v2/preparation.json';
 
-export const iosNamesOcrResult: TextRecognitionResult = {
-  blocks: [
-    {
-      frame: { top: 22, width: 400, height: 78, left: 46 },
-      cornerPoints: [
-        { x: 46, y: 22 },
-        { x: 446, y: 22 },
-        { x: 446, y: 100 },
-        { x: 46, y: 100 },
-      ],
-      recognizedLanguages: [{ languageCode: 'es' }],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 23, width: 180, height: 25, left: 52 },
-              text: 'cacahuètes',
-              cornerPoints: [
-                { x: 52, y: 23 },
-                { x: 232, y: 23 },
-                { x: 232, y: 48 },
-                { x: 52, y: 48 },
-              ],
-            },
-            {
-              frame: { top: 22, width: 119, height: 32, left: 240 },
-              text: 'grillées',
-              cornerPoints: [
-                { x: 240, y: 22 },
-                { x: 359, y: 22 },
-                { x: 359, y: 54 },
-                { x: 240, y: 54 },
-              ],
-            },
-            {
-              frame: { top: 22, width: 38, height: 33, left: 369 },
-              text: '(g)',
-              cornerPoints: [
-                { x: 369, y: 22 },
-                { x: 407, y: 22 },
-                { x: 407, y: 55 },
-                { x: 369, y: 55 },
-              ],
-            },
-          ],
-          frame: { top: 22, width: 355, height: 33, left: 52 },
-          cornerPoints: [
-            { x: 52, y: 22 },
-            { x: 407, y: 22 },
-            { x: 407, y: 55 },
-            { x: 52, y: 55 },
-          ],
-          recognizedLanguages: [{ languageCode: 'fr' }],
-          text: 'cacahuètes grillées (g)',
-        },
-        {
-          elements: [
-            {
-              frame: { top: 68, width: 163, height: 26, left: 46 },
-              text: 'concentré',
-              cornerPoints: [
-                { x: 46, y: 68 },
-                { x: 209, y: 68 },
-                { x: 209, y: 94 },
-                { x: 46, y: 94 },
-              ],
-            },
-            {
-              frame: { top: 68, width: 38, height: 26, left: 219 },
-              text: 'de',
-              cornerPoints: [
-                { x: 219, y: 68 },
-                { x: 257, y: 68 },
-                { x: 257, y: 94 },
-                { x: 219, y: 94 },
-              ],
-            },
-            {
-              frame: { top: 70, width: 134, height: 24, left: 267 },
-              text: 'tomates',
-              cornerPoints: [
-                { x: 267, y: 70 },
-                { x: 401, y: 70 },
-                { x: 401, y: 94 },
-                { x: 267, y: 94 },
-              ],
-            },
-            {
-              frame: { top: 67, width: 36, height: 33, left: 410 },
-              text: '(g)',
-              cornerPoints: [
-                { x: 410, y: 67 },
-                { x: 446, y: 67 },
-                { x: 446, y: 100 },
-                { x: 410, y: 100 },
-              ],
-            },
-          ],
-          frame: { top: 67, width: 400, height: 33, left: 46 },
-          cornerPoints: [
-            { x: 46, y: 67 },
-            { x: 446, y: 67 },
-            { x: 446, y: 100 },
-            { x: 46, y: 100 },
-          ],
-          recognizedLanguages: [{ languageCode: 'es' }],
-          text: 'concentré de tomates (g)',
-        },
-      ],
-      text: 'cacahuètes grillées (g)\nconcentré de tomates (g)',
-    },
-    {
-      frame: { top: 114, width: 263, height: 84, left: 22 },
-      cornerPoints: [
-        { x: 22, y: 114 },
-        { x: 285, y: 114 },
-        { x: 285, y: 198 },
-        { x: 22, y: 198 },
-      ],
-      recognizedLanguages: [{ languageCode: 'en' }],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 114, width: 64, height: 26, left: 42 },
-              text: 'filet',
-              cornerPoints: [
-                { x: 42, y: 114 },
-                { x: 106, y: 114 },
-                { x: 106, y: 140 },
-                { x: 42, y: 140 },
-              ],
-            },
-            {
-              frame: { top: 114, width: 38, height: 26, left: 115 },
-              text: 'de',
-              cornerPoints: [
-                { x: 115, y: 114 },
-                { x: 153, y: 114 },
-                { x: 153, y: 140 },
-                { x: 115, y: 140 },
-              ],
-            },
-            {
-              frame: { top: 114, width: 105, height: 31, left: 162 },
-              text: 'poulet',
-              cornerPoints: [
-                { x: 162, y: 114 },
-                { x: 267, y: 114 },
-                { x: 267, y: 145 },
-                { x: 162, y: 145 },
-              ],
-            },
-          ],
-          frame: { top: 114, width: 225, height: 31, left: 42 },
-          cornerPoints: [
-            { x: 42, y: 114 },
-            { x: 267, y: 114 },
-            { x: 267, y: 145 },
-            { x: 42, y: 145 },
-          ],
-          recognizedLanguages: [{ languageCode: 'fr' }],
-          text: 'filet de poulet',
-        },
-        {
-          elements: [
-            {
-              frame: { top: 156, width: 189, height: 42, left: 21 },
-              text: 'gingembre',
-              cornerPoints: [
-                { x: 21, y: 158 },
-                { x: 208.99205017089844, y: 156.27120971679688 },
-                { x: 209.35987854003906, y: 196.26951599121094 },
-                { x: 21.367826461791992, y: 197.99830627441406 },
-              ],
-            },
-            {
-              frame: { top: 155, width: 74, height: 42, left: 212 },
-              text: '(cm)',
-              cornerPoints: [
-                { x: 212, y: 156 },
-                { x: 284.9969177246094, y: 155.32872009277344 },
-                { x: 285.3739318847656, y: 196.32699584960938 },
-                { x: 212.3770294189453, y: 196.99826049804688 },
-              ],
-            },
-          ],
-          frame: { top: 155, width: 265, height: 43, left: 21 },
-          cornerPoints: [
-            { x: 21, y: 158 },
-            { x: 284.98883056640625, y: 155.5723419189453 },
-            { x: 285.3566589355469, y: 195.57064819335938 },
-            { x: 21.367826461791992, y: 197.99830627441406 },
-          ],
-          recognizedLanguages: [{ languageCode: 'en' }],
-          text: 'gingembre (cm)',
-        },
-      ],
-      text: 'filet de poulet\ngingembre (cm)',
-    },
-    {
-      frame: { top: 204, width: 188, height: 36, left: 31 },
-      cornerPoints: [
-        { x: 31, y: 210 },
-        { x: 217.909423828125, y: 204.1804962158203 },
-        { x: 218.84303283691406, y: 234.1659698486328 },
-        { x: 31.933609008789062, y: 239.9854736328125 },
-      ],
-      recognizedLanguages: [{ languageCode: 'fr' }],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 211, width: 112, height: 29, left: 31 },
-              text: 'gousse',
-              cornerPoints: [
-                { x: 31, y: 215 },
-                { x: 141.94622802734375, y: 211.54563903808594 },
-                { x: 142.7242431640625, y: 236.53353881835938 },
-                { x: 31.77800750732422, y: 239.98788452148438 },
-              ],
-            },
-            {
-              frame: { top: 203, width: 68, height: 32, left: 151 },
-              text: "d'ail",
-              cornerPoints: [
-                { x: 151, y: 206 },
-                { x: 217.96755981445312, y: 203.91493225097656 },
-                { x: 218.87005615234375, y: 232.90087890625 },
-                { x: 151.90249633789062, y: 234.9859619140625 },
-              ],
-            },
-          ],
-          frame: { top: 204, width: 188, height: 36, left: 31 },
-          cornerPoints: [
-            { x: 31, y: 210 },
-            { x: 217.909423828125, y: 204.1804962158203 },
-            { x: 218.84303283691406, y: 234.1659698486328 },
-            { x: 31.933609008789062, y: 239.9854736328125 },
-          ],
-          recognizedLanguages: [{ languageCode: 'fr' }],
-          text: "gousse d'ail",
-        },
-      ],
-      text: "gousse d'ail",
-    },
-    {
-      frame: { top: 252, width: 264, height: 34, left: 27 },
-      cornerPoints: [
-        { x: 27, y: 252 },
-        { x: 291, y: 252 },
-        { x: 291, y: 286 },
-        { x: 27, y: 286 },
-      ],
-      recognizedLanguages: [{ languageCode: 'es' }],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 254, width: 53, height: 26, left: 27 },
-              text: 'lait',
-              cornerPoints: [
-                { x: 27, y: 254 },
-                { x: 80, y: 254 },
-                { x: 80, y: 280 },
-                { x: 27, y: 280 },
-              ],
-            },
-            {
-              frame: { top: 253, width: 39, height: 27, left: 88 },
-              text: 'de',
-              cornerPoints: [
-                { x: 88, y: 253 },
-                { x: 127, y: 253 },
-                { x: 127, y: 280 },
-                { x: 88, y: 280 },
-              ],
-            },
-            {
-              frame: { top: 261, width: 75, height: 19, left: 136 },
-              text: 'coco',
-              cornerPoints: [
-                { x: 136, y: 261 },
-                { x: 211, y: 261 },
-                { x: 211, y: 280 },
-                { x: 136, y: 280 },
-              ],
-            },
-            {
-              frame: { top: 252, width: 70, height: 34, left: 221 },
-              text: '(mL)',
-              cornerPoints: [
-                { x: 221, y: 252 },
-                { x: 291, y: 252 },
-                { x: 291, y: 286 },
-                { x: 221, y: 286 },
-              ],
-            },
-          ],
-          frame: { top: 252, width: 264, height: 34, left: 27 },
-          cornerPoints: [
-            { x: 27, y: 252 },
-            { x: 291, y: 252 },
-            { x: 291, y: 286 },
-            { x: 27, y: 286 },
-          ],
-          recognizedLanguages: [{ languageCode: 'es' }],
-          text: 'lait de coco (mL)',
-        },
-      ],
-      text: 'lait de coco (mL)',
-    },
-    {
-      frame: { top: 300, width: 207, height: 33, left: 26 },
-      cornerPoints: [
-        { x: 26, y: 300 },
-        { x: 233, y: 300 },
-        { x: 233, y: 333 },
-        { x: 26, y: 333 },
-      ],
-      recognizedLanguages: [{ languageCode: 'fr' }],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 300, width: 107, height: 33, left: 26 },
-              text: 'oignon',
-              cornerPoints: [
-                { x: 26, y: 300 },
-                { x: 133, y: 300 },
-                { x: 133, y: 333 },
-                { x: 26, y: 333 },
-              ],
-            },
-            {
-              frame: { top: 300, width: 93, height: 33, left: 140 },
-              text: 'jaune',
-              cornerPoints: [
-                { x: 140, y: 300 },
-                { x: 233, y: 300 },
-                { x: 233, y: 333 },
-                { x: 140, y: 333 },
-              ],
-            },
-          ],
-          frame: { top: 300, width: 207, height: 33, left: 26 },
-          cornerPoints: [
-            { x: 26, y: 300 },
-            { x: 233, y: 300 },
-            { x: 233, y: 333 },
-            { x: 26, y: 333 },
-          ],
-          recognizedLanguages: [{ languageCode: 'fr' }],
-          text: 'oignon jaune',
-        },
-      ],
-      text: 'oignon jaune',
-    },
-    {
-      frame: { top: 348, width: 299, height: 79, left: 14 },
-      cornerPoints: [
-        { x: 14, y: 348 },
-        { x: 313, y: 348 },
-        { x: 313, y: 427 },
-        { x: 14, y: 427 },
-      ],
-      recognizedLanguages: [{ languageCode: 'fr' }],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 348, width: 111, height: 32, left: 17 },
-              text: 'oignon',
-              cornerPoints: [
-                { x: 17, y: 348 },
-                { x: 128, y: 348 },
-                { x: 128, y: 380 },
-                { x: 17, y: 380 },
-              ],
-            },
-            {
-              frame: { top: 356, width: 142, height: 19, left: 138 },
-              text: 'nouveau',
-              cornerPoints: [
-                { x: 138, y: 356 },
-                { x: 280, y: 356 },
-                { x: 280, y: 375 },
-                { x: 138, y: 375 },
-              ],
-            },
-          ],
-          frame: { top: 348, width: 263, height: 32, left: 17 },
-          cornerPoints: [
-            { x: 17, y: 348 },
-            { x: 280, y: 348 },
-            { x: 280, y: 380 },
-            { x: 17, y: 380 },
-          ],
-          recognizedLanguages: [{ languageCode: 'fr' }],
-          text: 'oignon nouveau',
-        },
-        {
-          elements: [
-            {
-              frame: { top: 394, width: 39, height: 27, left: 14 },
-              text: 'riz',
-              cornerPoints: [
-                { x: 14, y: 394 },
-                { x: 53, y: 394 },
-                { x: 53, y: 421 },
-                { x: 14, y: 421 },
-              ],
-            },
-            {
-              frame: { top: 394, width: 129, height: 27, left: 64 },
-              text: 'basmati',
-              cornerPoints: [
-                { x: 64, y: 394 },
-                { x: 193, y: 394 },
-                { x: 193, y: 421 },
-                { x: 64, y: 421 },
-              ],
-            },
-            {
-              frame: { top: 394, width: 37, height: 33, left: 204 },
-              text: '(g)',
-              cornerPoints: [
-                { x: 204, y: 394 },
-                { x: 241, y: 394 },
-                { x: 241, y: 427 },
-                { x: 204, y: 427 },
-              ],
-            },
-            {
-              frame: { top: 394, width: 55, height: 27, left: 258 },
-              text: 'Bio',
-              cornerPoints: [
-                { x: 258, y: 394 },
-                { x: 313, y: 394 },
-                { x: 313, y: 421 },
-                { x: 258, y: 421 },
-              ],
-            },
-          ],
-          frame: { top: 394, width: 299, height: 33, left: 14 },
-          cornerPoints: [
-            { x: 14, y: 394 },
-            { x: 313, y: 394 },
-            { x: 313, y: 427 },
-            { x: 14, y: 427 },
-          ],
-          recognizedLanguages: [{ languageCode: 'tr' }],
-          text: 'riz basmati (g) Bio',
-        },
-      ],
-      text: 'oignon nouveau\nriz basmati (g) Bio',
-    },
-  ],
-  text: "cacahuètes grillées (g)\nconcentré de tomates (g)\nfilet de poulet\ngingembre (cm)\ngousse d'ail\nlait de coco (mL)\noignon jaune\noignon nouveau\nriz basmati (g) Bio",
-};
+export const iosNamesVisionRecognition: VisionRecognition = ingredientsNamesVision;
+
+export const iosNamesOcrResult = buildVisionResult(iosNamesVisionRecognition);
 
 export const androidNamesOcrResult: TextRecognitionResult = {
   blocks: [
@@ -1007,303 +559,101 @@ export const expectedIngredientNames: FormIngredientElement[] = [
 export const expectedQuantities: string[] = ['0.5', '150'];
 
 export const expectedIosIngredientNames: FormIngredientElement[] = [
-  { name: 'cacahuètes grillées', unit: 'g' },
-  { name: 'concentré de tomates', unit: 'g' },
-  { name: 'filet de poulet', unit: '' },
-  { name: 'gingembre', unit: 'cm' },
-  { name: "gousse d'ail", unit: '' },
-  { name: 'lait de coco', unit: 'mL' },
-  { name: 'oignon jaune', unit: '' },
-  { name: 'oignon nouveau', unit: '' },
-  { name: 'riz basmati  Bio', unit: 'g' },
+  {
+    name: 'cacahuètes grillées',
+    unit: 'g',
+  },
+  {
+    name: 'concentré de tomates',
+    unit: 'g',
+  },
+  {
+    name: 'filet de poulet *',
+    unit: '',
+  },
+  {
+    name: 'gingembre  $',
+    unit: 'cm',
+  },
+  {
+    name: "gousse d'ail",
+    unit: '',
+  },
+  {
+    name: 'lait de coco',
+    unit: 'mL',
+  },
+  {
+    name: 'oignon jaune',
+    unit: '',
+  },
+  {
+    name: 'oignon nouveau e',
+    unit: '',
+  },
+  {
+    name: 'riz basmati  Bio',
+    unit: 'g',
+  },
 ];
 
-export const iosQuantitiesOcrResult: TextRecognitionResult = {
-  blocks: [
-    {
-      frame: { top: 35, width: 61, height: 28, left: 139 },
-      cornerPoints: [
-        { x: 140, y: 35 },
-        { x: 199.99652099609375, y: 35.645870208740234 },
-        { x: 199.70587158203125, y: 62.64430618286133 },
-        { x: 139.7093505859375, y: 61.998435974121094 },
-      ],
-      recognizedLanguages: [],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 35, width: 61, height: 28, left: 139 },
-              text: '100',
-              cornerPoints: [
-                { x: 140, y: 35 },
-                { x: 199.99652099609375, y: 35.645870208740234 },
-                { x: 199.70587158203125, y: 62.64430618286133 },
-                { x: 139.7093505859375, y: 61.998435974121094 },
-              ],
-            },
-          ],
-          frame: { top: 35, width: 61, height: 28, left: 139 },
-          cornerPoints: [
-            { x: 140, y: 35 },
-            { x: 199.99652099609375, y: 35.645870208740234 },
-            { x: 199.70587158203125, y: 62.64430618286133 },
-            { x: 139.7093505859375, y: 61.998435974121094 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '100',
-        },
-      ],
-      text: '100',
-    },
-    {
-      frame: { top: 81, width: 39, height: 26, left: 145 },
-      cornerPoints: [
-        { x: 145, y: 81 },
-        { x: 184, y: 81 },
-        { x: 184, y: 107 },
-        { x: 145, y: 107 },
-      ],
-      recognizedLanguages: [],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 81, width: 39, height: 26, left: 145 },
-              text: '35',
-              cornerPoints: [
-                { x: 145, y: 81 },
-                { x: 184, y: 81 },
-                { x: 184, y: 107 },
-                { x: 145, y: 107 },
-              ],
-            },
-          ],
-          frame: { top: 81, width: 39, height: 26, left: 145 },
-          cornerPoints: [
-            { x: 145, y: 81 },
-            { x: 184, y: 81 },
-            { x: 184, y: 107 },
-            { x: 145, y: 107 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '35',
-        },
-      ],
-      text: '35',
-    },
-    {
-      frame: { top: 127, width: 70, height: 314, left: 115 },
-      cornerPoints: [
-        { x: 125, y: 127 },
-        { x: 184.970458984375, y: 128.8823699951172 },
-        { x: 175.18214416503906, y: 440.728759765625 },
-        { x: 115.21168518066406, y: 438.8464050292969 },
-      ],
-      recognizedLanguages: [],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 128, width: 19, height: 27, left: 152 },
-              text: '2',
-              cornerPoints: [
-                { x: 153, y: 128 },
-                { x: 170.9911346435547, y: 128.56471252441406 },
-                { x: 170.17544555664062, y: 154.55191040039062 },
-                { x: 152.18431091308594, y: 153.98719787597656 },
-              ],
-            },
-          ],
-          frame: { top: 128, width: 19, height: 27, left: 152 },
-          cornerPoints: [
-            { x: 153, y: 128 },
-            { x: 170.9911346435547, y: 128.56471252441406 },
-            { x: 170.17544555664062, y: 154.55191040039062 },
-            { x: 152.18431091308594, y: 153.98719787597656 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '2',
-        },
-        {
-          elements: [
-            {
-              frame: { top: 222, width: 17, height: 26, left: 148 },
-              text: '1',
-              cornerPoints: [
-                { x: 149, y: 222 },
-                { x: 164.99888610839844, y: 222.188232421875 },
-                { x: 164.70477294921875, y: 247.18650817871094 },
-                { x: 148.7058868408203, y: 246.99827575683594 },
-              ],
-            },
-          ],
-          frame: { top: 222, width: 17, height: 26, left: 148 },
-          cornerPoints: [
-            { x: 149, y: 222 },
-            { x: 164.99888610839844, y: 222.188232421875 },
-            { x: 164.70477294921875, y: 247.18650817871094 },
-            { x: 148.7058868408203, y: 246.99827575683594 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '1',
-        },
-        {
-          elements: [
-            {
-              frame: { top: 316, width: 18, height: 28, left: 140 },
-              text: '1',
-              cornerPoints: [
-                { x: 140, y: 318 },
-                { x: 154.92884826660156, y: 316.5408020019531 },
-                { x: 157.45814514160156, y: 342.41748046875 },
-                { x: 142.529296875, y: 343.8766784667969 },
-              ],
-            },
-          ],
-          frame: { top: 316, width: 18, height: 28, left: 140 },
-          cornerPoints: [
-            { x: 140, y: 318 },
-            { x: 154.92884826660156, y: 316.5408020019531 },
-            { x: 157.45814514160156, y: 342.41748046875 },
-            { x: 142.529296875, y: 343.8766784667969 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '1',
-        },
-        {
-          elements: [
-            {
-              frame: { top: 362, width: 50, height: 29, left: 121 },
-              text: '0.5',
-              cornerPoints: [
-                { x: 122, y: 362 },
-                { x: 170.992919921875, y: 362.8326721191406 },
-                { x: 170.51710510253906, y: 390.82861328125 },
-                { x: 121.52417755126953, y: 389.9959716796875 },
-              ],
-            },
-          ],
-          frame: { top: 362, width: 50, height: 29, left: 121 },
-          cornerPoints: [
-            { x: 122, y: 362 },
-            { x: 170.992919921875, y: 362.8326721191406 },
-            { x: 170.51710510253906, y: 390.82861328125 },
-            { x: 121.52417755126953, y: 389.9959716796875 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '0.5',
-        },
-        {
-          elements: [
-            {
-              frame: { top: 411, width: 62, height: 29, left: 114 },
-              text: '150',
-              cornerPoints: [
-                { x: 115, y: 411 },
-                { x: 175.99249267578125, y: 411.9568786621094 },
-                { x: 175.5532684326172, y: 439.95343017578125 },
-                { x: 114.56078338623047, y: 438.9965515136719 },
-              ],
-            },
-          ],
-          frame: { top: 411, width: 62, height: 29, left: 114 },
-          cornerPoints: [
-            { x: 115, y: 411 },
-            { x: 175.99249267578125, y: 411.9568786621094 },
-            { x: 175.5532684326172, y: 439.95343017578125 },
-            { x: 114.56078338623047, y: 438.9965515136719 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '150',
-        },
-      ],
-      text: '2\n1\n1\n0.5\n150',
-    },
-    {
-      frame: { top: 172, width: 73, height: 30, left: 124 },
-      cornerPoints: [
-        { x: 124, y: 174 },
-        { x: 195.9886474609375, y: 172.7216339111328 },
-        { x: 196.4857940673828, y: 200.71722412109375 },
-        { x: 124.49714660644531, y: 201.99559020996094 },
-      ],
-      recognizedLanguages: [],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 172, width: 73, height: 30, left: 124 },
-              text: '1à3',
-              cornerPoints: [
-                { x: 124, y: 174 },
-                { x: 195.9886474609375, y: 172.7216339111328 },
-                { x: 196.4857940673828, y: 200.71722412109375 },
-                { x: 124.49714660644531, y: 201.99559020996094 },
-              ],
-            },
-          ],
-          frame: { top: 172, width: 73, height: 30, left: 124 },
-          cornerPoints: [
-            { x: 124, y: 174 },
-            { x: 195.9886474609375, y: 172.7216339111328 },
-            { x: 196.4857940673828, y: 200.71722412109375 },
-            { x: 124.49714660644531, y: 201.99559020996094 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '1à3',
-        },
-      ],
-      text: '1à3',
-    },
-    {
-      frame: { top: 266, width: 65, height: 30, left: 121 },
-      cornerPoints: [
-        { x: 121, y: 267 },
-        { x: 184.9966583251953, y: 266.345458984375 },
-        { x: 185.29324340820312, y: 295.34393310546875 },
-        { x: 121.29658508300781, y: 295.99847412109375 },
-      ],
-      recognizedLanguages: [],
-      lines: [
-        {
-          elements: [
-            {
-              frame: { top: 266, width: 65, height: 30, left: 121 },
-              text: '200',
-              cornerPoints: [
-                { x: 121, y: 267 },
-                { x: 184.9966583251953, y: 266.345458984375 },
-                { x: 185.29324340820312, y: 295.34393310546875 },
-                { x: 121.29658508300781, y: 295.99847412109375 },
-              ],
-            },
-          ],
-          frame: { top: 266, width: 65, height: 30, left: 121 },
-          cornerPoints: [
-            { x: 121, y: 267 },
-            { x: 184.9966583251953, y: 266.345458984375 },
-            { x: 185.29324340820312, y: 295.34393310546875 },
-            { x: 121.29658508300781, y: 295.99847412109375 },
-          ],
-          recognizedLanguages: [{ languageCode: '' }],
-          text: '200',
-        },
-      ],
-      text: '200',
-    },
-  ],
-  text: '100\n35\n2\n1\n1\n0.5\n150\n1à3\n200',
+export const iosPersonsAndTimeVisionRecognition: VisionRecognition = personsAndTimeVision;
+
+export const iosPersonsAndTimeOcrResult = buildVisionResult(iosPersonsAndTimeVisionRecognition);
+
+export const expectedIosPersonsAndTime: { person: number; time: number }[] = [
+  { person: 2, time: 30 },
+  { person: 3, time: 35 },
+  { person: 4, time: 40 },
+  { person: 5, time: 45 },
+];
+
+export const iosTitleVisionRecognition: VisionRecognition = titleVision;
+
+export const iosTitleRotatedVisionRecognition: VisionRecognition = titleRotatedVision;
+
+export const expectedIosTitle = 'POULET SAUCE SATAY (CACAHUÈTES ET LAIT DE COCO)';
+
+export const iosDescriptionVisionRecognition: VisionRecognition = descriptionVision;
+
+export const expectedIosDescription =
+  "La sauce satay est une sauce d'Asie du Sud-Est à base de cacahuètes, ail et gingembre ! Reproduisez-la pour accompagner notre poulet français !";
+
+export const iosNutritionVisionRecognition: VisionRecognition = nutritionVision;
+
+export const expectedIosNutrition: nutritionObject = {
+  energyKcal: 218,
+  energyKj: 911,
+  fat: 8.53,
+  saturatedFat: 0.46,
+  carbohydrates: 24.37,
+  sugars: 2.92,
+  fiber: 0.81,
+  protein: 9.93,
+  salt: 0.65,
 };
 
-export const expectedIosQuantities: string[] = [
-  '100',
-  '35',
-  '2',
-  '1',
-  '1',
-  '0.5',
-  '150',
-  '1à3',
-  '200',
+export const iosPreparationVisionRecognition: VisionRecognition = preparationVision;
+
+export const expectedIosPreparation: preparationStepElement[] = [
+  {
+    title: 'Le poulet',
+    description:
+      "Salez et poivrez les filets de poulet.\nDans une sauteuse, faites chauffer un filet d'huile de cuisson à feu moyen à vif.\nSaisissez les filets de poulet 2 à 3 min de chaque côté puis réservez-les sur une assiette.",
+  },
+  {
+    title: 'La sauce satay',
+    description:
+      "Dans le bol d'un mixeur, déposez les cacahuètes, le lait de coco et le concentré de tomates. Mixez jusqu'à obtention d'une sauce homogène.\nAstuce : ajoutez de l'eau pour une sauce plus liquide.\nÉmincez l'oignon. Épluchez et hachez finement le gingembre et l'ail.\nDans la même sauteuse que le poulet, faites chauffer de nouveau un filet d'huile de cuisson à feu moyen à vif.\nFaites revenir l'oignon, l'ail et le gingembre 2 min.\nAu bout des 2 min, ajoutez la sauce aux cacahuètes et mélangez 1 à 2 min.\nGoûtez et rectifiez l'assaisonnement si nécessaire.",
+  },
+  {
+    title: 'Le poulet sauce satay',
+    description:
+      "Une fois la sauce cuite, replacez le poulet dans la sauteuse.\nCouvrez et poursuivez la cuisson 10 à 15 min jusqu'à ce qu'il soit cuit à cœur (la chair n'est plus rose).\nGoûtez et rectifiez l'assaisonnement si nécessaire.\nSuggestion : ajoutez de l'eau pour une sauce plus liquide.\nEn parallèle, faites cuire le riz.",
+  },
+  {
+    title: 'Le riz',
+    description:
+      "Portez une casserole d'eau salée à ébullition.\nFaites cuire le riz selon les indications du paquet.\nRetirez la base de l'oignon nouveau et émincez-le.\nDégustez sans attendre votre poulet sauce satay accompagné du riz !\nParsemez-le d'oignon nouveau.",
+  },
 ];

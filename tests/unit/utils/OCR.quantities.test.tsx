@@ -1,30 +1,20 @@
 import { recognizeIngredientQuantities } from '@utils/OCR';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import { mockImageRef, mockManipulatorContext } from '@mocks/deps/expo-image-manipulator-mock';
-import {
-  quantitiesOcrResult,
-  iosQuantitiesOcrResult,
-  expectedIosQuantities,
-} from '@data/ocrMocks/hellofresh';
+import { quantitiesOcrResult } from '@data/ocrMocks/hellofresh';
 import {
   quantitiesOcrResult as quitoqueV1QuantitiesOcrResult,
-  iosQuantitiesOcrResult as quitoqueV1IosQuantitiesOcrResult,
   expectedQuantities as quitoqueV1ExpectedQuantities,
-  expectedIosQuantities as quitoqueV1ExpectedIosQuantities,
 } from '@data/ocrMocks/quitoque-v1';
 import {
   quantitiesOcrResult as quitoqueV2QuantitiesOcrResult,
-  iosQuantitiesOcrResult as quitoqueV2IosQuantitiesOcrResult,
   expectedQuantities as quitoqueV2ExpectedQuantities,
-  expectedIosQuantities as quitoqueV2ExpectedIosQuantities,
 } from '@data/ocrMocks/quitoque-v2';
 import {
   quantitiesOcrResult as quitoqueV3QuantitiesOcrResult,
-  iosQuantitiesOcrResult as quitoqueV3IosQuantitiesOcrResult,
   expectedQuantities as quitoqueV3ExpectedQuantities,
   androidQuantitiesImageSize as quitoqueV3AndroidImageSize,
   androidQuantitiesStripOcrResults as quitoqueV3AndroidStripOcrResults,
-  expectedIosQuantities as quitoqueV3ExpectedIosQuantities,
 } from '@data/ocrMocks/quitoque-v3';
 
 jest.mock('@utils/i18n', () => require('@mocks/utils/i18n-mock').i18nMock());
@@ -123,14 +113,6 @@ describe('recognizeIngredientQuantities', () => {
         '2 cc',
       ]);
     });
-
-    test('sorts out-of-order lines from multi-row iOS blocks', async () => {
-      mockRecognize.mockResolvedValue(iosQuantitiesOcrResult);
-
-      const result = await recognizeIngredientQuantities('file://ios-quantities.jpg');
-
-      expect(result).toEqual(expectedIosQuantities);
-    });
   });
 
   describe('quitoque-v1 real device data', () => {
@@ -141,14 +123,6 @@ describe('recognizeIngredientQuantities', () => {
 
       expect(result).toEqual(quitoqueV1ExpectedQuantities);
     });
-
-    test('sorts iOS quantity blocks by vertical position', async () => {
-      mockRecognize.mockResolvedValue(quitoqueV1IosQuantitiesOcrResult);
-
-      const result = await recognizeIngredientQuantities('file://quitoque-v1-ios-quantities.jpg');
-
-      expect(result).toEqual(quitoqueV1ExpectedIosQuantities);
-    });
   });
 
   describe('quitoque-v2 real device data', () => {
@@ -158,15 +132,6 @@ describe('recognizeIngredientQuantities', () => {
       const result = await recognizeIngredientQuantities('file://quitoque-v2-quantities.jpg');
 
       expect(result).toEqual(quitoqueV2ExpectedQuantities);
-    });
-
-    test('returns same quantity values as iOS data (order determined by frame.top)', async () => {
-      mockRecognize.mockResolvedValue(quitoqueV2IosQuantitiesOcrResult);
-
-      const result = await recognizeIngredientQuantities('file://quitoque-v2-ios-quantities.jpg');
-
-      expect(result).toHaveLength(quitoqueV2ExpectedIosQuantities.length);
-      expect([...result].sort()).toEqual([...quitoqueV2ExpectedIosQuantities].sort());
     });
   });
 
@@ -188,15 +153,6 @@ describe('recognizeIngredientQuantities', () => {
       );
       expect(mockRecognize).toHaveBeenCalledTimes(1 + quitoqueV3AndroidStripOcrResults.length);
       expect(result).toEqual(quitoqueV3ExpectedQuantities);
-    });
-
-    test('returns same quantity values as iOS data (order determined by frame.top)', async () => {
-      mockRecognize.mockResolvedValue(quitoqueV3IosQuantitiesOcrResult);
-
-      const result = await recognizeIngredientQuantities('file://quitoque-v3-ios-quantities.jpg');
-
-      expect(result).toHaveLength(quitoqueV3ExpectedIosQuantities.length);
-      expect([...result].sort()).toEqual([...quitoqueV3ExpectedIosQuantities].sort());
     });
   });
 

@@ -23,7 +23,11 @@ module.exports = defineConfig([
 
     // Main configuration for TypeScript and React Native files
     {
-        files: ['src/**/*.{ts,tsx,js,jsx}'],
+        files: [
+            'src/**/*.{ts,tsx,js,jsx}',
+            'modules/*/index.ts',
+            'modules/*/src/**/*.{ts,tsx}',
+        ],
         languageOptions: {
             parser: require('@typescript-eslint/parser'),
             parserOptions: {

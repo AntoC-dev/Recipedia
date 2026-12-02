@@ -20,7 +20,8 @@
     "modules/recipe-scraper/src/ios/*.ts",
     "modules/recipe-scraper/src/ios/*.tsx",
     "modules/recipe-scraper/src/web/*.ts",
-    "modules/recipe-scraper/src/*.ts"
+    "modules/recipe-scraper/src/*.ts",
+    "modules/vision-text-recognition/src/*.ts"
   ],
   "tsconfig": "./tsconfig.typedoc.json",
   "out": "docs",

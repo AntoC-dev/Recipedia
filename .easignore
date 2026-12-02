@@ -4,9 +4,10 @@
 # Do NOT add anything required at build or runtime (src/, the recipe-scraper
 # native/plugin/asset sources, app.config.ts, metro/babel configs).
 
-# Tests — exclude all test code EXCEPT tests/data/, which holds runtime seed
-# data imported by src/utils/DatasetLoader.ts (@test-data alias). gitignore
-# semantics can't re-include a subdir under an excluded parent, so list each.
+# Tests — exclude all test code EXCEPT the tests/data/ seed data imported at
+# runtime by src/utils/DatasetLoader.ts (@test-data alias); its ocrMocks/ is
+# test-only. gitignore semantics can't re-include a subdir under an excluded
+# parent, so list each.
 tests/unit/
 tests/integration/
 tests/e2e/
@@ -14,6 +15,7 @@ tests/perf/
 tests/mocks/
 tests/helpers/
 tests/assets/
+tests/data/ocrMocks/
 tests/setup.js
 tests/setup-community-mocks.js
 *.test.ts

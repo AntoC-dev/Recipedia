@@ -156,6 +156,28 @@ describe('extractMeasurements', () => {
   test('returns nothing for a line with only whitespace', () => {
     expect(extractMeasurements(['   '], frenchVocabulary)).toEqual([]);
   });
+
+  test.each([
+    '2 pers. 25 min',
+    '2pers. 25min',
+    '2 pers . 25 min .',
+    '2pers.25min',
+    '2 pers.  >  25 min',
+    '2,pers. 25 min',
+  ])('reads %p whatever the spacing around punctuation and units', line => {
+    expect(extractMeasurements([line], frenchVocabulary)).toEqual([persons(2, 0), time(25, 0)]);
+  });
+
+  test.each([
+    ['2, 4 pers. 30 min', [persons(4, 0), time(30, 0)]],
+    ['Cuisson 25. 2 pers.', [persons(2, 0)]],
+  ])('keeps %p numbers apart', (line, measurements) => {
+    expect(extractMeasurements([line], frenchVocabulary)).toEqual(measurements);
+  });
+
+  test.each(['1,5 min', '1,5min'])('reads decimal time %p as 1.5', line => {
+    expect(extractMeasurements([line], frenchVocabulary)).toEqual([time(1.5, 0)]);
+  });
 });
 
 describe('pairMeasurementsIntoRows', () => {

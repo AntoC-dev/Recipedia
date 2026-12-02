@@ -1112,6 +1112,49 @@ describe('OCR Utility Functions', () => {
         );
         expect(result).toEqual({ recipePersons: 2 });
       });
+      test('leaves the time untouched when only persons are on the scan', async () => {
+        mockRecognize.mockResolvedValue(mockResultPersons);
+
+        const result = await extractFieldFromImage(
+          uriForOCR,
+          recipeColumnsNames.time,
+          baseState,
+          mockWarn
+        );
+
+        expect(result).toEqual({});
+        expect(mockWarn).toHaveBeenCalledWith(
+          expect.stringContaining('Could not parse persons/time field')
+        );
+      });
+      test('leaves the persons untouched when only a time is on the scan', async () => {
+        mockRecognize.mockResolvedValue(mockResultTime);
+
+        const result = await extractFieldFromImage(
+          uriForOCR,
+          recipeColumnsNames.persons,
+          baseState,
+          mockWarn
+        );
+
+        expect(result).toEqual({});
+        expect(mockWarn).toHaveBeenCalledWith(
+          expect.stringContaining('Could not parse persons/time field')
+        );
+      });
+      test('fills each field with its own kind when persons and times cannot be paired', async () => {
+        mockRecognize.mockResolvedValue({
+          text: '2 pers.\n3 pers.\n25 min',
+          blocks: [createBlock('2 pers.'), createBlock('3 pers.'), createBlock('25 min')],
+        });
+
+        expect(
+          await extractFieldFromImage(uriForOCR, recipeColumnsNames.persons, baseState, mockWarn)
+        ).toEqual({ recipePersons: 2 });
+        expect(
+          await extractFieldFromImage(uriForOCR, recipeColumnsNames.time, baseState, mockWarn)
+        ).toEqual({ recipeTime: 25 });
+      });
       test('extractFieldFromImage returns nothing when no persons nor time can be read', async () => {
         mockRecognize.mockResolvedValue({
           text: 'Bon appétit',
@@ -1242,7 +1285,7 @@ describe('OCR Utility Functions', () => {
     });
   });
 
-  describe('tranformOCRInOneNumber edge cases', () => {
+  describe('transformOCRInPersons and transformOCRInTime edge cases', () => {
     test('returns the persons array when persons and time counts do not match', async () => {
       mockRecognize.mockResolvedValue({
         text: '2 pers.\n3 pers.\n25 min',
@@ -2678,6 +2721,110 @@ describe('OCR Utility Functions', () => {
       expect(result[0]!.name).toBe('Butter');
       expect(result[0]!.quantityPerPersons[0]!.quantity).toBe('50');
       expect(result[0]!.unit).toBe('g');
+    });
+  });
+
+  describe('spacing variants around punctuation and units', () => {
+    test.each(['0,81 g', '0,81g', '0,81  g'])('reads nutrition value %p as 0.81', async value => {
+      mockRecognize.mockResolvedValue({
+        text: '',
+        blocks: [createBlock('sel'), createBlock('pour 100g'), createBlock(value)],
+      });
+
+      expect(await recognizeText(uriForOCR, recipeColumnsNames.nutrition)).toEqual({
+        salt: 0.81,
+      });
+    });
+
+    test.each(['pour 100g', 'pour 100 g', 'pour100g'])(
+      'finds the per 100g column header written %p',
+      async header => {
+        mockRecognize.mockResolvedValue({
+          text: '',
+          blocks: [createBlock('sel'), createBlock(header), createBlock('5g')],
+        });
+
+        expect(await recognizeText(uriForOCR, recipeColumnsNames.nutrition)).toEqual({ salt: 5 });
+      }
+    );
+
+    test.each([
+      ['4 pers.', '25 min'],
+      ['4pers.', '25min'],
+      ['4 pers .', '25 min.'],
+      ['4pers', '25 min'],
+    ])('reads persons %p and time %p as one row', async (personsText, timeText) => {
+      mockRecognize.mockResolvedValue({
+        text: '',
+        blocks: [createBlock(personsText), createBlock(timeText)],
+      });
+
+      expect(await recognizeText(uriForOCR, recipeColumnsNames.persons)).toEqual([
+        { person: 4, time: 25 },
+      ]);
+    });
+
+    test.each(['Flour (g)', 'Flour(g)', 'Flour ( g )', 'Flour (g )'])(
+      'reads ingredient name %p as Flour in g',
+      async line => {
+        mockRecognize.mockResolvedValue({ text: line, blocks: [createBlock(line)] });
+
+        const result = await extractFieldFromImage(
+          uriForOCR,
+          'ingredientNames',
+          baseState,
+          mockWarn
+        );
+
+        expect(result.ingredientNames).toEqual([{ name: 'Flour', unit: 'g' }]);
+      }
+    );
+
+    it('splits no-header quantity "200 g" into 200 and g', () => {
+      const result = parseIngredientsNoHeader(['Flour', '200 g']);
+
+      expect(result).toEqual([
+        { name: 'Flour', unit: 'g', quantityPerPersons: [{ persons: -1, quantity: '200' }] },
+      ]);
+    });
+
+    test.each([
+      ['½ cuillère', '½', 'cuillère'],
+      ['Qs pincée', 'Qs', 'pincée'],
+      ['1½ cuillère', '1½', 'cuillère'],
+      ['2-3 pièces', '2-3', 'pièces'],
+    ])('splits no-header quantity %p into %p and %p', (line, quantity, unit) => {
+      const result = parseIngredientsNoHeader(['Sel', line]);
+
+      expect(result).toEqual([
+        { name: 'Sel', unit, quantityPerPersons: [{ persons: -1, quantity }] },
+      ]);
+    });
+
+    it('splits no-header quantity "1,5 l" into 1,5 and l', () => {
+      const result = parseIngredientsNoHeader(['Milk', '1,5 l']);
+
+      expect(result).toEqual([
+        { name: 'Milk', unit: 'l', quantityPerPersons: [{ persons: -1, quantity: '1,5' }] },
+      ]);
+    });
+
+    test.each([
+      '1. Cuire le riz',
+      '1.Cuire le riz',
+      '1 . Cuire le riz',
+      '1 .Cuire le riz',
+      '1) Cuire le riz',
+      '1 ) Cuire le riz',
+    ])('reads step marker %p as step 1', async text => {
+      mockRecognize.mockResolvedValue({
+        text,
+        blocks: [{ recognizedLanguages: [], text, lines: [] }],
+      });
+
+      expect(await recognizeText(uriForOCR, recipeColumnsNames.preparation)).toEqual([
+        { title: 'Cuire le riz', description: '' },
+      ]);
     });
   });
 });

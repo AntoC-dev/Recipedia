@@ -24,7 +24,7 @@
  * @module OCRMeasurements
  */
 
-import { numberAtFirstIndex } from '@utils/TextParsing';
+import { isDigit, isLetter, splitNumbersAndWords } from '@utils/TextParsing';
 
 /** What a number found on a recipe card measures. */
 export type MeasurementKind = 'persons' | 'time';
@@ -55,12 +55,8 @@ export type MeasurementVocabulary = {
   timeTerms: string[];
 };
 
-const NUMBER_OR_WORD = /\d+(?:[.,]\d+)?|[^\s\d]+/g;
-
-const NON_LETTER = /[^\p{L}]+/gu;
-
 function normalizeTermToken(token: string): string {
-  return token.toLowerCase().replace(NON_LETTER, '');
+  return [...token.toLowerCase()].filter(isLetter).join('');
 }
 
 function normalizedTermSet(terms: string[]): Set<string> {
@@ -121,10 +117,8 @@ export function extractMeasurements(
   const measurements: Measurement[] = [];
 
   lines.forEach((line, lineIndex) => {
-    const tokens = line.match(NUMBER_OR_WORD) ?? [];
-    const numbers = tokens.map(token =>
-      numberAtFirstIndex.test(token) ? parseNumberToken(token) : undefined
-    );
+    const tokens = splitNumbersAndWords(line);
+    const numbers = tokens.map(token => (isDigit(token[0]) ? parseNumberToken(token) : undefined));
     const consumed = new Set<number>();
 
     tokens.forEach((token, tokenIndex) => {
