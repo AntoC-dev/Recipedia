@@ -22,16 +22,6 @@ Using the emulator/simulator dev build (pick a free device, Android preferred, n
 - The `github` server needs a personal token — export `GITHUB_MCP_PAT` (a GitHub PAT) in your shell env. Never commit
   it; the config references `${GITHUB_MCP_PAT}`.
 
-## Commands
-
-- Tests: `pnpm run test:unit` (`tests/unit/`), `test:unit:coverage`, `test:integration` (`tests/integration/`),
-  `test:perf` (Reassure render benchmarks)
-- Quality: `pnpm run quality` — lint + format:check + typecheck + knip + expo:doctor. Also `lint:fix`, `format`,
-  `typecheck`, `knip:check` (dead code; CI-gated, config in `knip.json`), `security:audit`
-- Build: `build:test:android` / `build:test:ios` (Maestro test APK/app), `build:prod:android` / `build:prod:ios`
-  (store builds), `install:android`, `build:clean`
-- Docs: `pnpm run docs:build` (TypeDoc), `docs:clean`
-
 ## Non-Obvious Architecture Rules
 
 - **No `useCallback`, `useMemo`, `React.memo`** — React Compiler handles memoization automatically
