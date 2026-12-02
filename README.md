@@ -16,7 +16,7 @@ A React Native recipe management app built with Expo — add, search, and manage
 
 - 📱 **Cross-platform**: iOS and Android, portrait mode, fully offline
 - 🔍 **Smart Search**: Fuzzy search across recipes, ingredients, and tags (MiniSearch)
-- 📸 **OCR Scanning**: Extract recipe text from photos using ML Kit
+- 📸 **OCR Scanning**: Extract recipe text from photos using ML Kit (Android) and Apple Vision (iOS)
 - 🌐 **Web Import**: Import from 400+ recipe websites via an embedded Python scraper
 - 📦 **Bulk Import**: Import recipe packs from HelloFresh and Quitoque with a validation workflow
 - 🌍 **Multi-language**: English and French
@@ -103,7 +103,7 @@ src/
 | State | React Context + hooks |
 | UI | React Native Paper |
 | Search | MiniSearch (fuzzy, offline) |
-| OCR | @react-native-ml-kit/text-recognition |
+| OCR | @react-native-ml-kit/text-recognition on Android, Apple Vision (`modules/vision-text-recognition`) on iOS |
 | i18n | i18next |
 | Recipe scraping | [recipe-scrapers](https://github.com/hhursev/recipe-scrapers) via embedded Python (Chaquopy on Android, Pyodide in a WebView on iOS) |
 | Testing | Jest + RNTL + Reassure + Maestro (E2E) |
@@ -169,7 +169,7 @@ cd tests/e2e && maestro test . --config=smoke.yaml  # Run a Maestro suite
 
 ## 📱 Device Support
 
-- **iOS**: 18.0+
+- **iOS**: 26.0+
 - **Android**: 7.0+ (API 24+)
 
 ## 🔐 Privacy
@@ -202,7 +202,7 @@ MIT — see [LICENSE](LICENSE).
 
 - [recipe-scrapers](https://github.com/hhursev/recipe-scrapers) — the Python library powering web import, supporting 400+ sites. Huge thanks to [Hristo Harsev](https://github.com/hhursev) and all contributors.
 - [Expo](https://expo.dev/), [React Native](https://reactnative.dev/), [React Native Paper](https://reactnativepaper.com/)
-- [ML Kit](https://developers.google.com/ml-kit) for OCR
+- [ML Kit](https://developers.google.com/ml-kit) for OCR on Android
 - [Chaquopy](https://chaquo.com/chaquopy/) for Python on Android
 - [Pyodide](https://pyodide.org/) for Python on iOS
 

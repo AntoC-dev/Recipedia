@@ -151,7 +151,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
               '-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }',
           },
           ios: {
-            deploymentTarget: '18.0',
+            deploymentTarget: '26.0',
           },
         },
       ],

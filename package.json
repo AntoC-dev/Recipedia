@@ -54,6 +54,13 @@
     "ios": "expo run:ios"
   },
   "expo": {
+    "autolinking": {
+      "ios": {
+        "exclude": [
+          "@react-native-ml-kit/text-recognition"
+        ]
+      }
+    },
     "doctor": {
       "reactNativeDirectoryCheck": {
         "exclude": [

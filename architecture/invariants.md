@@ -26,7 +26,8 @@ Must hold — violations cause subtle bugs or break CI. UI rules:
 ## Tests
 
 - **Integration tests never mock hooks, DB, or any in-app layer.** Mock only
-  irreducible native modules (e.g. `@react-native-ml-kit/text-recognition`).
+  irreducible native modules (e.g. `@react-native-ml-kit/text-recognition`,
+  `modules/vision-text-recognition`).
   This is what separates them from unit tests.
 
 ## Database
@@ -43,14 +44,28 @@ Must hold — violations cause subtle bugs or break CI. UI rules:
     every mutation method by the table-driven test in
     `tests/unit/utils/RecipeDatabase.test.tsx`.
 
+## OCR parsing
+
+- **No regular expressions in OCR parsing.** Use the `src/utils/TextParsing.ts`
+  helpers; persons/time go through `transformOCRInPersons` /
+  `transformOCRInTime`.
+
 ## Native / privacy
 
-- **Google ML Kit telemetry stays off** (no public opt-out).
-  - Android: `withMlKitTelemetryDisabled` removes the DataTransport CCT backend
-    → silences _every_ SDK logging via CCT (e.g. future Crashlytics).
-  - iOS: `@react-native-ml-kit/text-recognition` patch no-ops ML Kit's private
-    Clearcut uploader and stats flags.
-  - Both rely on ML Kit internals: re-check on every ML Kit bump.
+- **Google ML Kit telemetry stays off on Android** (no public opt-out).
+  `withMlKitTelemetryDisabled` removes the DataTransport CCT backend → silences
+  _every_ SDK logging via CCT. Relies on ML Kit internals: re-check on every
+  ML Kit bump.
+- **iOS ships no ML Kit.** `expo.autolinking.ios.exclude` (`package.json`)
+  drops it; OCR uses Apple Vision (`modules/vision-text-recognition`, iOS
+  26.0+), mapped to ML Kit's result shape.
+  - `src/utils/TextRecognizer.ts` is the only place choosing the recognizer.
+  - Module uses `RecognizeDocumentsRequest` (`minimumTextHeightFraction` 0);
+    returns text-only paragraphs → lines, no geometry.
+    `modules/vision-text-recognition/src/recognizeTextWithVision.ts` maps paragraphs → blocks, lines → lines.
+    No frames → sideways strip retry never runs on iOS.
+- **No ingredient quantity scan on iOS.** Vision misses lone digits in narrow
+  quantity columns; `canScanIngredientQuantities()` hides the button.
 - **GWP-ASan off on Android.** `withGwpAsanDisabled` sets
   `android:gwpAsanMode="never"` in every build. Hermes' vendored Boost.Context
   `make_fcontext` breaks GWP-ASan's frame-pointer stack walker → sampled

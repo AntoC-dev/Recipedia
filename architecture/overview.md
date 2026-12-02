@@ -3,7 +3,8 @@
 ## Capabilities
 
 - Recipe CRUD: images, ingredients, preparation steps, tags, nutrition
-- OCR from photos (`@react-native-ml-kit/text-recognition`)
+- OCR from photos (ML Kit on Android, Apple Vision via
+  `modules/vision-text-recognition` on iOS)
 - Import from 400+ websites via embedded Python scraper
   (`modules/recipe-scraper`)
 - Bulk import from HelloFresh and Quitoque, with validation workflow
