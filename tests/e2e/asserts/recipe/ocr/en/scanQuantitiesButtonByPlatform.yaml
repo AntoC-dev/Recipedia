@@ -1,0 +1,21 @@
+appId: "com.recipedia"
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: "RecipeIngredients::OpenModalQuantities::RoundButton"
+          label: "Scan quantities button of the ingredients is rendered on Android"
+      - assertVisible:
+          id: "RecipeIngredients::OpenModalQuantities::RoundButton::Label"
+          text: "Scan quantities"
+          label: "Label of the scan quantities button is displayed on Android"
+
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible:
+          id: "RecipeIngredients::OpenModalQuantities::RoundButton"
+          label: "Scan quantities button is not offered on iOS"

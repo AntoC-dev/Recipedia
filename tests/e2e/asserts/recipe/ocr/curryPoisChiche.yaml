@@ -174,13 +174,12 @@ appId: "com.recipedia"
     label: "Label of the ingredients add button is displayed"
 
 - assertVisible:
-    id: "RecipeIngredients::OpenModalQuantities::RoundButton"
-    label: "Scan quantities button of the ingredients is rendered"
+    id: "RecipeIngredients::OpenModalNames::RoundButton"
+    label: "Scan names button of the ingredients is rendered"
 
-- assertVisible:
-    id: "RecipeIngredients::OpenModalQuantities::RoundButton::Label"
-    text: "Scan quantities"
-    label: "Label of the scan quantities bubtton is displayed"
+- runFlow:
+    file: "en/scanQuantitiesButtonByPlatform.yaml"
+    label: "Scan quantities button offered on Android only"
 
 - scrollUntilVisible:
     element:

@@ -32,9 +32,21 @@ appId: "com.recipedia"
     id: "RecipeTags::0::Chip"
     label: "First tag is rendered"
 
-- assertVisible:
-    text: "<650kcal"
-    label: "First tag name is rendered"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: "<650kcal"
+          label: "First tag name is rendered"
+
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          text: "650kcal"
+          label: "First tag name is rendered without the '<' read by Vision on iOS"
 
 - assertVisible:
     id: "RecipeTags::1::Chip"
@@ -167,23 +179,10 @@ appId: "com.recipedia"
     centerElement: true
     speed: 20
 
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertVisible:
-          id: "RecipePreparation::ReadOnlyStep::1::SectionTitle"
-          text: "2) Cuire les légumes"
-          label: "Second preparation title is displayed"
-
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - assertVisible:
-          id: "RecipePreparation::ReadOnlyStep::1::SectionTitle"
-          text: "2) Cuire les légumne"
-          label: "Second preparation title is displayed"
+- assertVisible:
+    id: "RecipePreparation::ReadOnlyStep::1::SectionTitle"
+    text: "2) Cuire les légumes"
+    label: "Second preparation title is displayed"
 
 - assertVisible:
     id: "RecipePreparation::ReadOnlyStep::1::SectionParagraph"

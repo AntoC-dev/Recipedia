@@ -19,10 +19,10 @@ tags:
     file: "../../flows/recipe/adding/ocr/gallery/ocrQuantityMismatchFeedback.yaml"
     env:
       ROWS_TO_ADD: "1"
-    label: "Action - Scan quantities against fewer rows than quantities, expect mismatch snackbar"
+    label: "Action - Scan quantities against fewer rows than quantities, expect mismatch snackbar on Android, quantity scan not offered on iOS"
 
 - runFlow:
     file: "../../flows/recipe/adding/ocr/gallery/ocrQuantityMismatchFeedback.yaml"
     env:
       ROWS_TO_ADD: "5"
-    label: "Action - Scan quantities against more rows than quantities, expect mismatch snackbar"
+    label: "Action - Scan quantities against more rows than quantities, expect mismatch snackbar on Android, quantity scan not offered on iOS"

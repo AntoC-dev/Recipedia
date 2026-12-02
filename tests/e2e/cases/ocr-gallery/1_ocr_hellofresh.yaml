@@ -7,7 +7,9 @@ tags:
 - evalScript: ${output.isTagsToOCR = true}
 - evalScript: ${output.isTime = false}
 - evalScript: ${output.isNutritionToOCR = false}
-- evalScript: ${output.isQuantitiesOCR = true}
+- runFlow:
+    file: "../../flows/recipe/adding/ocr/setQuantitiesOCRByPlatform.yaml"
+    label: "Setup - OCR qty on Android, manual qty on iOS (quantity scan not offered on iOS)"
 
 - runFlow:
     file: "../../flows/recipe/adding/ocr/gallery/addRecipeFromGallery.yaml"
