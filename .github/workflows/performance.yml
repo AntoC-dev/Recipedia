@@ -26,6 +26,7 @@ jobs:
     name: Check for New Commits
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       has_new_commits: ${{ steps.check.outputs.has_new_commits }}
     steps:
@@ -56,6 +57,7 @@ jobs:
         (github.event_name == 'schedule' && needs.check-new-commits.outputs.has_new_commits == 'true')
       )
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -105,6 +107,7 @@ jobs:
     name: Run Flashlight Performance Tests
     needs: build-performance-apk
     runs-on: ubuntu-latest
+    timeout-minutes: 280
     # Needs write access to append the run to the perf-data history branch and to
     # post a commit comment when a regression is detected.
     permissions:

@@ -15,6 +15,7 @@ permissions:
 jobs:
   eas-release:
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     environment: production
     if: |
       github.event_name == 'workflow_dispatch' ||

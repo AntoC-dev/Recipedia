@@ -33,6 +33,7 @@ jobs:
   install-and-doctor:
     name: Install Dependencies and run Expo doctor
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # Trusted context that receives secrets: push or same-repo PR. Fork PRs don't.
     outputs:
       is_internal: ${{ steps.e2e-matrix.outputs.is_internal }}
@@ -61,6 +62,7 @@ jobs:
   bundle-size:
     name: JS Bundle Size
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: install-and-doctor
     steps:
       - name: Checkout repository
@@ -85,6 +87,7 @@ jobs:
   reassure-performance:
     name: Reassure Performance Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: install-and-doctor
     steps:
       - name: Checkout repository
@@ -146,6 +149,7 @@ jobs:
   unit-tests-and-coverage:
     name: Unit Tests & Coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: install-and-doctor
     steps:
       - name: Checkout repository
@@ -200,6 +204,7 @@ jobs:
   python-unit-tests:
     name: Python Unit Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: modules/recipe-scraper/python
@@ -231,6 +236,7 @@ jobs:
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: install-and-doctor
     steps:
       - name: Checkout repository
@@ -264,6 +270,7 @@ jobs:
   e2e-syntax:
     name: Maestro Flow Syntax
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-pnpm
@@ -418,6 +425,7 @@ jobs:
     name: Merge E2E Test Artifacts
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [ e2e-tests-android, e2e-tests-android-performance, e2e-tests-ios, e2e-tests-android-production-maestro, e2e-tests-ios-production-maestro ]
     steps:
       - name: Checkout repository
@@ -537,6 +545,7 @@ jobs:
     # Posts a PR comment (needs pull-requests: write) which forks can't do
     if: always() && needs.install-and-doctor.outputs.is_internal == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [ merge-test-artifacts, unit-tests-and-coverage, python-unit-tests, install-and-doctor, e2e-syntax ]
     steps:
       - name: Download unit test results
