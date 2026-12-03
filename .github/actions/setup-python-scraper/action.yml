@@ -1,0 +1,20 @@
+name: 'Setup Python for the recipe-scraper checks'
+description: 'Install the Chaquopy Python version (.python-version) with the scraper runtime deps and the given pyproject.toml dependency groups'
+inputs:
+  groups:
+    description: 'Space-separated dependency groups of modules/recipe-scraper/python/pyproject.toml'
+    required: true
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version-file: '.python-version'
+        cache: 'pip'
+        cache-dependency-path: |
+          modules/recipe-scraper/python/pyproject.toml
+          modules/recipe-scraper/scripts/requirements.txt
+    - name: Install dependencies
+      shell: bash
+      working-directory: modules/recipe-scraper/python
+      run: pip install -r ../scripts/requirements.txt $(printf -- '--group %s ' ${{ inputs.groups }})
