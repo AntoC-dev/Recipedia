@@ -2,6 +2,7 @@
 paths:
   - "tests/**"
   - "src/**"
+  - "modules/recipe-scraper/**"
 ---
 
 # Testing Rules
@@ -13,3 +14,4 @@ paths:
 - React Native Paper: globally mocked (jest config) — check before creating new mocks
 - No comments in test files — names must self-document
 - Coverage goal: 100% (excludes translations, assets, navigation boilerplate)
+- Touched `modules/recipe-scraper/python/**` or `scripts/requirements.txt` → in `python/` venv: `ruff check . && ruff format --check . && mypy && pytest --cov`
