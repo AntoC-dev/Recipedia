@@ -505,6 +505,10 @@ class TestHostQueryLogging:
         captured = capsys.readouterr()
         assert "get_supported_auth_hosts" in captured.err
 
+    def test_get_supported_auth_hosts_returns_registered_hosts(self):
+        result = json.loads(get_supported_auth_hosts())
+        assert result == {"success": True, "data": ["quitoque.fr"]}
+
 
 class TestScrapeAuthenticatedLogging:
     def test_unsupported_host_logs_warning(self, capsys):

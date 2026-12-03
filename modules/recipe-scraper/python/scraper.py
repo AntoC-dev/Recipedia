@@ -516,7 +516,7 @@ def get_supported_auth_hosts() -> str:
         JSON string with list of host domains that have login handlers.
     """
     try:
-        from auth import get_supported_hosts as auth_hosts
+        from auth import get_supported_auth_hosts as auth_hosts
 
         hosts = auth_hosts()
         _log_info(f"get_supported_auth_hosts: {len(hosts)} hosts")
