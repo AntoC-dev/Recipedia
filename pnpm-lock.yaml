@@ -421,8 +421,8 @@ importers:
         specifier: ~30.5.2
         version: 30.5.2(@types/node@26.0.1)(supports-color@8.1.1)
       jest-expo:
-        specifier: ~58.0.14
-        version: 58.0.14(11b2cdd3dcfab92aa1064dccb725fd6e)
+        specifier: ~58.0.16
+        version: 58.0.16(11b2cdd3dcfab92aa1064dccb725fd6e)
       jest-junit:
         specifier: ^16.0.0
         version: 16.0.0
@@ -5214,8 +5214,8 @@ packages:
     resolution: {integrity: sha512-Ciz4KgTGIbojxSKpuFImgWJj5EyqfE8xMq9NxWmOXnQywHHS03H9Mv+vaCB29J5pr3JBrY27WbRV18rBdjh8Dg==}
     engines: {node: ^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0}
 
-  jest-expo@58.0.14:
-    resolution: {integrity: sha512-LSIlvfPizQHBOmwgEE1qUgOeXl55aWJPXziY5O0iQEUUS+aAF/CWgFEjHmlmMiBx5lfSLkbb05Boi9GIhrTi2g==}
+  jest-expo@58.0.16:
+    resolution: {integrity: sha512-nQ/088pLZg0NQ2zm07r1h94jZ4bu62gOVWY41xrQ8ChTgrwqYBgBnKcNr41n0HZcZiON4ggkM9r8rEQiYn3yuA==}
     hasBin: true
     peerDependencies:
       '@react-native/jest-preset': ^0.88.1
@@ -13561,7 +13561,7 @@ snapshots:
       jest-util: 30.5.1
       jest-validate: 30.5.1
 
-  jest-expo@58.0.14(11b2cdd3dcfab92aa1064dccb725fd6e):
+  jest-expo@58.0.16(11b2cdd3dcfab92aa1064dccb725fd6e):
     dependencies:
       '@jest/create-cache-key-function': 30.5.1
       '@jest/globals': 30.5.2(supports-color@8.1.1)
