@@ -1,3 +1,9 @@
+## [2.62.1](https://github.com/AntoC-dev/Recipedia/compare/v2.62.0...v2.62.1) (2026-12-03)
+
+### Bug Fixes
+
+* **scraper:** return auth hosts on Android instead of an ImportError ([4e290a4](https://github.com/AntoC-dev/Recipedia/commit/4e290a454ee9784ff54e786e4bde87e7f2c16381))
+
 ## [2.62.0](https://github.com/AntoC-dev/Recipedia/compare/v2.61.0...v2.62.0) (2026-12-02)
 
 ### Features
