@@ -78,13 +78,13 @@
 
 Each reads/writes the shared RHF context:
 
-| Hook                         | Responsibility                                                                                                               |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `useRecipeIngredients`       | Add/edit/merge ingredients; fuzzy DB match + similarity queue; emits field-array patches via `IngredientArrayActionsContext` |
-| `useRecipeTags`              | Add, remove, suggest tags                                                                                                    |
-| `useRecipeOCR`               | Trigger OCR, parse into form fields                                                                                          |
-| `useRecipeScraperValidation` | Validate + apply scraped data                                                                                                |
-| `useRandomTagSuggestions`    | Random tag sample for empty-form tag picker                                                                                  |
+| Hook                         | Responsibility                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `useRecipeIngredients`       | Add/edit/merge ingredients; fuzzy DB match + similarity queue; emits field-array patches via `IngredientArrayActionsContext`                                       |
+| `useRecipeTags`              | Add, remove, reorder (drag via `react-native-sortables` in `RecipeTags` edit mode), suggest tags; user edits dirty the form, `addTagIfNotDuplicate` (OCR) does not |
+| `useRecipeOCR`               | Trigger OCR, parse into form fields                                                                                                                                |
+| `useRecipeScraperValidation` | Validate + apply scraped data                                                                                                                                      |
+| `useRandomTagSuggestions`    | Random tag sample for empty-form tag picker                                                                                                                        |
 
 ## Validation and save
 

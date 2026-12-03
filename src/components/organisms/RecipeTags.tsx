@@ -8,7 +8,8 @@
  * Key Features:
  * - Dual mode operation: read-only display and interactive editing
  * - Dynamic tag addition with autocomplete suggestions
- * - Tag removal functionality with intuitive UI
+ * - Editable chips are removed with their × icon and reordered by long press + drag
+ *   (react-native-sortables flex; other chips stay opaque)
  * - OCR integration for tag extraction from images
  * - Performance-optimized with FlashList for dynamic inputs
  * - Database integration for tag suggestions
@@ -30,22 +31,26 @@
  *   randomTags="Try: breakfast, comfort food, spicy"
  *   addNewTag={(tag) => setTags([...tags, tag])}
  *   removeTag={(tag) => setTags(tags.filter(t => t !== tag))}
+ *   moveTag={(from, to) => setTags(moveItem(tags, from, to))}
  * />
  * ```
  */
 
 import { View } from 'react-native';
 import React, { useState } from 'react';
+import Sortable from 'react-native-sortables';
 import { RoundButton } from '@components/atomic/RoundButton';
 import { ScanButton } from '@components/molecules/ScanButton';
 import { recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
 import { Icons } from '@assets/Icons';
 import { HorizontalList } from '@components/molecules/HorizontalList';
+import { TagButton } from '@components/atomic/TagButton';
 import { TextInputWithDropDown } from '@components/molecules/TextInputWithDropDown';
 import { useTags } from '@hooks/useTags';
 import { recipeButtonStyles, recipeTagsStyles } from '@styles/recipeComponents';
 import { Text, useTheme } from 'react-native-paper';
 import { useI18n } from '@utils/i18n';
+import { padding } from '@styles/spacing';
 
 /** Props for add/edit modes; the Scan button renders only when `withScan` is set */
 export type RecipeTagsAddOrEditProps = {
@@ -61,6 +66,8 @@ export type RecipeTagsAddOrEditProps = {
   addNewTag: (newTag: string) => void;
   /** Callback fired when a tag is removed */
   removeTag: (tag: string) => void;
+  /** Callback fired when the tag at `from` is moved to index `to` */
+  moveTag: (from: number, to: number) => void;
 };
 
 /** Props for read-only mode */
@@ -123,13 +130,28 @@ export function RecipeTags(tagsProps: RecipeTagProps) {
 
           <View style={recipeTagsStyles.tagsContainer}>
             <View style={recipeTagsStyles.tab}>
-              <HorizontalList
-                testID={'RecipeTags'}
-                propType={'Tag'}
-                item={tagsProps.tagsList}
-                icon={Icons.crossIcon}
-                onPress={tagsProps.removeTag}
-              />
+              <Sortable.Flex
+                flexDirection='row'
+                flexWrap='wrap'
+                columnGap={padding.medium}
+                rowGap={padding.medium}
+                inactiveItemOpacity={1}
+                onDragEnd={({ fromIndex, toIndex }) => {
+                  if (fromIndex !== toIndex) {
+                    tagsProps.moveTag(fromIndex, toIndex);
+                  }
+                }}
+              >
+                {tagsProps.tagsList.map((tag, index) => (
+                  <TagButton
+                    key={tag}
+                    testID={`${tagsTestID}::${index}`}
+                    text={tag}
+                    rightIcon={Icons.crossIcon}
+                    onPressFunction={() => tagsProps.removeTag(tag)}
+                  />
+                ))}
+              </Sortable.Flex>
             </View>
             {newTags.map(item => (
               <View key={item}>

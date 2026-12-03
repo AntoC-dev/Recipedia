@@ -11,7 +11,6 @@
  * - Multi-line wrapping layout for optimal space usage
  * - Type-safe discriminated union props
  * - Optional click handlers for interactive lists
- * - Configurable icons for tag buttons
  * - Consistent spacing and styling
  * - Optimized for small to medium-sized lists
  *
@@ -21,8 +20,7 @@
  * <HorizontalList
  *   propType="Tag"
  *   item={['vegetarian', 'gluten-free', 'dairy-free']}
- *   icon="close"
- *   onPress={(tag) => removeTag(tag)}
+ *   onPress={(tag) => filterByTag(tag)}
  *   testID="recipe-tags"
  * />
  *
@@ -43,7 +41,6 @@
  * ```
  */
 
-import { IconName } from '@assets/Icons';
 import { SquareButton } from '@components/atomic/SquareButton';
 import { smallCardWidth, viewButtonStyles } from '@styles/buttons';
 import React from 'react';
@@ -56,8 +53,6 @@ export type TagProp = {
   propType: 'Tag';
   /** Array of tag strings to display */
   item: string[];
-  /** Optional icon to display on tag buttons */
-  icon?: IconName;
 };
 
 /** Props for Image mode */
@@ -101,7 +96,6 @@ export function HorizontalList(props: HorizontalListProps) {
           <TagButton
             testID={props.testID + `::${index}`}
             text={item as string}
-            rightIcon={props.icon}
             onPressFunction={() => props.onPress?.(item)}
           />
         ) : (

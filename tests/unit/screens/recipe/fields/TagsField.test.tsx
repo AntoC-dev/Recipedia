@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent } from '@testing-library/react-native';
+import { fireEvent } from '@testing-library/react-native';
 
 import { recipeStateType } from '@customTypes/ScreenTypes';
 import { RecipeTagsField } from '@screens/recipe/fields/TagsField';
@@ -21,6 +21,7 @@ describe('RecipeTagsField', () => {
         randomTags: ['quick'],
         addTag: jest.fn(),
         removeTag: jest.fn(),
+        moveTag: jest.fn(),
       }),
       { recipeTags: [{ id: 1, name: 'breakfast' }] }
     );
@@ -35,22 +36,57 @@ describe('RecipeTagsField', () => {
       randomTags: [],
       addTag,
       removeTag: jest.fn(),
+      moveTag: jest.fn(),
     }));
     await fireEvent.press(getByTestId('RecipeTags::AddNewTag'));
     expect(addTag).toHaveBeenCalledWith('mockTag');
   });
 
-  test('falls back to [] when form value is undefined', async () => {
-    const { getByTestId, form } = await renderWithForm(RecipeTagsField, (f: Form) => ({
+  test('removeTag callback is forwarded', async () => {
+    const removeTag = jest.fn();
+    const { getByTestId } = await renderWithForm(
+      RecipeTagsField,
+      f => ({
+        form: f,
+        stackMode: recipeStateType.edit,
+        randomTags: [],
+        addTag: jest.fn(),
+        removeTag,
+        moveTag: jest.fn(),
+      }),
+      { recipeTags: [{ id: 1, name: 'breakfast' }] }
+    );
+    await fireEvent.press(getByTestId('RecipeTags::RemoveTag'));
+    expect(removeTag).toHaveBeenCalledWith('breakfast');
+  });
+
+  test('moveTag callback is forwarded', async () => {
+    const moveTag = jest.fn();
+    const { getByTestId } = await renderWithForm(RecipeTagsField, f => ({
       form: f,
       stackMode: recipeStateType.edit,
       randomTags: [],
       addTag: jest.fn(),
       removeTag: jest.fn(),
+      moveTag,
     }));
-    await act(() => {
-      form.setValue('recipeTags', undefined as never);
-    });
+    await fireEvent.press(getByTestId('RecipeTags::MoveTag'));
+    expect(moveTag).toHaveBeenCalledWith(0, 1);
+  });
+
+  test('falls back to [] when form value is undefined', async () => {
+    const { getByTestId } = await renderWithForm(
+      RecipeTagsField,
+      (f: Form) => ({
+        form: f,
+        stackMode: recipeStateType.edit,
+        randomTags: [],
+        addTag: jest.fn(),
+        removeTag: jest.fn(),
+        moveTag: jest.fn(),
+      }),
+      { recipeTags: undefined }
+    );
     expect(JSON.parse(getByTestId('RecipeTags::TagsList').props.children)).toEqual([]);
   });
 });
@@ -63,6 +99,7 @@ describe('RecipeTagsField scan wiring', () => {
       randomTags: [],
       addTag: jest.fn(),
       removeTag: jest.fn(),
+      moveTag: jest.fn(),
     }));
     await fireEvent.press(getByTestId('RecipeTags::OpenModal'));
     expect(getByTestId(IMAGE_MODAL_TARGET_TEST_ID).props.children).toBe('TAGS');
@@ -75,6 +112,7 @@ describe('RecipeTagsField scan wiring', () => {
       randomTags: [],
       addTag: jest.fn(),
       removeTag: jest.fn(),
+      moveTag: jest.fn(),
     }));
     expect(queryByTestId('RecipeTags::OpenModal')).toBeNull();
   });

@@ -1,8 +1,8 @@
 /**
  * TagsField - tags field for the recipe form.
  *
- * Subscribes once to `recipeTags` via `useController`. Tag add/remove flows
- * through the parent-provided `addTag` / `removeTag` callbacks so the
+ * Subscribes once to `recipeTags` via `useController`. Tag add/remove/move flows
+ * through the parent-provided `addTag` / `removeTag` / `moveTag` callbacks so the
  * fuzzy-match / dedup logic stays in `useRecipeTags`.
  *
  * @module screens/recipe/fields/TagsField
@@ -24,6 +24,7 @@ export interface TagsFieldProps {
   randomTags: string[];
   addTag: (newTag: string) => void;
   removeTag: (tagName: string) => void;
+  moveTag: (from: number, to: number) => void;
 }
 
 export function RecipeTagsField({
@@ -32,6 +33,7 @@ export function RecipeTagsField({
   randomTags,
   addTag,
   removeTag,
+  moveTag,
 }: TagsFieldProps) {
   const { field } = useController({ control: form.control, name: 'recipeTags' });
   return (
@@ -42,6 +44,7 @@ export function RecipeTagsField({
         randomTags,
         addTag,
         removeTag,
+        moveTag,
       })}
     />
   );
