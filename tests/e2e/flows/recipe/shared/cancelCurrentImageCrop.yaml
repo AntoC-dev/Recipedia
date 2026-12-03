@@ -1,0 +1,23 @@
+appId: "com.recipedia"
+---
+- tapOn:
+    id: "RecipeImage::Crop::RoundButton"
+    label: "Open the cropper on the current image"
+
+- runFlow:
+    file: "../adding/ocr/android/cancelCrop.yaml"
+    when:
+      platform: Android
+    label: "Cancel the crop on Android"
+
+- runFlow:
+    file: "../adding/ocr/iOS/cancelCrop.yaml"
+    when:
+      platform: iOS
+    label: "Cancel the crop on iOS"
+
+- extendedWaitUntil:
+    visible:
+      id: "RecipeImage::Crop::RoundButton"
+    timeout: 10000
+    label: "Wait for the edit form to show the current image"

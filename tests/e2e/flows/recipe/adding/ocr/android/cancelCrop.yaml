@@ -1,0 +1,17 @@
+appId: "com.recipedia"
+---
+- extendedWaitUntil:
+    visible:
+      id: "com.recipedia:id/menu_crop"
+    timeout: 30000
+    label: "Wait for the cropper toolbar"
+
+- tapOn:
+    text: "Navigate up"
+    label: "Close the cropper without cropping"
+
+- extendedWaitUntil:
+    notVisible:
+      id: "com.recipedia:id/menu_crop"
+    timeout: 10000
+    label: "Wait until the cropper is closed"

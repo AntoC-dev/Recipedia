@@ -1,7 +1,7 @@
 appId: "com.recipedia"
 ---
 - runFlow:
-    file: "../common/buttonsEdit.yaml"
+    file: "../common/buttonsEditWithImage.yaml"
     label: "Assert edit mode buttons are displayed"
 - assertVisible:
     id: "RecipeImage::RoundButton"

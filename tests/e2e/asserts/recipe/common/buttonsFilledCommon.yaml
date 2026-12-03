@@ -13,3 +13,7 @@ appId: "com.recipedia"
 - assertVisible:
     id: "RecipeImage::Image"
     label: "Image is displayed"
+
+- assertNotVisible:
+    id: "RecipeImage::Crop::RoundButton"
+    label: "Crop button is not displayed while adding a recipe"

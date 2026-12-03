@@ -27,19 +27,21 @@ tags:
     id: "RecipeImage::Crop::RoundButton"
     label: "Assert - Crop button is displayed on the current image"
 
-- tapOn:
-    id: "RecipeImage::Crop::RoundButton"
-    label: "Action - Crop the current image"
+- runFlow:
+    file: "../../flows/recipe/shared/cancelCurrentImageCrop.yaml"
+    label: "Action - Open the cropper then cancel it"
+
+- assertVisible:
+    id: "RecipeImage::Image"
+    label: "Assert - Current image still displayed after cancelling the crop"
 
 - runFlow:
-    file: "../../flows/recipe/adding/ocr/validateWithoutCropping.yaml"
-    label: "Action - Validate the current image in the cropper"
+    file: "../../flows/recipe/shared/cropCurrentImage.yaml"
+    label: "Action - Crop the current image"
 
-- extendedWaitUntil:
-    visible:
-      id: "RecipeImage::Crop::RoundButton"
-    timeout: 10000
-    label: "Assert - Back on the edit form with the cropped image"
+- assertVisible:
+    id: "RecipeImage::Image"
+    label: "Assert - Cropped image displayed in the edit form"
 
 - runFlow:
     file: "../../flows/recipe/shared/openImageModalAndPick.yaml"
