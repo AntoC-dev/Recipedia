@@ -1,7 +1,6 @@
-import sys
-from pathlib import Path
+from typing import cast
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+from requests import Session
 
 from auth import get_handler, get_supported_auth_hosts
 from auth.quitoque import QuitoqueLoginHandler
@@ -55,14 +54,14 @@ class TestSupportedAuthHosts:
 class TestQuitoqueLogin:
     def test_missing_csrf_returns_false_and_warns(self, capsys):
         handler = QuitoqueLoginHandler()
-        result = handler.login(FakeSession(get_text="<html><body>no token</body></html>"), "u", "p")
+        result = handler.login(cast(Session, FakeSession(get_text="<html><body>no token</body></html>")), "u", "p")
         captured = capsys.readouterr()
         assert result is False
         assert "CSRF token input not found" in captured.err
 
     def test_exception_returns_false_and_logs_error(self, capsys):
         handler = QuitoqueLoginHandler()
-        result = handler.login(FakeSession(get_exc=RuntimeError("network down")), "u", "p")
+        result = handler.login(cast(Session, FakeSession(get_exc=RuntimeError("network down"))), "u", "p")
         captured = capsys.readouterr()
         assert result is False
         assert "Quitoque login failed" in captured.err

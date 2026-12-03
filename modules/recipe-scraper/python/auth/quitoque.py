@@ -1,9 +1,10 @@
 """Login handler for Quitoque (quitoque.fr)."""
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from requests import Session
 
-from logger import _log_debug, _log_warn, _log_error
+from logger import _log_debug, _log_error, _log_warn
+
 from .base import LoginHandler
 
 
@@ -29,29 +30,26 @@ class QuitoqueLoginHandler(LoginHandler):
             login_page = session.get(self.get_login_url(), timeout=30)
             login_page.raise_for_status()
 
-            soup = BeautifulSoup(login_page.text, 'html.parser')
-            csrf_input = soup.find('input', {'name': '_csrf_shop_security_token'})
-            if not csrf_input:
+            soup = BeautifulSoup(login_page.text, "html.parser")
+            csrf_input = soup.find("input", {"name": "_csrf_shop_security_token"})
+            if not isinstance(csrf_input, Tag):
                 _log_warn("Quitoque login: CSRF token input not found on login page")
                 return False
 
-            csrf_token = csrf_input.get('value', '')
+            csrf_token = csrf_input.get("value", "")
 
             login_data = {
-                '_username': username,
-                '_password': password,
-                '_csrf_shop_security_token': csrf_token,
+                "_username": username,
+                "_password": password,
+                "_csrf_shop_security_token": csrf_token,
             }
 
             _log_debug("Quitoque login: posting credentials")
             response = session.post(
-                'https://www.quitoque.fr/login-check',
-                data=login_data,
-                allow_redirects=True,
-                timeout=30
+                "https://www.quitoque.fr/login-check", data=login_data, allow_redirects=True, timeout=30
             )
 
-            success = '/login' not in response.url and response.status_code == 200
+            success = "/login" not in response.url and response.status_code == 200
             if success:
                 _log_debug("Quitoque login: success")
             else:

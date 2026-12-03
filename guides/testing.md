@@ -57,6 +57,19 @@ Integration tests run real pipelines: real hooks, the real `RecipeDatabase` on `
 - Each test sets up and tears down its own database state.
 - Each file covers one cross-module scenario (for example OCR binding to ingredient quantities, or the validation workflow against a real DB).
 
+## Python scraper tests
+
+The `modules/recipe-scraper/python` code has its own pytest suite. Config and pinned tools (`[dependency-groups]` `test` and `lint`) live in its `pyproject.toml`. From that directory:
+
+```bash
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r ../scripts/requirements.txt --group test --group lint
+pytest --cov   # online tests (real recipe sites) skipped; pytest -m online runs them
+ruff check . && ruff format --check . && mypy
+```
+
+In CI, pytest runs in the `python-unit-tests` job of `build-test.yml` (gates the Android builds) and ruff + mypy in the `python-lint` job of `quality.yml`; see [ci-setup.md](ci-setup.md).
+
 ---
 
 ## E2E tests (Maestro)

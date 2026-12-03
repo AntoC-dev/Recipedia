@@ -133,6 +133,24 @@ jobs:
       - name: Security audit
         run: pnpm audit --audit-level critical
 
+  python-lint:
+    name: Python Lint & Type Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modules/recipe-scraper/python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-python-scraper
+        with:
+          groups: lint test
+      - name: Ruff lint
+        run: ruff check --output-format=github .
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Mypy
+        run: mypy
+
   ci-scripts:
     name: CI Script Tests
     runs-on: ubuntu-latest

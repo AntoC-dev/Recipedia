@@ -13,16 +13,16 @@ Requires: recipe-scrapers[online] (version pinned in ../scripts/requirements.txt
 import html
 import json
 import re
-from typing import Any, Optional, List, Dict
+from typing import Any
 from urllib.parse import urlparse
 
-from logger import _log_debug, _log_info, _log_warn, _log_error
-
+from logger import _log_debug, _log_error, _log_info, _log_warn
 
 # Import dependencies with detailed error logging
 try:
     _log_debug("Importing requests...")
     import requests
+
     _log_debug("requests imported successfully")
 except ImportError as e:
     _log_error(f"Failed to import requests: {e}", e)
@@ -30,15 +30,16 @@ except ImportError as e:
 
 try:
     _log_debug("Importing recipe_scrapers...")
-    from recipe_scrapers import scrape_html, SCRAPERS
+    from recipe_scrapers import SCRAPERS, scrape_html
+
     _log_info(f"recipe_scrapers imported successfully ({len(SCRAPERS)} scrapers available)")
 except ImportError as e:
     _log_error(f"Failed to import recipe_scrapers: {e}", e)
     raise
 
 
-AUTH_URL_PATTERNS = ['/login', '/signin', '/sign-in', '/auth', '/connexion', '/account/login', '/user/login']
-AUTH_TITLE_KEYWORDS = ['login', 'sign in', 'connexion', 'se connecter', 'log in', 'anmelden', 'iniciar sesión']
+AUTH_URL_PATTERNS = ["/login", "/signin", "/sign-in", "/auth", "/connexion", "/account/login", "/user/login"]
+AUTH_TITLE_KEYWORDS = ["login", "sign in", "connexion", "se connecter", "log in", "anmelden", "iniciar sesión"]
 
 # Patterns indicating schema.org Recipe data is present in HTML
 RECIPE_SCHEMA_INDICATORS = [
@@ -55,6 +56,7 @@ RECIPE_SCHEMA_INDICATORS = [
 
 class AuthenticationRequiredError(Exception):
     """Raised when a recipe page requires authentication."""
+
     def __init__(self, host: str, message: str = "This recipe requires authentication"):
         self.host = host
         self.message = message
@@ -63,6 +65,7 @@ class AuthenticationRequiredError(Exception):
 
 class NoRecipeFoundError(Exception):
     """Raised when HTML does not contain recipe schema data."""
+
     def __init__(self, message: str = "No recipe found on this page"):
         self.message = message
         super().__init__(message)
@@ -70,24 +73,24 @@ class NoRecipeFoundError(Exception):
 
 _NEXT_DATA_PATTERN = re.compile(
     r'<script\s+id="__NEXT_DATA__"\s+type="application/json"[^>]*>'
-    r'(?:[^<]|<(?!/script>))*</script>',
+    r"(?:[^<]|<(?!/script>))*</script>",
     re.IGNORECASE,
 )
 
 
 def _strip_large_scripts(html: str) -> str:
     """Remove large non-essential script blocks (e.g. __NEXT_DATA__) from HTML."""
-    return _NEXT_DATA_PATTERN.sub('', html)
+    return _NEXT_DATA_PATTERN.sub("", html)
 
 
-def _is_scrape_result_incomplete(data: Dict[str, Any]) -> bool:
+def _is_scrape_result_incomplete(data: dict[str, Any]) -> bool:
     """Check if a scrape result is missing critical fields that schema.org should provide."""
     has_title = data.get("title") is not None
     has_ingredients = len(data.get("ingredients") or []) > 0
     return not has_title and not has_ingredients
 
 
-def _merge_scrape_results(full: Dict[str, Any], stripped: Dict[str, Any]) -> Dict[str, Any]:
+def _merge_scrape_results(full: dict[str, Any], stripped: dict[str, Any]) -> dict[str, Any]:
     """Merge two scrape results, preferring non-null values from ``full`` first."""
     merged = {}
     for key in full:
@@ -116,11 +119,7 @@ def _has_recipe_schema(html: str) -> bool:
     """
     lower_html = html.lower()
 
-    for indicator in RECIPE_SCHEMA_INDICATORS:
-        if indicator in lower_html:
-            return True
-
-    return False
+    return any(indicator in lower_html for indicator in RECIPE_SCHEMA_INDICATORS)
 
 
 def scrape_recipe(url: str, wild_mode: bool = True) -> str:
@@ -140,7 +139,7 @@ def scrape_recipe(url: str, wild_mode: bool = True) -> str:
     _log_info(f"scrape_recipe called: url={url}, wild_mode={wild_mode}")
     try:
         _log_debug("Fetching URL...")
-        response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}, allow_redirects=True, timeout=30)
+        response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True, timeout=30)
         response.raise_for_status()
         _log_debug(f"Fetched {len(response.text)} bytes, status={response.status_code}")
 
@@ -154,25 +153,21 @@ def scrape_recipe(url: str, wild_mode: bool = True) -> str:
         data = _extract_all_data(scraper)
         _log_info(f"Scrape successful: title='{data.get('title', 'N/A')}'")
 
-        return json.dumps({
-            "success": True,
-            "data": data
-        }, ensure_ascii=False)
+        return json.dumps({"success": True, "data": data}, ensure_ascii=False)
     except AuthenticationRequiredError as e:
         _log_warn(f"AuthenticationRequiredError: {e.message}")
-        return json.dumps({
-            "success": False,
-            "error": {"type": "AuthenticationRequired", "message": e.message, "host": e.host}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": "AuthenticationRequired", "message": e.message, "host": e.host}},
+            ensure_ascii=False,
+        )
     except Exception as e:
         _log_error(f"scrape_recipe failed: {type(e).__name__}: {e}", e)
-        return json.dumps({
-            "success": False,
-            "error": {"type": type(e).__name__, "message": str(e)}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": type(e).__name__, "message": str(e)}}, ensure_ascii=False
+        )
 
 
-def scrape_recipe_from_html(html: str, url: str, wild_mode: bool = True, final_url: Optional[str] = None) -> str:
+def scrape_recipe_from_html(html: str, url: str, wild_mode: bool = True, final_url: str | None = None) -> str:
     """
     Scrape a recipe from HTML content.
 
@@ -216,29 +211,26 @@ def scrape_recipe_from_html(html: str, url: str, wild_mode: bool = True, final_u
                 stripped_data = _extract_all_data(stripped_scraper)
                 data = _merge_scrape_results(data, stripped_data)
 
-        _log_info(f"Scrape successful: title='{data.get('title', 'N/A')}', ingredients={len(data.get('ingredients', []))}")
+        _log_info(
+            f"Scrape successful: title='{data.get('title', 'N/A')}', ingredients={len(data.get('ingredients', []))}"
+        )
 
-        return json.dumps({
-            "success": True,
-            "data": data
-        }, ensure_ascii=False)
+        return json.dumps({"success": True, "data": data}, ensure_ascii=False)
     except AuthenticationRequiredError as e:
         _log_warn(f"AuthenticationRequiredError: {e.message}")
-        return json.dumps({
-            "success": False,
-            "error": {"type": "AuthenticationRequired", "message": e.message, "host": e.host}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": "AuthenticationRequired", "message": e.message, "host": e.host}},
+            ensure_ascii=False,
+        )
     except NoRecipeFoundError as e:
-        return json.dumps({
-            "success": False,
-            "error": {"type": "NoRecipeFoundError", "message": e.message}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": "NoRecipeFoundError", "message": e.message}}, ensure_ascii=False
+        )
     except Exception as e:
         _log_error(f"scrape_recipe_from_html failed: {type(e).__name__}: {e}", e)
-        return json.dumps({
-            "success": False,
-            "error": {"type": type(e).__name__, "message": str(e)}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": type(e).__name__, "message": str(e)}}, ensure_ascii=False
+        )
 
 
 def get_supported_hosts() -> str:
@@ -251,16 +243,12 @@ def get_supported_hosts() -> str:
     try:
         hosts = list(SCRAPERS.keys())
         _log_info(f"get_supported_hosts: {len(hosts)} hosts")
-        return json.dumps({
-            "success": True,
-            "data": hosts
-        }, ensure_ascii=False)
+        return json.dumps({"success": True, "data": hosts}, ensure_ascii=False)
     except Exception as e:
         _log_error(f"get_supported_hosts failed: {type(e).__name__}: {e}", e)
-        return json.dumps({
-            "success": False,
-            "error": {"type": type(e).__name__, "message": str(e)}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": type(e).__name__, "message": str(e)}}, ensure_ascii=False
+        )
 
 
 def is_host_supported(host: str) -> str:
@@ -274,18 +262,14 @@ def is_host_supported(host: str) -> str:
         JSON string with boolean result.
     """
     try:
-        supported = host.lower() in (h.lower() for h in SCRAPERS.keys())
+        supported = host.lower() in (h.lower() for h in SCRAPERS)
         _log_info(f"is_host_supported: host={host}, supported={supported}")
-        return json.dumps({
-            "success": True,
-            "data": supported
-        }, ensure_ascii=False)
+        return json.dumps({"success": True, "data": supported}, ensure_ascii=False)
     except Exception as e:
         _log_error(f"is_host_supported failed for host={host}: {type(e).__name__}: {e}", e)
-        return json.dumps({
-            "success": False,
-            "error": {"type": type(e).__name__, "message": str(e)}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": type(e).__name__, "message": str(e)}}, ensure_ascii=False
+        )
 
 
 def _unescape(value):
@@ -299,7 +283,7 @@ def _unescape(value):
     return value
 
 
-def _extract_all_data(scraper) -> Dict[str, Any]:
+def _extract_all_data(scraper) -> dict[str, Any]:
     """
     Extract all available data from a scraper instance (production).
     """
@@ -339,10 +323,10 @@ def _extract_all_data(scraper) -> Dict[str, Any]:
 
 def _method_name(method) -> str:
     """Best-effort readable name for a bound scraper method, for log messages."""
-    return getattr(method, '__name__', repr(method))
+    return getattr(method, "__name__", repr(method))
 
 
-def _safe_call(method) -> Optional[Any]:
+def _safe_call(method) -> Any | None:
     """
     Safely call a scraper method, returning None on failure.
 
@@ -363,7 +347,7 @@ def _safe_call(method) -> Optional[Any]:
         return None
 
 
-def _safe_call_numeric(method) -> Optional[int]:
+def _safe_call_numeric(method) -> int | None:
     """
     Safely call a scraper method that returns a numeric value.
 
@@ -381,7 +365,7 @@ def _safe_call_numeric(method) -> Optional[int]:
         return None
 
 
-def _safe_call_ingredient_groups(scraper) -> Optional[List[Dict[str, Any]]]:
+def _safe_call_ingredient_groups(scraper) -> list[dict[str, Any]] | None:
     """
     Safely extract ingredient groups, converting to serializable format.
     """
@@ -391,8 +375,8 @@ def _safe_call_ingredient_groups(scraper) -> Optional[List[Dict[str, Any]]]:
             return None
         return [
             {
-                "purpose": _unescape(getattr(group, 'purpose', None)),
-                "ingredients": _unescape(getattr(group, 'ingredients', []))
+                "purpose": _unescape(getattr(group, "purpose", None)),
+                "ingredients": _unescape(getattr(group, "ingredients", [])),
             }
             for group in groups
         ]
@@ -401,7 +385,7 @@ def _safe_call_ingredient_groups(scraper) -> Optional[List[Dict[str, Any]]]:
         return None
 
 
-def _detect_auth_required(html: str, final_url: str, original_url: str) -> Optional[AuthenticationRequiredError]:
+def _detect_auth_required(html: str, final_url: str, original_url: str) -> AuthenticationRequiredError | None:
     """
     Detect if a page requires authentication.
 
@@ -418,10 +402,10 @@ def _detect_auth_required(html: str, final_url: str, original_url: str) -> Optio
         AuthenticationRequiredError if login detected, None otherwise.
     """
     try:
-        host = urlparse(original_url).netloc.replace('www.', '')
+        host = urlparse(original_url).netloc.replace("www.", "")
     except Exception as e:
         _log_warn(f"_detect_auth_required: failed to parse host from {original_url}: {e}")
-        host = ''
+        host = ""
 
     try:
         final_path = urlparse(final_url).path.lower()
@@ -431,7 +415,7 @@ def _detect_auth_required(html: str, final_url: str, original_url: str) -> Optio
     except Exception as e:
         _log_warn(f"_detect_auth_required: failed to parse path from {final_url}: {e}")
 
-    title_match = re.search(r'<title[^>]*>([^<]+)</title>', html, re.IGNORECASE)
+    title_match = re.search(r"<title[^>]*>([^<]+)</title>", html, re.IGNORECASE)
     if title_match:
         title = title_match.group(1).lower()
         for keyword in AUTH_TITLE_KEYWORDS:
@@ -444,6 +428,7 @@ def _detect_auth_required(html: str, final_url: str, original_url: str) -> Optio
 # ============================================================================
 # Authentication Module
 # ============================================================================
+
 
 def scrape_recipe_authenticated(url: str, username: str, password: str, wild_mode: bool = True) -> str:
     """
@@ -463,38 +448,45 @@ def scrape_recipe_authenticated(url: str, username: str, password: str, wild_mod
     """
     _log_info(f"scrape_recipe_authenticated called: url={url}, wild_mode={wild_mode}")
     try:
-        host = urlparse(url).netloc.replace('www.', '')
+        host = urlparse(url).netloc.replace("www.", "")
 
         from auth import get_handler
+
         handler = get_handler(host)
 
         if not handler:
             _log_warn(f"No auth handler registered for host: {host}")
-            return json.dumps({
-                "success": False,
-                "error": {
-                    "type": "UnsupportedAuthSite",
-                    "message": f"Authentication not supported for {host}",
-                    "host": host
-                }
-            }, ensure_ascii=False)
+            return json.dumps(
+                {
+                    "success": False,
+                    "error": {
+                        "type": "UnsupportedAuthSite",
+                        "message": f"Authentication not supported for {host}",
+                        "host": host,
+                    },
+                },
+                ensure_ascii=False,
+            )
 
         session = requests.Session()
 
         _log_debug(f"Attempting login for host: {host}")
         if not handler.login(session, username, password):
             _log_warn(f"Login failed for host: {host}")
-            return json.dumps({
-                "success": False,
-                "error": {
-                    "type": "AuthenticationFailed",
-                    "message": "Login failed - please check your credentials",
-                    "host": host
-                }
-            }, ensure_ascii=False)
+            return json.dumps(
+                {
+                    "success": False,
+                    "error": {
+                        "type": "AuthenticationFailed",
+                        "message": "Login failed - please check your credentials",
+                        "host": host,
+                    },
+                },
+                ensure_ascii=False,
+            )
 
         _log_debug(f"Login succeeded, fetching authenticated page: {url}")
-        response = session.get(url, headers={'User-Agent': 'Mozilla/5.0'}, allow_redirects=True, timeout=30)
+        response = session.get(url, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True, timeout=30)
         response.raise_for_status()
         _log_debug(f"Fetched {len(response.text)} bytes, status={response.status_code}")
 
@@ -502,18 +494,13 @@ def scrape_recipe_authenticated(url: str, username: str, password: str, wild_mod
         scraper = scrape_html(html=html_content, org_url=url, supported_only=not wild_mode)
         data = _extract_all_data(scraper)
         _log_info(f"Authenticated scrape successful: title='{data.get('title', 'N/A')}'")
-        return json.dumps({
-            "success": True,
-            "data": data,
-            "html": html_content
-        }, ensure_ascii=False)
+        return json.dumps({"success": True, "data": data, "html": html_content}, ensure_ascii=False)
 
     except Exception as e:
         _log_error(f"scrape_recipe_authenticated failed: {type(e).__name__}: {e}", e)
-        return json.dumps({
-            "success": False,
-            "error": {"type": type(e).__name__, "message": str(e)}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": type(e).__name__, "message": str(e)}}, ensure_ascii=False
+        )
 
 
 def get_supported_auth_hosts() -> str:
@@ -524,16 +511,13 @@ def get_supported_auth_hosts() -> str:
         JSON string with list of host domains that have login handlers.
     """
     try:
-        from auth import get_supported_hosts as auth_hosts
+        from auth import get_supported_auth_hosts as auth_hosts
+
         hosts = auth_hosts()
         _log_info(f"get_supported_auth_hosts: {len(hosts)} hosts")
-        return json.dumps({
-            "success": True,
-            "data": hosts
-        }, ensure_ascii=False)
+        return json.dumps({"success": True, "data": hosts}, ensure_ascii=False)
     except Exception as e:
         _log_error(f"get_supported_auth_hosts failed: {type(e).__name__}: {e}", e)
-        return json.dumps({
-            "success": False,
-            "error": {"type": type(e).__name__, "message": str(e)}
-        }, ensure_ascii=False)
+        return json.dumps(
+            {"success": False, "error": {"type": type(e).__name__, "message": str(e)}}, ensure_ascii=False
+        )

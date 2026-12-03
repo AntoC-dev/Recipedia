@@ -1,6 +1,7 @@
 """Base class for login handlers."""
 
 from abc import ABC, abstractmethod
+
 from requests import Session
 
 

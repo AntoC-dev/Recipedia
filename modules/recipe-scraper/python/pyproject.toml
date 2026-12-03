@@ -1,0 +1,41 @@
+[dependency-groups]
+test = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+]
+lint = [
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "types-requests==2.33.0.20261030",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["scraper.py", "logger.py", "auth", "tests"]
+explicit_package_bases = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["recipe_scrapers.*", "extruct.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "-m 'not online'"
+markers = ["online: marks tests as requiring network access (may be slow or flaky)"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 73

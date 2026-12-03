@@ -4,21 +4,15 @@ Integration tests for the recipe scraper module.
 These tests verify that known recipe URLs can be scraped successfully.
 They require network access and are marked with pytest.mark.online.
 
-Run with: pytest tests/test_integration.py -v
-Skip online tests: pytest tests/ -v -m "not online"
+Skipped by default (addopts); run with: pytest -m online
 """
 
 import json
-import sys
-from pathlib import Path
 
 import pytest
 import requests
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
-from scraper import scrape_recipe_from_html, is_host_supported
-
+from scraper import is_host_supported, scrape_recipe_from_html
 
 KNOWN_RECIPE_URLS = [
     {
@@ -39,7 +33,10 @@ KNOWN_RECIPE_URLS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9,fr;q=0.8",
 }
@@ -64,9 +61,7 @@ class TestKnownRecipeUrls:
         except requests.RequestException as e:
             pytest.skip(f"Could not fetch {recipe['url']}: {e}")
 
-        result = json.loads(
-            scrape_recipe_from_html(html, recipe["url"], final_url=final_url)
-        )
+        result = json.loads(scrape_recipe_from_html(html, recipe["url"], final_url=final_url))
 
         assert result["success"] is True, f"Failed to scrape {recipe['url']}: {result.get('error')}"
         assert result["data"]["title"] is not None
@@ -91,10 +86,10 @@ class TestHostSupport:
 
 @pytest.mark.online
 class TestScraperDoesNotCrash:
-    SMOKE_TEST_URLS = [
+    SMOKE_TEST_URLS = (
         "https://www.ricette.com/torta-al-cioccolato/",
         "https://www.taste.com.au/recipes/easy-chocolate-cake/b9a4b9ed-80a8-458f-84d0-60f8c8e2b776",
-    ]
+    )
 
     @pytest.mark.parametrize("url", SMOKE_TEST_URLS)
     def test_scraper_returns_result_without_crashing(self, url):
@@ -103,9 +98,7 @@ class TestScraperDoesNotCrash:
         except requests.RequestException as e:
             pytest.skip(f"Could not fetch {url}: {e}")
 
-        result = json.loads(
-            scrape_recipe_from_html(html, url, final_url=final_url)
-        )
+        result = json.loads(scrape_recipe_from_html(html, url, final_url=final_url))
 
         assert "success" in result
         if result["success"]:

@@ -196,6 +196,37 @@ jobs:
           only_changed_files: true
         if: github.event_name == 'pull_request' && needs.install-and-doctor.outputs.is_internal == 'true'
 
+  python-unit-tests:
+    name: Python Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modules/recipe-scraper/python
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-python-scraper
+        with:
+          groups: test
+
+      - name: Run tests with coverage
+        run: pytest --cov --junitxml=junit-python.xml
+
+      - name: Python unit tests summary
+        uses: test-summary/action@v2
+        with:
+          paths: modules/recipe-scraper/python/junit-python.xml
+          output: python-unit-test-summary.md
+        if: always()
+
+      - name: Upload Python unit tests summary
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-unit-test-summary
+          path: python-unit-test-summary.md
+        if: always()
+
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
@@ -231,7 +262,7 @@ jobs:
 
   build-android:
     name: Build Android APK
-    needs: install-and-doctor
+    needs: [ install-and-doctor, python-unit-tests ]
     uses: ./.github/workflows/build-app.yml
     with:
       platform: android
@@ -261,7 +292,7 @@ jobs:
     # Perf build needs the EAS perf dataset, so it can't use the fork fallback.
     # Also skipped for dependabot: perf regressions aren't caused by dep bumps.
     if: needs.install-and-doctor.outputs.is_internal == 'true' && github.actor != 'dependabot[bot]'
-    needs: install-and-doctor
+    needs: [ install-and-doctor, python-unit-tests ]
     uses: ./.github/workflows/build-app.yml
     with:
       platform: android
@@ -279,7 +310,7 @@ jobs:
   build-android-production-maestro:
     name: Build Android APK (Production Smoke)
     if: needs.install-and-doctor.outputs.is_internal == 'true' && github.actor != 'dependabot[bot]'
-    needs: install-and-doctor
+    needs: [ install-and-doctor, python-unit-tests ]
     uses: ./.github/workflows/build-app.yml
     with:
       platform: android
@@ -495,13 +526,20 @@ jobs:
     # Posts a PR comment (needs pull-requests: write) which forks can't do
     if: always() && needs.install-and-doctor.outputs.is_internal == 'true'
     runs-on: ubuntu-latest
-    needs: [ merge-test-artifacts, unit-tests-and-coverage, install-and-doctor ]
+    needs: [ merge-test-artifacts, unit-tests-and-coverage, python-unit-tests, install-and-doctor ]
     steps:
       - name: Download unit test results
         if: always()
         uses: actions/download-artifact@v8
         with:
           name: unit-test-summary
+
+      - name: Download Python unit test results
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: python-unit-test-summary
 
       - name: Download merged E2E JUnit report
         if: always()
@@ -530,6 +568,14 @@ jobs:
             cat unit-test-summary.md >> full-summary.md
           else
             echo "⚠️ Unit test results not available" >> full-summary.md
+          fi
+          echo "" >> full-summary.md
+          echo "#### 🐍 Python Unit Tests (recipe-scraper)" >> full-summary.md
+          echo "" >> full-summary.md
+          if [ -f python-unit-test-summary.md ]; then
+            cat python-unit-test-summary.md >> full-summary.md
+          else
+            echo "⚠️ Python unit test results not available" >> full-summary.md
           fi
           echo "" >> full-summary.md
           echo "#### 📱 E2E Tests (Android + iOS)" >> full-summary.md

@@ -23,6 +23,7 @@ Composite actions in `.github/actions/`: `setup-android-build`, `setup-ios-build
 quality.yml  (independent, runs in parallel with the pipeline below)
 
 build-test.yml
+  python-unit-tests   (no deps; every build-android* below also needs it)
   install-and-doctor
     ├── bundle-size, reassure-performance, unit-tests-and-coverage, integration-tests
     ├── build-android          ── e2e-tests-android ──┐
@@ -41,6 +42,7 @@ Pipeline behavior worth knowing:
 - Runs are grouped per PR and a new push cancels the in-progress run. `main` runs are never cancelled because `publication.yml` depends on them. `main` re-runs the full pipeline on purpose: branch protection does not require up-to-date branches, so a merge can combine PRs that were never tested together.
 - Fork PRs receive no secrets. They get a secret-free local build (see Builds), skip the performance and production-smoke builds, and run a reduced Android suite list (suites flagged `requiresSecrets` in `.github/e2e-suites.json` are dropped). iOS E2E and the PR comments are skipped for forks.
 - Dependabot PRs skip all iOS, performance and production-smoke jobs.
+- `python-unit-tests` runs the recipe-scraper pytest suite (coverage floor in `modules/recipe-scraper/python/pyproject.toml`) on the Chaquopy Python version (`.python-version`) and adds its results to the PR test summary. Every Android build needs it, so a failure skips them and their E2E. iOS does not run `scraper.py` (it embeds `src/ios/scraperCode.ts`). It runs for forks and Dependabot.
 - The `unit-tests-and-coverage` job posts a per-file coverage comment on PRs (75% minimum on changed files, informational only).
 
 ## Code Quality (`quality.yml`)
@@ -57,6 +59,7 @@ After a shared `install` job (caches `node_modules` by `pnpm-lock.yaml` hash), t
 | Expo Doctor | `pnpm run expo:doctor` |
 | Security | pnpm audit, fails on `critical` only, comments on the PR |
 | Documentation | `pnpm run docs:build`, zero TypeDoc warnings |
+| Python lint & type check | In `modules/recipe-scraper/python`: `ruff check`, `ruff format --check`, `mypy` |
 
 ## Builds (`build-app.yml`)
 
