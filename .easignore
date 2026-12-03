@@ -34,11 +34,14 @@ store-listing/
 
 # Python dev-only artifacts. The python/ dir must stay: scraper.py is bundled
 # into the APK by Chaquopy (sourceSet python.srcDir "../python") and the iOS
-# Pyodide bundle, and python/tests/ is run at build time by the mandatory
-# :recipe-scraper:testPython gradle task (assemble dependsOn testPython). Only
-# the regenerable venv/cache artifacts are safe to drop.
+# Pyodide bundle. Tests and tooling caches are checked in CI (python-unit-tests job
+# of build-test.yml), never at build time.
 .pytest_cache/
 modules/recipe-scraper/python/.venv/
+modules/recipe-scraper/python/tests/
+.mypy_cache/
+.ruff_cache/
+.coverage
 modules/recipe-scraper/android/build/
 
 # IDE / editor / tooling config

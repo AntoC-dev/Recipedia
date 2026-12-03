@@ -9,7 +9,7 @@
 # (py3-none-any), so nothing here is ABI-bound — but a scraper bug can now reproduce
 # on one platform only.
 #
-# The Android Gradle test venv (setupPythonTestEnv) also installs from this file.
+# The python-unit-tests (build-test.yml) and python-lint (quality.yml) CI jobs also install from this file.
 #
 # Pin all transitive deps that affect parsing behaviour to keep both platforms in sync.
 

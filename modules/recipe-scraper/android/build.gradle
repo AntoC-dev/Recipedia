@@ -40,67 +40,6 @@ tasks.configureEach { task ->
   }
 }
 
-// Directory for Python tests (shared across platforms)
-def pythonTestsDir = file("${projectDir}/../python/tests")
-def pythonVenvDir = file("${projectDir}/../python/.venv")
-def pythonRequirementsFile = file("${projectDir}/../scripts/requirements.txt")
-
-// Task to setup Python virtual environment with pytest
-task setupPythonTestEnv(type: Exec) {
-  description = 'Setup Python virtual environment for testing'
-  group = 'verification'
-
-  // Rebuild from scratch whenever requirements.txt changes, so the venv matches what ships.
-  inputs.file pythonRequirementsFile
-  outputs.file file("${pythonVenvDir}/.requirements-installed")
-
-  workingDir file("${projectDir}/../python")
-
-  commandLine 'bash', '-c', '''
-    set -e
-    python3 -m venv --clear "$1" 2>/dev/null || python3.13 -m venv --clear "$1"
-    source "$1/bin/activate"
-    pip install --quiet pytest -r "$2"
-    cp "$2" "$1/.requirements-installed"
-  ''', 'setupPythonTestEnv', pythonVenvDir.absolutePath, pythonRequirementsFile.absolutePath
-
-  doFirst {
-    println "Setting up Python test environment..."
-  }
-}
-
-// Task to run Python unit tests before build
-// Tests are in the shared python/ directory at module root
-task testPython(type: Exec) {
-  description = 'Run Python pytest tests for recipe-scraper module'
-  group = 'verification'
-
-  dependsOn setupPythonTestEnv
-
-  // Only run if tests directory exists
-  onlyIf { pythonTestsDir.exists() }
-
-  workingDir file("${projectDir}/../python")
-
-  // Use the virtual environment's pytest
-  commandLine 'bash', '-c', '''
-    source .venv/bin/activate
-    python -m pytest tests/ -v --tb=short -x
-  '''
-
-  doFirst {
-    println "Running Python tests from: ${pythonTestsDir}"
-  }
-}
-
-// Make assemble tasks depend on Python tests
-// This ensures tests run before any build
-tasks.configureEach { task ->
-  if (task.name.matches('assemble.*') || task.name.matches('bundle.*')) {
-    task.dependsOn testPython
-  }
-}
-
 android {
   namespace "expo.modules.recipescraper"
   defaultConfig {
@@ -138,11 +77,11 @@ android {
       // Single source of truth for Python: shared with iOS Pyodide bundle.
       python.srcDir "../python"
       // Exclude dev-only artifacts (venv, caches, tests) from the APK.
-      python.exclude "**/.venv/**"
+      python.exclude "**/.*"
+      python.exclude "**/.*/**"
       python.exclude "**/__pycache__/**"
       python.exclude "**/*.pyc"
       python.exclude "tests/**"
-      python.exclude "pytest.ini"
       python.exclude "pyproject.toml"
       python.exclude "requirements*.txt"
     }
