@@ -13,11 +13,10 @@ Requires: recipe-scrapers[online] (version pinned in ../scripts/requirements.txt
 import html
 import json
 import re
-from typing import Any, Optional, List, Dict
+from typing import Any
 from urllib.parse import urlparse
 
-from logger import _log_debug, _log_info, _log_warn, _log_error
-
+from logger import _log_debug, _log_error, _log_info, _log_warn
 
 # Import dependencies with detailed error logging
 try:
@@ -31,7 +30,7 @@ except ImportError as e:
 
 try:
     _log_debug("Importing recipe_scrapers...")
-    from recipe_scrapers import scrape_html, SCRAPERS
+    from recipe_scrapers import SCRAPERS, scrape_html
 
     _log_info(f"recipe_scrapers imported successfully ({len(SCRAPERS)} scrapers available)")
 except ImportError as e:
@@ -84,14 +83,14 @@ def _strip_large_scripts(html: str) -> str:
     return _NEXT_DATA_PATTERN.sub("", html)
 
 
-def _is_scrape_result_incomplete(data: Dict[str, Any]) -> bool:
+def _is_scrape_result_incomplete(data: dict[str, Any]) -> bool:
     """Check if a scrape result is missing critical fields that schema.org should provide."""
     has_title = data.get("title") is not None
     has_ingredients = len(data.get("ingredients") or []) > 0
     return not has_title and not has_ingredients
 
 
-def _merge_scrape_results(full: Dict[str, Any], stripped: Dict[str, Any]) -> Dict[str, Any]:
+def _merge_scrape_results(full: dict[str, Any], stripped: dict[str, Any]) -> dict[str, Any]:
     """Merge two scrape results, preferring non-null values from ``full`` first."""
     merged = {}
     for key in full:
@@ -120,11 +119,7 @@ def _has_recipe_schema(html: str) -> bool:
     """
     lower_html = html.lower()
 
-    for indicator in RECIPE_SCHEMA_INDICATORS:
-        if indicator in lower_html:
-            return True
-
-    return False
+    return any(indicator in lower_html for indicator in RECIPE_SCHEMA_INDICATORS)
 
 
 def scrape_recipe(url: str, wild_mode: bool = True) -> str:
@@ -172,7 +167,7 @@ def scrape_recipe(url: str, wild_mode: bool = True) -> str:
         )
 
 
-def scrape_recipe_from_html(html: str, url: str, wild_mode: bool = True, final_url: Optional[str] = None) -> str:
+def scrape_recipe_from_html(html: str, url: str, wild_mode: bool = True, final_url: str | None = None) -> str:
     """
     Scrape a recipe from HTML content.
 
@@ -267,7 +262,7 @@ def is_host_supported(host: str) -> str:
         JSON string with boolean result.
     """
     try:
-        supported = host.lower() in (h.lower() for h in SCRAPERS.keys())
+        supported = host.lower() in (h.lower() for h in SCRAPERS)
         _log_info(f"is_host_supported: host={host}, supported={supported}")
         return json.dumps({"success": True, "data": supported}, ensure_ascii=False)
     except Exception as e:
@@ -288,7 +283,7 @@ def _unescape(value):
     return value
 
 
-def _extract_all_data(scraper) -> Dict[str, Any]:
+def _extract_all_data(scraper) -> dict[str, Any]:
     """
     Extract all available data from a scraper instance (production).
     """
@@ -331,7 +326,7 @@ def _method_name(method) -> str:
     return getattr(method, "__name__", repr(method))
 
 
-def _safe_call(method) -> Optional[Any]:
+def _safe_call(method) -> Any | None:
     """
     Safely call a scraper method, returning None on failure.
 
@@ -352,7 +347,7 @@ def _safe_call(method) -> Optional[Any]:
         return None
 
 
-def _safe_call_numeric(method) -> Optional[int]:
+def _safe_call_numeric(method) -> int | None:
     """
     Safely call a scraper method that returns a numeric value.
 
@@ -370,7 +365,7 @@ def _safe_call_numeric(method) -> Optional[int]:
         return None
 
 
-def _safe_call_ingredient_groups(scraper) -> Optional[List[Dict[str, Any]]]:
+def _safe_call_ingredient_groups(scraper) -> list[dict[str, Any]] | None:
     """
     Safely extract ingredient groups, converting to serializable format.
     """
@@ -390,7 +385,7 @@ def _safe_call_ingredient_groups(scraper) -> Optional[List[Dict[str, Any]]]:
         return None
 
 
-def _detect_auth_required(html: str, final_url: str, original_url: str) -> Optional[AuthenticationRequiredError]:
+def _detect_auth_required(html: str, final_url: str, original_url: str) -> AuthenticationRequiredError | None:
     """
     Detect if a page requires authentication.
 

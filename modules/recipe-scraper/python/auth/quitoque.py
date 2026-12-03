@@ -1,9 +1,10 @@
 """Login handler for Quitoque (quitoque.fr)."""
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from requests import Session
 
-from logger import _log_debug, _log_warn, _log_error
+from logger import _log_debug, _log_error, _log_warn
+
 from .base import LoginHandler
 
 
@@ -31,7 +32,7 @@ class QuitoqueLoginHandler(LoginHandler):
 
             soup = BeautifulSoup(login_page.text, "html.parser")
             csrf_input = soup.find("input", {"name": "_csrf_shop_security_token"})
-            if not csrf_input:
+            if not isinstance(csrf_input, Tag):
                 _log_warn("Quitoque login: CSRF token input not found on login page")
                 return False
 

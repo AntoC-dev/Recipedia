@@ -1,36 +1,31 @@
 import functools
 import json
-import sys
 from pathlib import Path
-from io import StringIO
+from typing import Any
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 from scraper import (
-    scrape_recipe_from_html,
-    scrape_recipe_authenticated,
-    get_supported_hosts,
-    get_supported_auth_hosts,
-    is_host_supported,
-    _safe_call,
-    _safe_call_numeric,
-    _method_name,
-    _detect_auth_required,
-    _has_recipe_schema,
-    _strip_large_scripts,
-    _is_scrape_result_incomplete,
-    _merge_scrape_results,
-    _log_debug,
-    _log_info,
-    _log_warn,
-    _log_error,
     AuthenticationRequiredError,
     NoRecipeFoundError,
+    _detect_auth_required,
+    _has_recipe_schema,
+    _is_scrape_result_incomplete,
+    _log_debug,
+    _log_error,
+    _log_info,
+    _log_warn,
+    _merge_scrape_results,
+    _method_name,
+    _safe_call,
+    _safe_call_numeric,
+    _strip_large_scripts,
+    get_supported_auth_hosts,
+    get_supported_hosts,
+    is_host_supported,
+    scrape_recipe_authenticated,
+    scrape_recipe_from_html,
 )
-from recipe_scrapers import scrape_html, SCRAPERS
-
 
 SIMPLE_RECIPE_HTML = """
 <!DOCTYPE html>
@@ -540,7 +535,7 @@ QUITOQUE_URL = "https://www.quitoque.fr/recettes/tartare-de-lentilles-blondes-ma
 UNSUPPORTED_URL = "https://unsupported-host.example/recipe"
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _scrape_fixture_json(name, url):
     html = (FIXTURES_DIR / name).read_text(encoding="utf-8")
     return scrape_recipe_from_html(html, url)
@@ -587,11 +582,11 @@ class TestIsScrapeResultIncomplete:
         assert _is_scrape_result_incomplete(data) is False
 
     def test_no_title_no_ingredients(self):
-        data = {"title": None, "ingredients": []}
+        data: dict[str, Any] = {"title": None, "ingredients": []}
         assert _is_scrape_result_incomplete(data) is True
 
     def test_no_title_missing_ingredients_key(self):
-        data = {"title": None}
+        data: dict[str, Any] = {"title": None}
         assert _is_scrape_result_incomplete(data) is True
 
 
@@ -605,7 +600,7 @@ class TestMergeScrapeResults:
         assert merged["ingredients"] == ["a"]
 
     def test_fills_none_from_stripped(self):
-        full = {"title": None, "totalTime": 70, "ingredients": []}
+        full: dict[str, Any] = {"title": None, "totalTime": 70, "ingredients": []}
         stripped = {"title": "From Stripped", "totalTime": 40, "ingredients": ["flour"]}
         merged = _merge_scrape_results(full, stripped)
         assert merged["title"] == "From Stripped"

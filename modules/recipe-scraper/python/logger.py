@@ -10,8 +10,6 @@ them. This is the single logging entry point shared by ``scraper.py`` and the
 
 import sys
 import traceback
-from typing import Optional
-
 
 # Emit DEBUG/INFO in addition to the always-on WARN/ERROR levels.
 DEBUG = True
@@ -38,7 +36,7 @@ def _log_warn(message: str) -> None:
     _log("WARN", message)
 
 
-def _log_error(message: str, exc: Optional[Exception] = None) -> None:
+def _log_error(message: str, exc: Exception | None = None) -> None:
     """Log an ERROR-level message (always emitted), plus a traceback when debugging."""
     _log("ERROR", message)
     if exc and DEBUG:
