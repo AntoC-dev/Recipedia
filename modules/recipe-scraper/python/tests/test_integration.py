@@ -64,9 +64,7 @@ class TestKnownRecipeUrls:
         except requests.RequestException as e:
             pytest.skip(f"Could not fetch {recipe['url']}: {e}")
 
-        result = json.loads(
-            scrape_recipe_from_html(html, recipe["url"], final_url=final_url)
-        )
+        result = json.loads(scrape_recipe_from_html(html, recipe["url"], final_url=final_url))
 
         assert result["success"] is True, f"Failed to scrape {recipe['url']}: {result.get('error')}"
         assert result["data"]["title"] is not None
@@ -103,9 +101,7 @@ class TestScraperDoesNotCrash:
         except requests.RequestException as e:
             pytest.skip(f"Could not fetch {url}: {e}")
 
-        result = json.loads(
-            scrape_recipe_from_html(html, url, final_url=final_url)
-        )
+        result = json.loads(scrape_recipe_from_html(html, url, final_url=final_url))
 
         assert "success" in result
         if result["success"]:

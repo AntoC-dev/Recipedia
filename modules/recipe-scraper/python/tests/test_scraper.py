@@ -68,9 +68,7 @@ NO_RECIPE_HTML = """
 
 class TestScrapeRecipeFromHtml:
     def test_success_with_valid_recipe(self):
-        result = json.loads(
-            scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe")
-        )
+        result = json.loads(scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe"))
 
         assert result["success"] is True
         assert result["data"]["title"] == "Chocolate Cake"
@@ -85,9 +83,7 @@ class TestScrapeRecipeFromHtml:
         assert result["data"]["image"] == "https://example.com/cake.jpg"
 
     def test_failure_with_no_recipe(self):
-        result = json.loads(
-            scrape_recipe_from_html(NO_RECIPE_HTML, "https://example.com/page")
-        )
+        result = json.loads(scrape_recipe_from_html(NO_RECIPE_HTML, "https://example.com/page"))
 
         assert result["success"] is False
         assert "error" in result
@@ -95,34 +91,26 @@ class TestScrapeRecipeFromHtml:
 
     def test_wild_mode_true_allows_unsupported_sites(self):
         result_wild = json.loads(
-            scrape_recipe_from_html(
-                SIMPLE_RECIPE_HTML, "https://example.com/recipe", wild_mode=True
-            )
+            scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe", wild_mode=True)
         )
 
         assert result_wild["success"] is True
 
     def test_wild_mode_false_fails_for_unsupported_sites(self):
         result_strict = json.loads(
-            scrape_recipe_from_html(
-                SIMPLE_RECIPE_HTML, "https://example.com/recipe", wild_mode=False
-            )
+            scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe", wild_mode=False)
         )
 
         assert result_strict["success"] is False
 
     def test_extracts_host_from_url(self):
-        result = json.loads(
-            scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe")
-        )
+        result = json.loads(scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe"))
 
         assert result["success"] is True
         assert result["data"]["host"] == "example.com"
 
     def test_returns_null_for_parsed_fields(self):
-        result = json.loads(
-            scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe")
-        )
+        result = json.loads(scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe"))
 
         assert result["success"] is True
         assert result["data"]["parsedIngredients"] is None
@@ -423,27 +411,21 @@ class TestNoRecipeFoundError:
 
 class TestScrapeNonRecipePage:
     def test_non_recipe_page_returns_error(self):
-        result = json.loads(
-            scrape_recipe_from_html(EXAMPLE_COM_HTML, "https://example.com/")
-        )
+        result = json.loads(scrape_recipe_from_html(EXAMPLE_COM_HTML, "https://example.com/"))
 
         assert result["success"] is False
         assert result["error"]["type"] == "NoRecipeFoundError"
         assert "No recipe found" in result["error"]["message"]
 
     def test_non_recipe_page_does_not_crash(self, capsys):
-        result = json.loads(
-            scrape_recipe_from_html(EXAMPLE_COM_HTML, "https://example.com/")
-        )
+        result = json.loads(scrape_recipe_from_html(EXAMPLE_COM_HTML, "https://example.com/"))
 
         captured = capsys.readouterr()
         assert "No recipe schema found" in captured.err
         assert result["success"] is False
 
     def test_recipe_page_still_works(self):
-        result = json.loads(
-            scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe")
-        )
+        result = json.loads(scrape_recipe_from_html(SIMPLE_RECIPE_HTML, "https://example.com/recipe"))
 
         assert result["success"] is True
         assert result["data"]["title"] == "Chocolate Cake"
@@ -455,9 +437,7 @@ class TestScrapeRecipeFromHtmlWithAuth:
         original_url = "https://www.quitoque.fr/products/recipe-123"
         final_url = "https://www.quitoque.fr/login"
 
-        result = json.loads(
-            scrape_recipe_from_html(html, original_url, final_url=final_url)
-        )
+        result = json.loads(scrape_recipe_from_html(html, original_url, final_url=final_url))
 
         assert result["success"] is False
         assert result["error"]["type"] == "AuthenticationRequired"
@@ -467,9 +447,7 @@ class TestScrapeRecipeFromHtmlWithAuth:
         original_url = "https://example.com/recipe"
         final_url = "https://example.com/some-page"
 
-        result = json.loads(
-            scrape_recipe_from_html(LOGIN_PAGE_HTML, original_url, final_url=final_url)
-        )
+        result = json.loads(scrape_recipe_from_html(LOGIN_PAGE_HTML, original_url, final_url=final_url))
 
         assert result["success"] is False
         assert result["error"]["type"] == "AuthenticationRequired"
@@ -530,9 +508,7 @@ class TestHostQueryLogging:
 
 class TestScrapeAuthenticatedLogging:
     def test_unsupported_host_logs_warning(self, capsys):
-        result = json.loads(
-            scrape_recipe_authenticated("https://example.com/recipe", "user", "pass")
-        )
+        result = json.loads(scrape_recipe_authenticated("https://example.com/recipe", "user", "pass"))
         captured = capsys.readouterr()
         assert result["success"] is False
         assert result["error"]["type"] == "UnsupportedAuthSite"
@@ -580,7 +556,7 @@ class TestStripLargeScripts:
     def test_preserves_ld_json_scripts(self):
         html = '<script type="application/ld+json">{"@type":"Recipe"}</script>'
         result = _strip_large_scripts(html)
-        assert 'application/ld+json' in result
+        assert "application/ld+json" in result
 
     def test_preserves_html_without_next_data(self):
         result = _strip_large_scripts(SIMPLE_RECIPE_HTML)
@@ -729,10 +705,13 @@ class TestSchemaOrgFallbackOnRealHtml:
     keep yielding the core recipe fields.
     """
 
-    @pytest.mark.parametrize("fixture,title_word", [
-        ("quitoque_fr.html", "tartare"),
-        ("hellofresh_fr.html", "kefta"),
-    ])
+    @pytest.mark.parametrize(
+        "fixture,title_word",
+        [
+            ("quitoque_fr.html", "tartare"),
+            ("hellofresh_fr.html", "kefta"),
+        ],
+    )
     def test_json_ld_core_fields_parsed(self, fixture, title_word):
         result = _scrape_fixture(fixture, UNSUPPORTED_URL)
         data = result["data"]
@@ -755,10 +734,12 @@ class TestSchemaOrgFallbackOnRealHtml:
 class TestModuleInitialization:
     def test_recipe_scrapers_imported(self):
         from scraper import SCRAPERS
+
         assert len(SCRAPERS) > 100
 
     def test_scrape_html_imported(self):
         from scraper import scrape_html
+
         assert callable(scrape_html)
 
     def test_scrape_recipe_from_html_logs_on_call(self, capsys):

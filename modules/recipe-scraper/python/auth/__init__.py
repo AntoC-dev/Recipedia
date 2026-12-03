@@ -12,13 +12,13 @@ from .quitoque import QuitoqueLoginHandler
 
 
 HANDLERS = {
-    'quitoque.fr': QuitoqueLoginHandler,
+    "quitoque.fr": QuitoqueLoginHandler,
 }
 
 
 def get_handler(host: str) -> Optional[LoginHandler]:
     """Get login handler for a host, or None if not supported."""
-    host_lower = host.lower().replace('www.', '')
+    host_lower = host.lower().replace("www.", "")
     handler_class = HANDLERS.get(host_lower)
     if handler_class:
         _log_debug(f"Auth handler resolved for host: {host_lower}")
