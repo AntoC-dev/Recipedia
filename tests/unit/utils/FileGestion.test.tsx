@@ -24,12 +24,12 @@ import {
   mockFileMove,
 } from '@mocks/deps/expo-file-system-mock';
 import {
+  ImageManipulator,
   SaveFormat,
   mockImageRef,
   mockManipulatorContext,
   setMockImageDimensions,
 } from '@mocks/deps/expo-image-manipulator-mock';
-import { mockDecodedImageRef, mockLoadAsync } from '@mocks/deps/expo-image-mock';
 import { mockAssetFromModule } from '@mocks/deps/expo-asset-mock';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { recipeTableElement } from '@customTypes/DatabaseElementTypes';
@@ -53,15 +53,12 @@ jest.mock('@utils/DatasetLoader', () => require('@mocks/utils/DatasetLoader-mock
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
 
-jest.mock('expo-image', () => require('@mocks/deps/expo-image-mock'));
-
 const withinBoundDimensions = { width: 200, height: 200 };
 const downscaledDimensions = { width: 1280, height: 960 };
 const manipulatedUri = '/cache/ImageManipulator/manipulated.jpg';
 
 const resetManipulatorMocks = () => {
   setMockImageDimensions(withinBoundDimensions.width, withinBoundDimensions.height);
-  mockLoadAsync.mockResolvedValue(mockDecodedImageRef);
   mockManipulatorContext.renderAsync.mockResolvedValue(mockImageRef);
   mockImageRef.saveAsync.mockResolvedValue({ uri: manipulatedUri, width: 1280, height: 960 });
 };
@@ -468,7 +465,7 @@ describe('FileGestion Utility', () => {
 
       await saveRecipeImage('/temp/huge.jpg', 'Recipe');
 
-      expect(mockLoadAsync).toHaveBeenCalledWith('/temp/huge.jpg', {
+      expect(ImageManipulator.manipulate).toHaveBeenCalledWith('/temp/huge.jpg', {
         maxWidth: 1280,
         maxHeight: 1280,
       });
