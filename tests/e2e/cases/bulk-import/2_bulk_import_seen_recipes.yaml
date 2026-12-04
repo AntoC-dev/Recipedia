@@ -23,6 +23,10 @@ tags:
     timeout: 300000
     label: "Phase 1 - Wait for first recipe to appear"
 
+- runFlow:
+    file: "../../flows/bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait - For recipe discovery to complete"
+
 - tapOn:
     id: "BulkImportDiscovery::(fresh|seen)-0"
     label: "Phase 1 - Select first recipe"
@@ -61,6 +65,10 @@ tags:
       id: "BulkImportDiscovery::seen-0"
     timeout: 120000
     label: "Phase 2 - Wait for first seen recipe to appear"
+
+- runFlow:
+    file: "../../flows/bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait - For recipe discovery to complete"
 
 - runFlow:
     file: "../../asserts/bulk-import/fr/assertSeenSection.yaml"
@@ -124,6 +132,10 @@ tags:
       id: "BulkImportDiscovery::fresh-0"
     timeout: 120000
     label: "Verification - Wait for first recipe to appear"
+
+- runFlow:
+    file: "../../flows/bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait - For recipe discovery to complete"
 
 - assertVisible:
     id: "BulkImportDiscovery::fresh-header"
