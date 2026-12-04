@@ -1,3 +1,10 @@
+## [2.64.0](https://github.com/AntoC-dev/Recipedia/compare/v2.63.0...v2.64.0) (2026-12-04)
+
+### Features
+
+* **images:** cross-dissolve uncached images, skip fade on cache hit ([0817167](https://github.com/AntoC-dev/Recipedia/commit/08171676d325945c0e12c4520ade8c6a24640b6f)), closes [#647](https://github.com/AntoC-dev/Recipedia/issues/647)
+* **images:** skip re-fade of cached images; unblock expo-doctor ([#767](https://github.com/AntoC-dev/Recipedia/issues/767)) ([21c45bb](https://github.com/AntoC-dev/Recipedia/commit/21c45bb6dd04b55649724e2c79cc5edf8753c5b3)), closes [#647](https://github.com/AntoC-dev/Recipedia/issues/647) [#647](https://github.com/AntoC-dev/Recipedia/issues/647)
+
 ## [2.63.0](https://github.com/AntoC-dev/Recipedia/compare/v2.62.1...v2.63.0) (2026-12-04)
 
 ### Features
