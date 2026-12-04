@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795696324343,
+  "lastUpdate": 1796360524351,
   "repoUrl": "https://github.com/AntoC-dev/Recipedia",
   "entries": {
     "Screen FPS": [
@@ -854,6 +854,63 @@ window.BENCHMARK_DATA = {
           {
             "name": "06_parameters",
             "value": 50.3,
+            "unit": "fps"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "semantic-release-bot",
+            "username": "semantic-release-bot",
+            "email": "semantic-release-bot@martynus.net"
+          },
+          "committer": {
+            "name": "semantic-release-bot",
+            "username": "semantic-release-bot",
+            "email": "semantic-release-bot@martynus.net"
+          },
+          "id": "b9e1fe5ea2856145ef4a024c3e6481cf59dd5e92",
+          "message": "chore(release): 2.62.1 [skip ci]\n\n## [2.62.1](https://github.com/AntoC-dev/Recipedia/compare/v2.62.0...v2.62.1) (2026-12-03)\n\n### Bug Fixes\n\n* **scraper:** return auth hosts on Android instead of an ImportError ([4e290a4](https://github.com/AntoC-dev/Recipedia/commit/4e290a454ee9784ff54e786e4bde87e7f2c16381))",
+          "timestamp": "2026-12-03T17:53:00Z",
+          "url": "https://github.com/AntoC-dev/Recipedia/commit/b9e1fe5ea2856145ef4a024c3e6481cf59dd5e92"
+        },
+        "date": 1796360523008,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "00_seed",
+            "value": 59,
+            "unit": "fps"
+          },
+          {
+            "name": "01_app_start",
+            "value": 59.2,
+            "unit": "fps"
+          },
+          {
+            "name": "02_home",
+            "value": 59,
+            "unit": "fps"
+          },
+          {
+            "name": "03_search",
+            "value": 58.8,
+            "unit": "fps"
+          },
+          {
+            "name": "04_recipe_view",
+            "value": 58.6,
+            "unit": "fps"
+          },
+          {
+            "name": "05_shopping",
+            "value": 58.4,
+            "unit": "fps"
+          },
+          {
+            "name": "06_parameters",
+            "value": 50.5,
             "unit": "fps"
           }
         ]
