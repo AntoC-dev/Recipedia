@@ -7,6 +7,9 @@ paths:
 
 Test suites in `tests/e2e/` — see `tests/e2e/E2E_TESTING.md` for full guide.
 
+After editing flows/cases/asserts: `maestro check-syntax <edited .yaml files>` must pass before any device run
+(`pnpm e2e:check-syntax` = all flows; CI runs it too). Suite configs (`tests/e2e/*.yaml`) aren't flows: don't pass them.
+
 CI artifacts: `maestro-logs-android-<job>` / `maestro-logs-ios-<job>` — job = suite, or grouped suites joined by `+`
 (one `<suite>/` folder each)
 

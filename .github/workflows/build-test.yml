@@ -261,6 +261,16 @@ jobs:
           path: integration-test-summary.md
         if: always()
 
+  e2e-syntax:
+    name: Maestro Flow Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+      - uses: ./.github/actions/setup-maestro
+      - name: Check Maestro flow syntax
+        run: pnpm run e2e:check-syntax
+
   build-android:
     name: Build Android APK
     needs: [ install-and-doctor, python-unit-tests ]
@@ -336,7 +346,7 @@ jobs:
 
   e2e-tests-android:
     name: E2E Tests (Android)
-    needs: [ build-android, install-and-doctor ]
+    needs: [ build-android, install-and-doctor, e2e-syntax ]
     uses: ./.github/workflows/e2e-maestro.yml
     with:
       platform: android
@@ -348,12 +358,12 @@ jobs:
       QUITOQUE_PASSWORD: ${{ secrets.QUITOQUE_PASSWORD }}
 
   # Delayed until the Android E2E matrix finishes so it doesn't compete with it
-  # for runners. Uses always() so a flaky E2E failure still lets this run; only
-  # requires the performance APK to have built.
+  # for runners. Uses !cancelled() so a flaky E2E failure still lets this run; only
+  # requires the performance APK to have built and the flow syntax check to pass.
   e2e-tests-android-performance:
     name: E2E Tests Android (Performance)
-    needs: [ build-android-performance, e2e-tests-android ]
-    if: ${{ !cancelled() && needs.build-android-performance.result == 'success' && github.actor != 'dependabot[bot]' }}
+    needs: [ build-android-performance, e2e-tests-android, e2e-syntax ]
+    if: ${{ !cancelled() && needs.build-android-performance.result == 'success' && needs.e2e-syntax.result == 'success' && github.actor != 'dependabot[bot]' }}
     uses: ./.github/workflows/e2e-maestro.yml
     with:
       platform: android
@@ -364,7 +374,7 @@ jobs:
     name: E2E Tests (iOS)
     # Skipped for dependabot alongside build-ios (see above).
     if: needs.install-and-doctor.outputs.is_internal == 'true' && github.actor != 'dependabot[bot]'
-    needs: [ build-ios, install-and-doctor ]
+    needs: [ build-ios, install-and-doctor, e2e-syntax ]
     concurrency:
       group: e2e-ios
       queue: max
@@ -384,7 +394,7 @@ jobs:
   e2e-tests-android-production-maestro:
     name: E2E Smoke Android (Production)
     if: needs.install-and-doctor.outputs.is_internal == 'true' && github.actor != 'dependabot[bot]'
-    needs: [ build-android-production-maestro, install-and-doctor ]
+    needs: [ build-android-production-maestro, install-and-doctor, e2e-syntax ]
     uses: ./.github/workflows/e2e-maestro.yml
     with:
       platform: android
@@ -394,7 +404,7 @@ jobs:
   e2e-tests-ios-production-maestro:
     name: E2E Smoke iOS (Production)
     if: needs.install-and-doctor.outputs.is_internal == 'true' && github.actor != 'dependabot[bot]'
-    needs: [ build-ios-production-maestro, install-and-doctor ]
+    needs: [ build-ios-production-maestro, install-and-doctor, e2e-syntax ]
     concurrency:
       group: e2e-ios-smoke
       queue: max
@@ -527,7 +537,7 @@ jobs:
     # Posts a PR comment (needs pull-requests: write) which forks can't do
     if: always() && needs.install-and-doctor.outputs.is_internal == 'true'
     runs-on: ubuntu-latest
-    needs: [ merge-test-artifacts, unit-tests-and-coverage, python-unit-tests, install-and-doctor ]
+    needs: [ merge-test-artifacts, unit-tests-and-coverage, python-unit-tests, install-and-doctor, e2e-syntax ]
     steps:
       - name: Download unit test results
         if: always()
@@ -560,6 +570,8 @@ jobs:
 
       - name: Combine test summaries
         if: always()
+        env:
+          E2E_SYNTAX_RESULT: ${{ needs.e2e-syntax.result }}
         run: |
           echo "### 🧪 CI Test Results Summary" > full-summary.md
           echo "" >> full-summary.md
@@ -581,7 +593,9 @@ jobs:
           echo "" >> full-summary.md
           echo "#### 📱 E2E Tests (Android + iOS)" >> full-summary.md
           echo "" >> full-summary.md
-          if [ -f e2e-summary.md ]; then
+          if [ "$E2E_SYNTAX_RESULT" = "failure" ]; then
+            echo "❌ E2E skipped: Maestro flow syntax check failed (see the Maestro Flow Syntax job)" >> full-summary.md
+          elif [ -f e2e-summary.md ]; then
             cat e2e-summary.md >> full-summary.md
           else
             echo "⚠️ E2E test results not available" >> full-summary.md

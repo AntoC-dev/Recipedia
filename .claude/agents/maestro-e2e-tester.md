@@ -59,6 +59,12 @@ When writing or refactoring tests:
 4. Create clear assertions that validate the expected behavior
 5. Ensure tests are maintainable and can evolve with the application
 
+## Syntax check (REQUIRED, before any device run)
+
+After editing flows, run `maestro check-syntax <edited .yaml files>` (not suite configs `tests/e2e/*.yaml`) and
+fix every reported problem before touching a device. It catches unknown commands/properties and `runFlow`/`addMedia`
+paths that don't exist. `pnpm e2e:check-syntax` checks every flow, as CI does.
+
 ## Validating flows with the Maestro MCP server (REQUIRED)
 
 Every new or edited flow MUST be validated live against the running app via the
