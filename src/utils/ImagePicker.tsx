@@ -195,6 +195,44 @@ export async function cropImage(
 }
 
 /**
+ * Opens the device's image gallery, then crops the selected photo
+ *
+ * Picks an uncropped image, then crops it through {@link cropImage} with the picked size so the
+ * result keeps full resolution without re-reading the source size on iOS.
+ *
+ * @param themeColors - React Native Paper theme colors for UI consistency
+ * @returns Promise resolving to the file path of the cropped image, or empty string if the pick or
+ *          the crop is cancelled
+ *
+ * @example
+ * ```typescript
+ * const { colors } = useTheme();
+ * const croppedPath = await pickAndCropImage(colors);
+ * ```
+ */
+export async function pickAndCropImage(themeColors: MD3Colors): Promise<string> {
+  try {
+    const pickResult = await openPicker({
+      ...createImageOptionsWithTheme(themeColors),
+      mediaType: 'photo',
+      cropping: false,
+    });
+    uiLogger.debug('pickAndCropImage: image picked', {
+      path: pickResult.path,
+      width: pickResult.width,
+      height: pickResult.height,
+    });
+    return cropImage(pickResult.path, themeColors, {
+      width: pickResult.width,
+      height: pickResult.height,
+    });
+  } catch (error) {
+    uiLogger.debug(`pickAndCropImage: user cancelled ${error}`);
+    return '';
+  }
+}
+
+/**
  * Opens the device's camera to capture a new photo
  *
  * Captures an uncropped photo, then crops it through {@link cropImage} so the result keeps

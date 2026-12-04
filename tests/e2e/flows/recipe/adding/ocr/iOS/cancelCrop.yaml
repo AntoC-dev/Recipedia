@@ -1,0 +1,17 @@
+appId: "com.recipedia"
+---
+- extendedWaitUntil:
+    visible:
+      text: "Cancel"
+    timeout: 30000
+    label: "Wait until the cropper Cancel button is visible"
+
+- tapOn:
+    text: "Cancel"
+    label: "Close the cropper without cropping"
+
+- extendedWaitUntil:
+    notVisible:
+      text: "Choose"
+    timeout: 30000
+    label: "Wait until the cropper is closed"

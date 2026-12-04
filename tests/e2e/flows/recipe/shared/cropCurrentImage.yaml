@@ -1,0 +1,23 @@
+appId: "com.recipedia"
+---
+- tapOn:
+    id: "RecipeImage::Crop::RoundButton"
+    label: "Open the cropper on the current image"
+
+- runFlow:
+    file: "../adding/ocr/android/rotateAndValidateCrop.yaml"
+    when:
+      platform: Android
+    label: "Rotate and validate the crop on Android"
+
+- runFlow:
+    file: "../adding/ocr/iOS/rotateAndValidateCrop.yaml"
+    when:
+      platform: iOS
+    label: "Rotate and validate the crop on iOS"
+
+- extendedWaitUntil:
+    visible:
+      id: "RecipeImage::Crop::RoundButton"
+    timeout: 10000
+    label: "Wait for the edit form to show the cropped image"

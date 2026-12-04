@@ -17,8 +17,8 @@
  * Routes that don't customise the modal (`RecipeEdit`, `RecipeAddManual`)
  * get the default behaviour: tapping the image button opens the modal,
  * selecting an image writes it to `recipeImage` via the form, and (in edit
- * mode) `autoSelect` lets a gallery/camera pick bypass the gallery picker
- * step.
+ * mode) `autoSelect` commits a cropped gallery/camera pick without the
+ * gallery picker step, while a crop button re-crops the current image.
  *
  * Feature hooks that depend on `useFormContext` (`useRecipeOCR`,
  * `useRecipeScraperValidation`) cannot live in the wrapper — they would
@@ -451,9 +451,8 @@ function RecipeFormBody({
     return addValidation();
   };
 
-  // Edit mode: tapping a gallery thumbnail in the modal commits immediately
-  // without the crop step (legacy behaviour locked by tests). Other modes
-  // still pop the crop UI for OCR targets via the slot.
+  // Edit mode: the modal crops a camera/gallery pick itself, then commits it
+  // directly. Other modes pop the crop UI here on selection.
   const modalAutoSelect = isEditMode;
 
   /**
@@ -469,9 +468,8 @@ function RecipeFormBody({
 
     if (target === recipeColumnsNames.image) {
       if (isEditMode) {
-        // Edit mode: write the chosen gallery URI directly. autoSelect=true
-        // makes a fresh camera/gallery pick skip the crop step too.
-        form.setValue('recipeImage', imgSelected);
+        // Edit mode: autoSelect picks arrive already cropped by the modal.
+        form.setValue('recipeImage', imgSelected, { shouldDirty: true });
         return;
       }
       // Non-OCR add modes (addManually / addFromScrape) pick from gallery

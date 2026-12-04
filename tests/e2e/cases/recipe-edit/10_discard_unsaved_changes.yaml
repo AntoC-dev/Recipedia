@@ -33,7 +33,7 @@ tags:
     label: "Action - Enter edit mode"
 
 - runFlow:
-    file: "../../asserts/recipe/common/buttonsEdit.yaml"
+    file: "../../asserts/recipe/common/buttonsEditWithImage.yaml"
     label: "Assert - Verify edit mode buttons"
 
 # A pristine form must not be guarded: leaving immediately has nothing to lose.
@@ -93,7 +93,7 @@ tags:
 - waitForAnimationToEnd
 
 - runFlow:
-    file: "../../asserts/recipe/common/buttonsEdit.yaml"
+    file: "../../asserts/recipe/common/buttonsEditWithImage.yaml"
     label: "Assert - Still in edit mode after keeping the edits"
 
 - assertVisible:

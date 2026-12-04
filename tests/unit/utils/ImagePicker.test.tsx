@@ -1,4 +1,4 @@
-import { cropImage, pickImage, takePhoto } from '@utils/ImagePicker';
+import { cropImage, pickAndCropImage, pickImage, takePhoto } from '@utils/ImagePicker';
 import { openCamera, openCropper, openPicker } from 'react-native-image-crop-picker';
 import { lightTheme } from '@styles/theme';
 import { Platform } from 'react-native';
@@ -179,6 +179,40 @@ describe('ImagePicker Utility Functions', () => {
       const result = await cropImage(cropUri, colors);
 
       expect(openCropper).toHaveBeenCalled();
+      expect(result).toEqual('');
+    });
+  });
+
+  describe('pickAndCropImage', () => {
+    test('picks uncropped then crops with the picked size', async () => {
+      (openPicker as jest.Mock).mockResolvedValue(mockResponsePickOK);
+      (openCropper as jest.Mock).mockResolvedValue(mockResponseCropOK);
+
+      const result = await pickAndCropImage(colors);
+
+      expect(openPicker).toHaveBeenCalledWith(expect.objectContaining({ cropping: false }));
+      expect(openCropper).toHaveBeenCalledWith(
+        expect.objectContaining({ path: mockResponsePickOK.path, width: 100, height: 100 })
+      );
+      expect(getSizeSpy).not.toHaveBeenCalled();
+      expect(result).toEqual(mockResponseCropOK.path);
+    });
+
+    test('returns empty string when the pick is cancelled', async () => {
+      (openPicker as jest.Mock).mockRejectedValue(cancelError);
+
+      const result = await pickAndCropImage(colors);
+
+      expect(openCropper).not.toHaveBeenCalled();
+      expect(result).toEqual('');
+    });
+
+    test('returns empty string when the crop is cancelled', async () => {
+      (openPicker as jest.Mock).mockResolvedValue(mockResponsePickOK);
+      (openCropper as jest.Mock).mockRejectedValue(cancelError);
+
+      const result = await pickAndCropImage(colors);
+
       expect(result).toEqual('');
     });
   });

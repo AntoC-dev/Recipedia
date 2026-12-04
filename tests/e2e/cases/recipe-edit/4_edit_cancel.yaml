@@ -33,7 +33,7 @@ tags:
     label: "Action - Enter edit mode"
 
 - runFlow:
-    file: "../../asserts/recipe/common/buttonsEdit.yaml"
+    file: "../../asserts/recipe/common/buttonsEditWithImage.yaml"
     label: "Assert - Verify edit mode buttons (Cancel and Validate visible)"
 
 - runFlow:

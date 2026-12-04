@@ -7,16 +7,20 @@ import {
   RecipeImageField,
   RecipeTitleField,
 } from '@screens/recipe/fields/IdentityFields';
+import { cropImage } from '@utils/ImagePicker';
 
 import { IMAGE_MODAL_TARGET_TEST_ID, Form, renderWithForm, t } from './fieldsTestHarness';
 
 jest.mock('@utils/i18n', () => require('@mocks/utils/i18n-mock').i18nMock());
+jest.mock('@utils/ImagePicker', () => require('@mocks/utils/ImagePicker-mock').imagePickerMock());
 jest.mock('@components/organisms/RecipeImage', () => ({
   RecipeImage: require('@mocks/components/organisms/RecipeImage-mock').recipeImageMock,
 }));
 jest.mock('@components/organisms/RecipeText', () => ({
   RecipeText: require('@mocks/components/organisms/RecipeText-mock').recipeTextMock,
 }));
+
+const mockCropImage = cropImage as jest.Mock;
 
 describe('RecipeImageField', () => {
   test('renders image from form value', async () => {
@@ -60,6 +64,56 @@ describe('RecipeImageField', () => {
     expect(getByTestId(IMAGE_MODAL_TARGET_TEST_ID).props.children).toBe('none');
     await fireEvent.press(getByTestId('RecipeImage::OpenModal'));
     expect(getByTestId(IMAGE_MODAL_TARGET_TEST_ID).props.children).toBe(recipeColumnsNames.image);
+  });
+
+  test('crop replaces the image with the cropped one in edit mode', async () => {
+    mockCropImage.mockResolvedValueOnce('file:///cropped.jpg');
+    const { getByTestId } = await renderWithForm(
+      RecipeImageField,
+      f => ({ form: f, stackMode: recipeStateType.edit }),
+      { recipeImage: 'file:///a.jpg' }
+    );
+
+    await fireEvent.press(getByTestId('RecipeImage::Crop'));
+
+    expect(mockCropImage).toHaveBeenCalledWith('file:///a.jpg', expect.any(Object));
+    expect(getByTestId('RecipeImage::ImgUri').props.children).toBe('file:///cropped.jpg');
+  });
+
+  test('crop marks the form dirty', async () => {
+    mockCropImage.mockResolvedValueOnce('file:///cropped.jpg');
+    const { getByTestId, form } = await renderWithForm(
+      RecipeImageField,
+      f => ({ form: f, stackMode: recipeStateType.edit }),
+      { recipeImage: 'file:///a.jpg' }
+    );
+
+    await fireEvent.press(getByTestId('RecipeImage::Crop'));
+
+    expect(form.getFieldState('recipeImage').isDirty).toBe(true);
+  });
+
+  test('cancelled crop keeps the current image', async () => {
+    mockCropImage.mockResolvedValueOnce('');
+    const { getByTestId } = await renderWithForm(
+      RecipeImageField,
+      f => ({ form: f, stackMode: recipeStateType.edit }),
+      { recipeImage: 'file:///a.jpg' }
+    );
+
+    await fireEvent.press(getByTestId('RecipeImage::Crop'));
+
+    expect(getByTestId('RecipeImage::ImgUri').props.children).toBe('file:///a.jpg');
+  });
+
+  test('no crop action outside edit mode', async () => {
+    const { queryByTestId } = await renderWithForm(
+      RecipeImageField,
+      f => ({ form: f, stackMode: recipeStateType.addManual }),
+      { recipeImage: 'file:///a.jpg' }
+    );
+
+    expect(queryByTestId('RecipeImage::Crop')).toBeNull();
   });
 });
 

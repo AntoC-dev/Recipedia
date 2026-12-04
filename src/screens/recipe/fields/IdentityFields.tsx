@@ -11,6 +11,7 @@
 
 import React, { useState } from 'react';
 import { useController, UseFormReturn } from 'react-hook-form';
+import { useTheme } from 'react-native-paper';
 
 import { recipeStateType } from '@customTypes/ScreenTypes';
 import { RecipeImage } from '@components/organisms/RecipeImage';
@@ -22,6 +23,8 @@ import {
 } from '@utils/RecipeFormHelpers';
 import { RecipeFormInput } from '@schemas/recipeFormSchema';
 import { useInlineErrorFor } from '@screens/recipe/helpers/inlineErrorGate';
+import { cropImage } from '@utils/ImagePicker';
+import { recipeLogger } from '@utils/logger';
 
 type Form = UseFormReturn<RecipeFormInput>;
 type T = (key: string) => string;
@@ -33,7 +36,23 @@ export interface ImageFieldProps {
 
 export function RecipeImageField({ form, stackMode }: ImageFieldProps) {
   const { field } = useController({ control: form.control, name: 'recipeImage' });
-  return <RecipeImage {...buildRecipeImageProps({ stackMode, recipeImage: field.value ?? '' })} />;
+  const { colors } = useTheme();
+  const recipeImage = field.value ?? '';
+
+  async function cropCurrentImage() {
+    recipeLogger.debug('Cropping current recipe image', { recipeImage });
+    const croppedUri = await cropImage(recipeImage, colors);
+    if (croppedUri.length === 0) {
+      recipeLogger.debug('Recipe image crop cancelled', { recipeImage });
+      return;
+    }
+    recipeLogger.info('Recipe image cropped', { recipeImage, croppedUri });
+    field.onChange(croppedUri);
+  }
+
+  const onCrop = stackMode === recipeStateType.edit ? () => void cropCurrentImage() : undefined;
+
+  return <RecipeImage {...buildRecipeImageProps({ stackMode, recipeImage, onCrop })} />;
 }
 
 export interface TitleFieldProps {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Button, Text, View } from 'react-native';
 import { RecipeImageProps } from '@components/organisms/RecipeImage';
 import { recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
 import { MockScanButton } from './_recipeFieldMockHelpers';
@@ -16,6 +16,9 @@ export function recipeImageMock(recipeImageProp: RecipeImageProps) {
       <Text testID={imageTestID + '::OverlayButtonLabelKey'}>
         {recipeImageProp.overlayButton?.labelKey}
       </Text>
+      {recipeImageProp.onCrop ? (
+        <Button testID={imageTestID + '::Crop'} title='Crop' onPress={recipeImageProp.onCrop} />
+      ) : null}
       {recipeImageProp.overlayButton ? (
         <MockScanButton testID={imageTestID + '::OpenModal'} field={recipeColumnsNames.image} />
       ) : null}

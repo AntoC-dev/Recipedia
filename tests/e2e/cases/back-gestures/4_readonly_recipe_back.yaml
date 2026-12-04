@@ -64,7 +64,7 @@ tags:
     label: "Action - Enter edit mode without changing anything"
 
 - runFlow:
-    file: "../../asserts/recipe/common/buttonsEdit.yaml"
+    file: "../../asserts/recipe/common/buttonsEditWithImage.yaml"
     label: "Assert - Recipe is in edit mode"
 
 - runFlow:

@@ -23,9 +23,35 @@ tags:
     timeout: 5000
     label: "Wait for recipe image button to be displayed"
 
+- assertVisible:
+    id: "RecipeImage::Crop::RoundButton"
+    label: "Assert - Crop button is displayed on the current image"
+
+- runFlow:
+    file: "../../flows/recipe/shared/cancelCurrentImageCrop.yaml"
+    label: "Action - Open the cropper then cancel it"
+
+- assertVisible:
+    id: "RecipeImage::Image"
+    label: "Assert - Current image still displayed after cancelling the crop"
+
+- runFlow:
+    file: "../../flows/recipe/shared/cropCurrentImage.yaml"
+    label: "Action - Crop the current image"
+
+- assertVisible:
+    id: "RecipeImage::Image"
+    label: "Assert - Cropped image displayed in the edit form"
+
 - runFlow:
     file: "../../flows/recipe/shared/openImageModalAndPick.yaml"
     label: "Action - Select a new photo as recipe image"
+
+- extendedWaitUntil:
+    notVisible:
+      id: "ModalImageSelect::ExplanationText"
+    timeout: 10000
+    label: "Assert - Modal closed once the cropped pick is committed"
 
 - tapOn:
     id: "Recipe::AppBar::Validate"

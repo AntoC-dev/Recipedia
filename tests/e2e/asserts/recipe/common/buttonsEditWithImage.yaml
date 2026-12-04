@@ -1,0 +1,17 @@
+appId: "com.recipedia"
+---
+- runFlow:
+    file: "buttonsEdit.yaml"
+    label: "Assert common edit mode buttons"
+
+- assertVisible:
+    id: "RecipeImage::Image"
+    label: "Image is displayed"
+
+- assertVisible:
+    id: "RecipeImage::Crop::RoundButton"
+    label: "Crop button is displayed on the current image"
+
+- assertNotVisible:
+    id: "RecipeImage::RoundButton::Label"
+    label: "Edit image button label is hidden over the current image"
