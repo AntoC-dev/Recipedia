@@ -1,8 +1,12 @@
 #!/bin/bash
+# Usage: prepare-maestro-logs.sh [log_dir] [junit_report]
+# Flattens Maestro debug output, drops passed-flow logs when given the report (prune-passed-flow-logs.sh),
+# then redacts secrets.
 
 set -e
 
 OUTPUT_DIR="${1:-maestro_logs}"
+REPORT="${2:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "Preparing Maestro logs from: $OUTPUT_DIR"
@@ -32,6 +36,9 @@ fi
 
 # Maestro <=2.6 names these `commands-(<flow name>).json`, newer versions `commands.json`.
 find "$OUTPUT_DIR" -type f -name 'commands*.json' -delete
+if [ -n "$REPORT" ]; then
+  bash "$SCRIPT_DIR/prune-passed-flow-logs.sh" "$OUTPUT_DIR" "$REPORT"
+fi
 bash "$SCRIPT_DIR/redact-maestro-secrets.sh" "$OUTPUT_DIR"
 
 FILE_COUNT=$(find "$OUTPUT_DIR" -type f | wc -l | tr -d ' ')

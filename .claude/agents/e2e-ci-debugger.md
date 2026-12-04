@@ -10,18 +10,23 @@ from CI log artifacts and pinpoint root causes in the app source or test YAML.
 
 ## Artifact Structure
 
-CI artifacts are named `maestro-logs-android-<job>` or `maestro-logs-ios-<job>`. A job is one suite, or
+CI artifacts are named `maestro-logs-android-<job>.zip` or `maestro-logs-ios-<job>.zip` (1-day retention; the
+merged `maestro-logs-android.zip` / `maestro-logs-ios.zip` keep 7 days). A job is one suite, or
 several short suites joined by `+` (e.g. `app-init+locale-fr+recipe-readonly`, see `.github/e2e-suites.json`
 `group`); a grouped artifact holds one `<suite>/` folder per suite. Each suite's logs contain:
 
 - `maestro.log` — full Maestro execution log (steps, assertions, failure messages)
-- `android-app-logs.txt` — Android logcat captured during the run
-- `ios-app-logs.txt` — iOS `xcrun simctl spawn` log
+- `recipedia-app-logs.txt` — app's in-app log file (last launch only: `clearState` wipes it)
+- `app-logs/launch-NN-pid<pid>.txt` — app's own `[RecipediaApp]` lines, one file per launch
+- `<flow name>/` — per-flow debug output (`logs/maestro.log`, Android `logs/device-logcat.txt`, screenshots,
+  hierarchies), kept only for failed flows and flows that passed after a failed `retry` attempt
+- `crash-reports/*.ips` — iOS crash reports written during the suite
+- iOS driver-latch reruns: `rerun-<case>/` folders with their own `report-rerun-*.xml`
 
 **Download from GitHub Actions:**
 
 ```bash
-gh run download <run-id> -n maestro-logs-android-<suite>
+gh run download <run-id> -n maestro-logs-android-<suite>.zip
 ```
 
 ## Debugging Workflow
@@ -37,13 +42,14 @@ Read the surrounding context (20-30 lines) around the first failure to understan
 ### Step 2 — Check app logs for crashes
 
 ```bash
-grep -n "ERROR\|FATAL\|ReactNativeJS\|EXCEPTION\|java.lang\|at com.recipedia" maestro-logs-android-<suite>/android-app-logs.txt | head -50
+grep -rn "ERROR\|FATAL\|EXCEPTION\|java.lang\|at com.recipedia" maestro-logs-android-<suite>/app-logs \
+  "maestro-logs-android-<suite>/<flow name>/logs/device-logcat.txt" | head -50
 ```
 
 For iOS:
 
 ```bash
-grep -n "ERROR\|FATAL\|ReactNativeJS\|Exception" maestro-logs-ios-<suite>/ios-app-logs.txt | head -50
+grep -rn "ERROR\|FATAL\|Exception" maestro-logs-ios-<suite>/app-logs maestro-logs-ios-<suite>/crash-reports | head -50
 ```
 
 ### Step 3 — Identify the failing test case

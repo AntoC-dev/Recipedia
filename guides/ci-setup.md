@@ -172,6 +172,7 @@ Quality jobs, unit and integration tests, builds, E2E suites and commit validati
 **E2E tests**: download `maestro-logs-android.zip` or `maestro-logs-ios.zip`.
 
 - Each suite has its own subdirectory with Maestro step logs.
+- Only failed flows and flaky passes (passed after a failed `ci/` retry attempt) keep their `<flow name>/` folder (device logcat, screenshots, hierarchies); `prune-passed-flow-logs.sh` drops the rest. Suite-level `maestro.log`, `recipedia-app-logs.txt` and `app-logs/` are always kept.
 - `recipedia-app-logs.txt` only holds the last app launch, because `clearState` wipes the in-app log file on every launch. For each launch, open `app-logs/launch-NN-pid<pid>.txt`. These are the app's own `[RecipediaApp]` log lines, mirrored to logcat or the simulator syslog in non-production builds.
 - Common causes: changed testID, timing or animation race, OCR gallery ordering, simulator load (ANR).
 - Every `ci/` wrapper retries its case up to twice (`retry: maxRetries: 2`), so a red suite failed three times in a row: treat it as a real failure, not infrastructure flake.
