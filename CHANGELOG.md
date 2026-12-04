@@ -1,3 +1,10 @@
+## [2.63.0](https://github.com/AntoC-dev/Recipedia/compare/v2.62.1...v2.63.0) (2026-12-04)
+
+### Features
+
+* **recipe:** crop the current image in edit mode ([c1ac0b6](https://github.com/AntoC-dev/Recipedia/commit/c1ac0b621e192727585db2c1921b260e9b1b6010)), closes [#683](https://github.com/AntoC-dev/Recipedia/issues/683)
+* **recipe:** crop the current image in edit mode ([#769](https://github.com/AntoC-dev/Recipedia/issues/769)) ([f56b326](https://github.com/AntoC-dev/Recipedia/commit/f56b32628c5a3d9a2b19daf06dc990f19fed522b)), closes [#683](https://github.com/AntoC-dev/Recipedia/issues/683)
+
 ## [2.62.1](https://github.com/AntoC-dev/Recipedia/compare/v2.62.0...v2.62.1) (2026-12-03)
 
 ### Bug Fixes
