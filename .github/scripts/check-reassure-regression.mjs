@@ -24,6 +24,11 @@
  * scenarios while genuine, tightly-measured regressions still fail. When per-run
  * stats are missing the check falls back to the raw point estimate.
  *
+ * A duration regression must also cost at least one 60 fps frame (16.7 ms) on
+ * that same lower bound. Scenarios measuring a few milliseconds swing by double
+ * digit percentages from runner jitter alone, yet a sub-frame slowdown is
+ * invisible to users, so the relative threshold alone would fail them on noise.
+ *
  * Usage: node .github/scripts/check-reassure-regression.mjs [outputJson]
  */
 
@@ -34,22 +39,21 @@ import { readFileSync, existsSync } from 'node:fs';
 // blocking gate applied on top, giving significant-but-small regressions headroom
 // before they fail the build.
 const DURATION_THRESHOLD_PCT = 15;
+const ONE_FRAME_MS = 1000 / 60;
 const Z_95 = 1.96;
 
 /**
- * Lower bound of the 95% confidence interval of an entry's relative duration diff.
+ * Lower bound of the 95% confidence interval of an entry's absolute duration diff.
  *
  * Uses the standard error of the difference of two independent means
- * (`sqrt(sd_base²/n_base + sd_curr²/n_curr)`) to discount measurement noise, then
- * expresses the conservative (smallest plausible) regression as a fraction of the
- * baseline mean. Falls back to the raw `relativeDurationDiff` point estimate when
- * per-run stats are unavailable.
+ * (`sqrt(sd_base²/n_base + sd_curr²/n_curr)`) to discount measurement noise from
+ * the raw mean difference, giving the smallest plausible slowdown in milliseconds.
  *
  * @param entry A Reassure compare entry with optional `current`/`baseline` stats.
  * @param z Standard-normal multiplier for the interval (defaults to 95%).
- * @returns Lower-bound relative duration diff as a fraction (e.g. 0.12 = +12%).
+ * @returns Lower-bound duration diff in milliseconds, or `null` when per-run stats are unavailable.
  */
-export function lowerBoundRelativeDurationDiff(entry, z = Z_95) {
+export function lowerBoundDurationDiffMs(entry, z = Z_95) {
   const base = entry.baseline;
   const curr = entry.current;
   if (
@@ -60,13 +64,45 @@ export function lowerBoundRelativeDurationDiff(entry, z = Z_95) {
     base.stdevDuration == null ||
     curr.stdevDuration == null
   ) {
-    return entry.relativeDurationDiff ?? 0;
+    return null;
   }
-  const diff = curr.meanDuration - base.meanDuration;
   const standardError = Math.sqrt(
     base.stdevDuration ** 2 / base.runs + curr.stdevDuration ** 2 / curr.runs
   );
-  return (diff - z * standardError) / base.meanDuration;
+  return curr.meanDuration - base.meanDuration - z * standardError;
+}
+
+/**
+ * Lower bound of the 95% confidence interval of an entry's relative duration diff.
+ *
+ * Expresses {@link lowerBoundDurationDiffMs} as a fraction of the baseline mean.
+ * Falls back to the raw `relativeDurationDiff` point estimate when per-run stats
+ * are unavailable.
+ *
+ * @param entry A Reassure compare entry with optional `current`/`baseline` stats.
+ * @param z Standard-normal multiplier for the interval (defaults to 95%).
+ * @returns Lower-bound relative duration diff as a fraction (e.g. 0.12 = +12%).
+ */
+export function lowerBoundRelativeDurationDiff(entry, z = Z_95) {
+  return durationDiff(entry, z).relative;
+}
+
+function durationDiff(entry, z = Z_95) {
+  const lowerBoundMs = lowerBoundDurationDiffMs(entry, z);
+  if (lowerBoundMs != null) {
+    return { ms: lowerBoundMs, relative: lowerBoundMs / entry.baseline.meanDuration };
+  }
+  const base = entry.baseline?.meanDuration;
+  const curr = entry.current?.meanDuration;
+  return {
+    ms: base && curr ? curr - base : null,
+    relative: entry.relativeDurationDiff ?? 0,
+  };
+}
+
+function isDurationRegression({ ms, relative }, durationThresholdPct) {
+  const costsAtLeastOneFrame = ms == null || ms >= ONE_FRAME_MS;
+  return relative * 100 > durationThresholdPct && costsAtLeastOneFrame;
 }
 
 /**
@@ -91,8 +127,8 @@ export function hasStableRenderCount(entry) {
  * @returns `{ durationRegressions, countRegressions }` arrays of offending entries.
  */
 export function findRegressions(significant, durationThresholdPct = DURATION_THRESHOLD_PCT) {
-  const durationRegressions = significant.filter(
-    e => lowerBoundRelativeDurationDiff(e) * 100 > durationThresholdPct
+  const durationRegressions = significant.filter(e =>
+    isDurationRegression(durationDiff(e), durationThresholdPct)
   );
   const countRegressions = significant.filter(
     e => (e.relativeCountDiff ?? 0) > 0 && hasStableRenderCount(e)
@@ -122,11 +158,13 @@ function main() {
   }
   if (durationRegressions.length > 0) {
     console.error(
-      `❌ ${durationRegressions.length} duration regression(s) over ${DURATION_THRESHOLD_PCT}%:`
+      `❌ ${durationRegressions.length} duration regression(s) over ${DURATION_THRESHOLD_PCT}% and one frame:`
     );
     for (const e of durationRegressions) {
+      const { ms, relative } = durationDiff(e);
+      const msLabel = ms == null ? '' : `, +${ms.toFixed(1)} ms`;
       console.error(
-        `   ${e.name}: ${pct(lowerBoundRelativeDurationDiff(e))} (95% CI lower bound; point ${pct(e.relativeDurationDiff)})`
+        `   ${e.name}: ${pct(relative)}${msLabel} (95% CI lower bound; point ${pct(e.relativeDurationDiff)})`
       );
     }
   }

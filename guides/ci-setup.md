@@ -127,7 +127,7 @@ For writing and debugging flows, see [tests/e2e/E2E_TESTING.md](../tests/e2e/E2E
 
 Three layers, with different strictness:
 
-- **Reassure** (`reassure-performance` job, PRs only): runs render benchmarks on the base SHA and the PR SHA, posts a compact diff comment, and then hard-gates via `check-reassure-regression.mjs` (render-count increases, or duration regressions over 15%).
+- **Reassure** (`reassure-performance` job, PRs only): runs render benchmarks on the base SHA and the PR SHA, posts a compact diff comment, and then hard-gates via `check-reassure-regression.mjs` (render-count increases, or duration regressions over 15% that also cost at least one 60 fps frame, both on the 95% CI lower bound).
 - **Bundle size** (`bundle-size` job): exports the production bundle and fails if it exceeds the budget in `tests/perf/bundle-size-budget.json`.
 - **Flashlight** (`performance.yml`): builds the `perf` APK, then profiles each screen flow sequentially on one emulator. Scheduled runs publish a screen-FPS trend to the `perf-data` branch (charts are merged into the docs site under `/perf/`) and comment on regressions, but never fail the build, because single-run emulator FPS is too noisy to gate on. Reports are kept 30 days.
 

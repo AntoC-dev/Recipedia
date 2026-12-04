@@ -5,7 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { averageFps, toBenchmark } from './flashlight-benchmark.mjs';
-import { findRegressions, lowerBoundRelativeDurationDiff } from './check-reassure-regression.mjs';
+import {
+  findRegressions,
+  lowerBoundDurationDiffMs,
+  lowerBoundRelativeDurationDiff,
+} from './check-reassure-regression.mjs';
 import { measureBundleBytes } from './check-bundle-size.mjs';
 
 test('averageFps pools fps across iterations and measures', () => {
@@ -61,6 +65,60 @@ test('findRegressions fails a tightly-measured regression above the CI lower bou
 test('findRegressions passes a noisy blip whose point estimate exceeds the threshold', () => {
   const { durationRegressions } = findRegressions([noisyBlip], 15);
   assert.equal(durationRegressions.length, 0);
+});
+
+test('findRegressions passes a tightly-measured regression smaller than one frame', () => {
+  const subFrameRegression = {
+    name: 'sub-frame',
+    relativeDurationDiff: 0.5,
+    baseline: { meanDuration: 4, stdevDuration: 0.1, runs: 10 },
+    current: { meanDuration: 6, stdevDuration: 0.1, runs: 10 },
+  };
+  const { durationRegressions } = findRegressions([subFrameRegression], 15);
+  assert.equal(durationRegressions.length, 0);
+});
+
+test('findRegressions passes a regression over one frame but under the relative threshold', () => {
+  const slowButUnderThreshold = {
+    name: 'slow-under-threshold',
+    relativeDurationDiff: 0.08,
+    baseline: { meanDuration: 500, stdevDuration: 2, runs: 10 },
+    current: { meanDuration: 540, stdevDuration: 2, runs: 10 },
+  };
+  const { durationRegressions } = findRegressions([slowButUnderThreshold], 15);
+  assert.equal(durationRegressions.length, 0);
+});
+
+test('findRegressions fails a regression just over one frame and over the relative threshold', () => {
+  const justOverOneFrame = {
+    name: 'just-over-frame',
+    relativeDurationDiff: 0.18,
+    baseline: { meanDuration: 100, stdevDuration: 0.1, runs: 10 },
+    current: { meanDuration: 118, stdevDuration: 0.1, runs: 10 },
+  };
+  const { durationRegressions } = findRegressions([justOverOneFrame], 15);
+  assert.equal(durationRegressions.length, 1);
+});
+
+test('findRegressions applies the frame floor to the raw mean diff when stdev is missing', () => {
+  const subFrameWithoutStdev = {
+    name: 'sub-frame-no-stdev',
+    relativeDurationDiff: 0.25,
+    baseline: { meanDuration: 4 },
+    current: { meanDuration: 5 },
+  };
+  const { durationRegressions } = findRegressions([subFrameWithoutStdev], 15);
+  assert.equal(durationRegressions.length, 0);
+});
+
+test('lowerBoundDurationDiffMs discounts measurement noise from the absolute diff', () => {
+  const lowerBoundMs = lowerBoundDurationDiffMs(tightRegression);
+  assert.ok(lowerBoundMs < 20);
+  assert.ok(lowerBoundMs > 18);
+});
+
+test('lowerBoundDurationDiffMs returns null when per-run stats are missing', () => {
+  assert.equal(lowerBoundDurationDiffMs({ name: 'a', relativeDurationDiff: 0.2 }), null);
 });
 
 test('findRegressions flags any positive render-count growth', () => {
