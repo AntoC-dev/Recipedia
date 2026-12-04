@@ -1,3 +1,10 @@
+## [2.64.1](https://github.com/AntoC-dev/Recipedia/compare/v2.64.0...v2.64.1) (2026-12-04)
+
+### Bug Fixes
+
+* **shopping:** sort purchased and category items alphabetically ([62fd9b0](https://github.com/AntoC-dev/Recipedia/commit/62fd9b09630060d2903cb8a9596fb792e0dc4bbc)), closes [#733](https://github.com/AntoC-dev/Recipedia/issues/733)
+* **shopping:** sort purchased and category items alphabetically ([#773](https://github.com/AntoC-dev/Recipedia/issues/773)) ([395b7d6](https://github.com/AntoC-dev/Recipedia/commit/395b7d6dc51c99b563990889c8a14408b65d713a)), closes [#733](https://github.com/AntoC-dev/Recipedia/issues/733)
+
 ## [2.64.0](https://github.com/AntoC-dev/Recipedia/compare/v2.63.0...v2.64.0) (2026-12-04)
 
 ### Features
