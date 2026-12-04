@@ -113,11 +113,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+      - name: Setup Java and Maestro
+        uses: ./.github/actions/setup-maestro
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -141,11 +138,6 @@ jobs:
 
       - name: Install Flashlight CLI
         run: curl https://get.flashlight.dev | bash
-
-      - name: Setup Maestro CLI
-        uses: dniHze/maestro-test-action@v1
-        with:
-          version: '2.13.0'
 
       - name: Enable KVM
         run: |
