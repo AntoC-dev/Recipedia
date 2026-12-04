@@ -19,6 +19,9 @@
  * - `cachePolicy` is `memory-disk`. expo-image defaults to `disk` alone, which
  *   re-decodes on every scroll back; keeping the decoded bitmap in memory is
  *   affordable because images are bounded at save time.
+ * - `transition` cross-dissolves in only images that miss every cache
+ *   (`skipOnCacheHit: 'all'`), so a remounting row (scroll, tab switch) shows a
+ *   cached image instantly instead of re-fading it.
  *
  * @example
  * ```typescript
@@ -141,6 +144,12 @@ export function CustomImage({
         priority={priority}
         recyclingKey={uri}
         cachePolicy={'memory-disk'}
+        transition={{
+          duration: 200,
+          effect: 'cross-dissolve',
+          timing: 'ease-out',
+          skipOnCacheHit: 'all',
+        }}
         onError={handleError}
         onLoad={onLoadSuccess}
       />
