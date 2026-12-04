@@ -1,0 +1,7 @@
+appId: "com.recipedia"
+---
+- extendedWaitUntil:
+    notVisible:
+      id: "BulkImportDiscovery::DiscoveryProgress"
+    timeout: 600000
+    label: "Wait for recipe discovery to complete (10 min)"
