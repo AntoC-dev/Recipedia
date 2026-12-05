@@ -48,6 +48,10 @@ tags:
     timeout: 300000
     label: "Wait - For first recipe to appear"
 
+- runFlow:
+    file: "../../flows/bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait - For recipe discovery to complete"
+
 - tapOn:
     id: "BulkImportDiscovery::(fresh|seen)-0"
     label: "Action - Select first recipe"
@@ -100,6 +104,10 @@ tags:
       id: "BulkImportDiscovery::fresh-0"
     timeout: 120000
     label: "Wait - For deleted recipe to appear"
+
+- runFlow:
+    file: "../../flows/bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait - For recipe discovery to complete"
 
 - tapOn:
     id: "BulkImportDiscovery::fresh-0"

@@ -18,6 +18,7 @@ export const mockManipulatorContext = {
   crop: jest.fn().mockReturnThis(),
   resize: jest.fn().mockReturnThis(),
   renderAsync: jest.fn().mockResolvedValue(mockImageRef),
+  release: jest.fn(),
 };
 
 export const SaveFormat = { JPEG: 'jpeg', PNG: 'png', WEBP: 'webp' };

@@ -9,11 +9,8 @@ import {
   mockManipulatorContext,
   setMockImageDimensions,
 } from '@mocks/deps/expo-image-manipulator-mock';
-import { mockDecodedImageRef, mockLoadAsync } from '@mocks/deps/expo-image-mock';
 
 jest.unmock('@utils/FileGestion');
-
-jest.mock('expo-image', () => require('@mocks/deps/expo-image-mock'));
 
 jest.mock('expo-file-system', () =>
   require('@mocks/deps/expo-file-system-mock').expoFileSystemMock()
@@ -45,7 +42,6 @@ describe('Recipe image bounding pipeline', () => {
     jest.clearAllMocks();
     mockFileExists.mockReturnValue(false);
     setMockImageDimensions(MAX_IMAGE_DIMENSION, 960);
-    mockLoadAsync.mockResolvedValue(mockDecodedImageRef);
     mockManipulatorContext.renderAsync.mockResolvedValue(mockImageRef);
     mockImageRef.saveAsync.mockResolvedValue({ uri: manipulatedUri, width: 1280, height: 960 });
 
@@ -65,7 +61,7 @@ describe('Recipe image bounding pipeline', () => {
   test('a camera photo is bounded before it is persisted and referenced by the recipe', async () => {
     const saved = await addAndReadBack(cameraPhoto);
 
-    expect(mockLoadAsync).toHaveBeenCalledWith(cameraPhoto.image_Source, {
+    expect(ImageManipulator.manipulate).toHaveBeenCalledWith(cameraPhoto.image_Source, {
       maxWidth: MAX_IMAGE_DIMENSION,
       maxHeight: MAX_IMAGE_DIMENSION,
     });

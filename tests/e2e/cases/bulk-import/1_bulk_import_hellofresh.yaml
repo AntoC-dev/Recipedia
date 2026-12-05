@@ -28,6 +28,10 @@ tags:
     label: "Wait - For first recipe to appear"
 
 - runFlow:
+    file: "../../flows/bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait - For recipe discovery to complete"
+
+- runFlow:
     file: "../../asserts/bulk-import/fr/assertDiscoveryScreen.yaml"
     label: "Assert - Verify discovery screen with recipes"
 
