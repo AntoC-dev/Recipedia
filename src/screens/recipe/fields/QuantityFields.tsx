@@ -8,7 +8,8 @@
  * @module screens/recipe/fields/QuantityFields
  */
 
-import React from 'react';
+import React, { Ref } from 'react';
+import type { HostInstance } from 'react-native';
 import { useController, UseFormReturn } from 'react-hook-form';
 
 import { recipeStateType } from '@customTypes/ScreenTypes';
@@ -24,13 +25,15 @@ export interface PersonsFieldProps {
   form: Form;
   stackMode: recipeStateType;
   t: T;
+  ref?: Ref<HostInstance>;
 }
 
-export function RecipePersonsField({ form, stackMode, t }: PersonsFieldProps) {
+export function RecipePersonsField({ form, stackMode, t, ref }: PersonsFieldProps) {
   const { field } = useController({ control: form.control, name: 'recipePersons' });
   const { error } = useInlineErrorFor('recipePersons', t);
   return (
     <RecipeNumber
+      ref={ref}
       {...buildRecipePersonsProps({
         stackMode,
         recipePersons: field.value,
@@ -47,13 +50,15 @@ export interface TimeFieldProps {
   form: Form;
   stackMode: recipeStateType;
   t: T;
+  ref?: Ref<HostInstance>;
 }
 
-export function RecipeTimeField({ form, stackMode, t }: TimeFieldProps) {
+export function RecipeTimeField({ form, stackMode, t, ref }: TimeFieldProps) {
   const { field } = useController({ control: form.control, name: 'recipeTime' });
   const { error } = useInlineErrorFor('recipeTime', t);
   return (
     <RecipeNumber
+      ref={ref}
       {...buildRecipeTimeProps({
         stackMode,
         recipeTime: field.value,

@@ -25,7 +25,8 @@
  * @module screens/recipe/fields/NutritionField
  */
 
-import React from 'react';
+import React, { Ref } from 'react';
+import type { HostInstance } from 'react-native';
 import { useController, useFormState, UseFormReturn, useWatch } from 'react-hook-form';
 
 import { nutritionTableElement } from '@customTypes/DatabaseElementTypes';
@@ -43,9 +44,16 @@ export interface NutritionFieldProps {
   stackMode: recipeStateType;
   parentTestId: string;
   t: T;
+  ref?: Ref<HostInstance>;
 }
 
-export function RecipeNutritionField({ form, stackMode, parentTestId, t }: NutritionFieldProps) {
+export function RecipeNutritionField({
+  form,
+  stackMode,
+  parentTestId,
+  t,
+  ref,
+}: NutritionFieldProps) {
   const value = useWatch({ control: form.control, name: 'recipeNutrition' }) as
     nutritionTableElement | undefined;
   // Registered field: `fieldState.error` is the reactive, compiler-safe error
@@ -67,6 +75,7 @@ export function RecipeNutritionField({ form, stackMode, parentTestId, t }: Nutri
   };
   return (
     <RecipeNutrition
+      ref={ref}
       {...buildRecipeNutritionProps({
         stackMode,
         recipeNutrition: value,
