@@ -73,3 +73,9 @@ which derives `mode`:
 | `RecipeAddManual` | `addManually`   | New recipe, blank form            |
 | `RecipeAddOcr`    | `addFromPic`    | From photo (OCR pre-fills fields) |
 | `RecipeAddScrape` | `addFromScrape` | From scraped web data (pre-fills) |
+
+`RecipeView` pushes `RecipeEdit`; Save and Cancel `popTo` it with
+`{ merge: true }`, keeping the view mounted. Both ways carry a `scrollSection`
+param (`src/utils/recipeSections.ts`): the section shown when leaving, which the
+other screen scrolls to once. Cancel skips it when the form stayed on the
+section it opened at.
