@@ -12,25 +12,19 @@ import {
   buildBlocksResult,
   buildLine,
   buildResult,
+  buildVisionResult,
   sidewaysCorners,
   uprightCorners,
 } from '@data/ocrMocks/builders';
 import { mockFileDelete } from '@mocks/deps/expo-file-system-mock';
 import { ocrLogger } from '@utils/logger';
 import {
-  clampUpscaleFactor,
   computeStrips,
   hasSidewaysText,
   isSideways,
-  MAX_OCR_RETRY_SIDE_PX,
-  medianLineHeight,
   mergeStripResults,
-  ML_KIT_MIN_CHARACTER_PX,
-  ML_KIT_OPTIMAL_CHARACTER_PX,
-  readCharacterCount,
+  offsetResult,
   readImageText,
-  transformResult,
-  upscaleFactorFor,
 } from '@utils/OcrRecognition';
 
 jest.mock('expo-file-system', () =>
@@ -135,99 +129,13 @@ describe('OcrRecognition', () => {
 
       expect(hasSidewaysText(result)).toBe(true);
     });
-  });
 
-  describe('medianLineHeight', () => {
-    test('returns the middle height of an odd number of lines', () => {
-      const result = buildResult([
-        { text: 'a', top: 0, height: 30 },
-        { text: 'b', top: 40, height: 10 },
-        { text: 'c', top: 80, height: 20 },
-      ]);
+    test('is false for an Apple Vision result, which carries no geometry', () => {
+      const visionResult = buildVisionResult({
+        paragraphs: [{ text: 'HHH', lines: [{ text: 'HHH' }] }],
+      });
 
-      expect(medianLineHeight(result)).toBe(20);
-    });
-
-    test('returns the lower middle height of an even number of lines', () => {
-      const result = buildResult([
-        { text: 'a', top: 0, height: 12 },
-        { text: 'b', top: 40, height: 40 },
-      ]);
-
-      expect(medianLineHeight(result)).toBe(12);
-    });
-
-    test('is undefined when no line has a frame', () => {
-      const line = buildLine({ text: 'a', top: 0, height: 10 });
-      delete line.frame;
-
-      expect(
-        medianLineHeight({
-          text: 'a',
-          blocks: [{ text: 'a', recognizedLanguages: [], lines: [line] }],
-        })
-      ).toBeUndefined();
-    });
-
-    test('ignores zero-height frames', () => {
-      const result = buildResult([
-        { text: 'a', top: 0, height: 0 },
-        { text: 'b', top: 40, height: 18 },
-      ]);
-
-      expect(medianLineHeight(result)).toBe(18);
-    });
-  });
-
-  describe('upscaleFactorFor', () => {
-    test('scales undersized text to the optimal character size', () => {
-      expect(upscaleFactorFor(12)).toBe(ML_KIT_OPTIMAL_CHARACTER_PX / 12);
-    });
-
-    test('is undefined at the minimum character size', () => {
-      expect(upscaleFactorFor(ML_KIT_MIN_CHARACTER_PX)).toBeUndefined();
-    });
-
-    test('is undefined without any measurable line', () => {
-      expect(upscaleFactorFor(undefined)).toBeUndefined();
-    });
-  });
-
-  describe('clampUpscaleFactor', () => {
-    test('keeps the wanted factor when the upscaled image fits the budget', () => {
-      expect(clampUpscaleFactor(2, { width: 1000, height: 1500 })).toBe(2);
-    });
-
-    test('caps the factor so the longest side reaches the budget', () => {
-      const factor = clampUpscaleFactor(3, { width: 2000, height: 1000 });
-
-      expect(factor).toBe(MAX_OCR_RETRY_SIDE_PX / 2000);
-    });
-
-    test('is undefined when the image already reaches the budget', () => {
-      expect(clampUpscaleFactor(3, { width: MAX_OCR_RETRY_SIDE_PX, height: 100 })).toBeUndefined();
-    });
-
-    test('is undefined when the image exceeds the budget', () => {
-      expect(clampUpscaleFactor(3, { width: 4032, height: 6000 })).toBeUndefined();
-    });
-  });
-
-  describe('readCharacterCount', () => {
-    test('counts non-whitespace characters of every line', () => {
-      const result = buildBlocksResult([
-        [
-          { text: '1 pièce', top: 0, height: 20 },
-          { text: ' 200 g ', top: 30, height: 20 },
-        ],
-        [{ text: 'a\tb', top: 60, height: 20 }],
-      ]);
-
-      expect(readCharacterCount(result)).toBe(6 + 4 + 2);
-    });
-
-    test('is zero for an empty result', () => {
-      expect(readCharacterCount({ text: '', blocks: [] })).toBe(0);
+      expect(hasSidewaysText(visionResult)).toBe(false);
     });
   });
 
@@ -290,22 +198,22 @@ describe('OcrRecognition', () => {
     });
   });
 
-  describe('transformResult', () => {
-    test('scales and offsets frames and corner points of blocks, lines and elements', () => {
+  describe('offsetResult', () => {
+    test('offsets frames and corner points of blocks, lines and elements', () => {
       const result = buildResult([{ text: 'a', top: 10, height: 20 }]);
 
-      const transformed = transformResult(result, 0.5, 100);
+      const transformed = offsetResult(result, 100);
       const block = transformed.blocks[0];
       const line = block?.lines[0];
 
-      expect(block?.frame).toEqual({ top: 105, left: 0, width: 50, height: 10 });
-      expect(line?.frame).toEqual({ top: 105, left: 0, width: 50, height: 10 });
-      expect(line?.elements[0]?.frame).toEqual({ top: 105, left: 0, width: 50, height: 10 });
+      expect(block?.frame).toEqual({ top: 110, left: 0, width: 100, height: 20 });
+      expect(line?.frame).toEqual({ top: 110, left: 0, width: 100, height: 20 });
+      expect(line?.elements[0]?.frame).toEqual({ top: 110, left: 0, width: 100, height: 20 });
       expect(line?.cornerPoints).toEqual([
-        { x: 0, y: 105 },
-        { x: 50, y: 105 },
-        { x: 50, y: 115 },
-        { x: 0, y: 115 },
+        { x: 0, y: 110 },
+        { x: 100, y: 110 },
+        { x: 100, y: 130 },
+        { x: 0, y: 130 },
       ]);
       expect(transformed.text).toBe('a');
     });
@@ -314,7 +222,7 @@ describe('OcrRecognition', () => {
       const result = buildResult([{ text: 'a', top: 10, height: 20 }]);
       result.blocks[0]!.recognizedLanguages = [{ languageCode: 'fr' }];
 
-      const transformed = transformResult(result, 2, 0);
+      const transformed = offsetResult(result, 0);
 
       expect(transformed.text).toBe('a');
       expect(transformed.blocks[0]?.text).toBe('a');
@@ -328,7 +236,7 @@ describe('OcrRecognition', () => {
       delete line.cornerPoints;
       const result = { text: 'a', blocks: [{ text: 'a', recognizedLanguages: [], lines: [line] }] };
 
-      const transformed = transformResult(result, 2, 5);
+      const transformed = offsetResult(result, 5);
 
       expect(transformed.blocks[0]?.lines[0]?.frame).toBeUndefined();
       expect(transformed.blocks[0]?.lines[0]?.cornerPoints).toBeUndefined();
@@ -771,17 +679,6 @@ describe('OcrRecognition', () => {
       expect(mockRecognize).toHaveBeenCalledWith('file:///path/image.jpg');
     });
 
-    test('prefers strips over upscaling when text is both sideways and small', async () => {
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://column.png', 200, 400));
-      const smallSideways = buildResult([{ text: 'HHH', top: 0, height: 10, sideways: true }]);
-      mockRecognize.mockResolvedValue(smallSideways);
-
-      await readImageText('file://column.jpg');
-
-      expect(mockManipulatorContext.crop).toHaveBeenCalled();
-      expect(mockManipulatorContext.resize).not.toHaveBeenCalled();
-    });
-
     test('propagates a recognition failure', async () => {
       mockRecognize.mockRejectedValueOnce(new Error('ML Kit unavailable'));
 
@@ -812,17 +709,6 @@ describe('OcrRecognition', () => {
       const result = await readImageText('file://column.jpg');
 
       expect(result).toBe(sideways);
-    });
-
-    test('keeps the first pass when recognizing the upscaled copy fails', async () => {
-      const small = buildResult([{ text: 'l00', top: 10, height: 12 }]);
-      setMockImageDimensions(100, 50);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 200, 100));
-      mockRecognize.mockResolvedValueOnce(small).mockRejectedValueOnce(new Error('out of memory'));
-
-      const result = await readImageText('file://small.jpg');
-
-      expect(result).toBe(small);
     });
 
     test('processes strips one after the other', async () => {
@@ -883,91 +769,6 @@ describe('OcrRecognition', () => {
       expect(result).toBe(sideways);
     });
 
-    test('retries undersized text on an upscaled copy and maps it back', async () => {
-      setMockImageDimensions(100, 50);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 200, 100));
-      mockRecognize
-        .mockResolvedValueOnce(buildResult([{ text: 'l00', top: 10, height: 12 }]))
-        .mockResolvedValueOnce(buildResult([{ text: '100', top: 20, height: 24 }]));
-
-      const result = await readImageText('file://small.jpg');
-
-      expect(ImageManipulator.manipulate).toHaveBeenNthCalledWith(1, 'file://small.jpg');
-      expect(ImageManipulator.manipulate).toHaveBeenNthCalledWith(2, 'file://small.jpg');
-      expect(mockManipulatorContext.resize).toHaveBeenCalledWith({ width: 200, height: 100 });
-      expect(mockRecognize).toHaveBeenLastCalledWith('file://upscaled.png');
-      expect(linesTextOf(result)).toEqual(['100']);
-      expect(result.blocks[0]?.lines[0]?.frame).toEqual({
-        top: 10,
-        left: 0,
-        width: 50,
-        height: 12,
-      });
-    });
-
-    test('caps the upscaled size on a large image', async () => {
-      setMockImageDimensions(4032, 3024);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 4096, 3072));
-      mockRecognize
-        .mockResolvedValueOnce(buildResult([{ text: 'l00', top: 10, height: 8 }]))
-        .mockResolvedValueOnce(buildResult([{ text: '100', top: 10, height: 8 }]));
-
-      await readImageText('file://photo.jpg');
-
-      expect(mockManipulatorContext.resize).toHaveBeenCalledWith({
-        width: MAX_OCR_RETRY_SIDE_PX,
-        height: 3072,
-      });
-    });
-
-    test('skips the upscale retry when the image already exceeds the budget', async () => {
-      const small = buildResult([{ text: 'l00', top: 10, height: 8 }]);
-      setMockImageDimensions(5000, 4000);
-      mockRecognize.mockResolvedValueOnce(small);
-
-      const result = await readImageText('file://huge.jpg');
-
-      expect(mockManipulatorContext.resize).not.toHaveBeenCalled();
-      expect(mockSaveAsync).not.toHaveBeenCalled();
-      expect(mockImageRef.release).toHaveBeenCalledTimes(1);
-      expect(mockRecognize).toHaveBeenCalledTimes(1);
-      expect(result).toBe(small);
-    });
-
-    test('keeps the first pass when the upscaled copy reads less text', async () => {
-      const small = buildResult([{ text: '100 g', top: 10, height: 12 }]);
-      setMockImageDimensions(100, 50);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 200, 100));
-      mockRecognize
-        .mockResolvedValueOnce(small)
-        .mockResolvedValueOnce(buildResult([{ text: '1', top: 20, height: 24 }]));
-
-      const result = await readImageText('file://small.jpg');
-
-      expect(result).toBe(small);
-    });
-
-    test('keeps the upscaled copy when it reads more text', async () => {
-      setMockImageDimensions(100, 50);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 200, 100));
-      mockRecognize
-        .mockResolvedValueOnce(buildResult([{ text: '1', top: 10, height: 12 }]))
-        .mockResolvedValueOnce(buildResult([{ text: '100 g', top: 20, height: 24 }]));
-
-      const result = await readImageText('file://small.jpg');
-
-      expect(linesTextOf(result)).toEqual(['100 g']);
-    });
-
-    test('does not upscale text at a readable size', async () => {
-      mockRecognize.mockResolvedValueOnce(buildResult([{ text: '100', top: 10, height: 30 }]));
-
-      await readImageText('file://big.jpg');
-
-      expect(mockManipulatorContext.resize).not.toHaveBeenCalled();
-      expect(mockRecognize).toHaveBeenCalledTimes(1);
-    });
-
     test('deletes the rendered image and every strip once the strip retry is done', async () => {
       mockSaveAsync
         .mockResolvedValueOnce(savedImage('file://column.png', 200, 400))
@@ -988,40 +789,6 @@ describe('OcrRecognition', () => {
       ]);
     });
 
-    test('deletes the upscaled copy once the upscale retry is done', async () => {
-      setMockImageDimensions(100, 50);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 200, 100));
-      mockRecognize
-        .mockResolvedValueOnce(buildResult([{ text: 'l00', top: 10, height: 12 }]))
-        .mockResolvedValueOnce(buildResult([{ text: '100', top: 20, height: 24 }]));
-
-      await readImageText('file://small.jpg');
-
-      expect(deletedFileNames()).toEqual(['upscaled.png']);
-    });
-
-    test('deletes the upscaled copy even when recognizing the copy fails', async () => {
-      setMockImageDimensions(100, 50);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 200, 100));
-      mockRecognize
-        .mockResolvedValueOnce(buildResult([{ text: 'l00', top: 10, height: 12 }]))
-        .mockRejectedValueOnce(new Error('out of memory'));
-
-      await readImageText('file://small.jpg');
-
-      expect(deletedFileNames()).toEqual(['upscaled.png']);
-    });
-
-    test('writes no file when the image is too large to upscale', async () => {
-      setMockImageDimensions(5000, 4000);
-      mockRecognize.mockResolvedValueOnce(buildResult([{ text: 'l00', top: 10, height: 8 }]));
-
-      await readImageText('file://huge.jpg');
-
-      expect(mockSaveAsync).not.toHaveBeenCalled();
-      expect(mockFileDelete).not.toHaveBeenCalled();
-    });
-
     test('deletes the rendered image when it cannot be split into strips', async () => {
       mockSaveAsync.mockResolvedValueOnce(savedImage('file://wide.png', 400, 200));
       mockRecognize.mockResolvedValueOnce(
@@ -1038,20 +805,22 @@ describe('OcrRecognition', () => {
       mockFileDelete.mockImplementation(() => {
         throw new Error('file locked');
       });
-      setMockImageDimensions(100, 50);
-      mockSaveAsync.mockResolvedValueOnce(savedImage('file://upscaled.png', 200, 100));
+      mockSaveAsync.mockResolvedValueOnce(savedImage('file://column.png', 200, 400));
       mockRecognize
-        .mockResolvedValueOnce(buildResult([{ text: 'l00', top: 10, height: 12 }]))
-        .mockResolvedValueOnce(buildResult([{ text: '100', top: 20, height: 24 }]));
+        .mockResolvedValueOnce(buildResult([{ text: 'HHH', top: 19, height: 193, sideways: true }]))
+        .mockResolvedValueOnce(buildResult([{ text: '1', top: 50, height: 20 }]))
+        .mockResolvedValueOnce(buildResult([{ text: '200', top: 50, height: 20 }]))
+        .mockResolvedValueOnce(buildResult([{ text: '100', top: 50, height: 20 }]));
 
-      const result = await readImageText('file://small.jpg');
+      const result = await readImageText('file://column.jpg');
 
-      expect(linesTextOf(result)).toEqual(['100']);
+      expect(linesTextOf(result)).toEqual(['1', '200', '100']);
       expect(debug).toHaveBeenCalledWith('OCR rendered PNG not deleted', {
-        uri: 'file://upscaled.png',
+        uri: 'file://column.png',
         error: 'Error: file locked',
       });
     });
+
     test('returns an empty first pass as is', async () => {
       mockRecognize.mockResolvedValueOnce({ text: '', blocks: [] });
 

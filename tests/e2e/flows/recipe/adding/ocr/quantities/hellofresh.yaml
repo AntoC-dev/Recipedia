@@ -1,0 +1,132 @@
+appId: "com.recipedia"
+---
+- scrollUntilVisible:
+    element:
+      id: "RecipeIngredients::0::QuantityInput"
+    speed: 20
+    direction: DOWN
+    centerElement: true
+    label: "Scroll to the first quantity with the keyboard closed"
+
+- runFlow:
+    file: "../../../../focusField.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::0::QuantityInput"
+    label: "Focus the first quantity"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::0::QuantityInput"
+      VALUE: "140"
+    label: "Fill Riz basmati quantity: 140"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 1"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::1::QuantityInput"
+      VALUE: "1"
+    label: "Fill Oignon jaune quantity: 1"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 2"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::2::QuantityInput"
+      VALUE: "1"
+    label: "Fill Carotte quantity: 1"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 3"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::3::QuantityInput"
+      VALUE: "1"
+    label: "Fill Poireau quantity: 1"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 4"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::4::QuantityInput"
+      VALUE: "3"
+    label: "Fill Ciboulette quantity: 3"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 5"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::5::QuantityInput"
+      VALUE: "1"
+    label: "Fill Gousse d'ail quantity: 1"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 6"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::6::QuantityInput"
+      VALUE: "2"
+    label: "Fill Gingembre frais quantity: 2"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 7"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::7::QuantityInput"
+      VALUE: "40"
+    label: "Fill Sauce soja quantity: 40"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 8"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::8::QuantityInput"
+      VALUE: "10"
+    label: "Fill Huile de sésame quantity: 10"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 9"
+
+- runFlow:
+    file: "../../../../inputAndNext.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::9::QuantityInput"
+      VALUE: "2"
+    label: "Fill Filet de poulet quantity: 2"
+
+- runFlow:
+    file: "../../../../toolbarNext.yaml"
+    label: "Skip the name of ingredient 10"
+
+- runFlow:
+    file: "../../../../inputAndDone.yaml"
+    env:
+      TARGET_ID: "RecipeIngredients::10::QuantityInput"
+      VALUE: "2"
+    label: "Fill Gomasio quantity: 2"

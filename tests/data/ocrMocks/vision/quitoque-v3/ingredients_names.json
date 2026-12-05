@@ -1,0 +1,50 @@
+{
+  "paragraphs": [
+    {
+      "text": "carotte citronnelle cébette gousse d'ail lait de coco (ml)\noignon jaune poireau pois chiches",
+      "lines": [
+        {
+          "text": "carotte"
+        },
+        {
+          "text": "citronnelle"
+        },
+        {
+          "text": "cébette"
+        },
+        {
+          "text": "gousse d'ail"
+        },
+        {
+          "text": "lait de coco (ml)"
+        },
+        {
+          "text": "oignon jaune"
+        },
+        {
+          "text": "poireau"
+        },
+        {
+          "text": "pois chiches"
+        }
+      ]
+    },
+    {
+      "text": "conserve (g égoutté) Bio purée de tomates (g)\nriz basmati (g) Bio épices Cachemire (sachet)",
+      "lines": [
+        {
+          "text": "conserve (g égoutté) Bio"
+        },
+        {
+          "text": "purée de tomates (g)"
+        },
+        {
+          "text": "riz basmati (g) Bio"
+        },
+        {
+          "text": "épices Cachemire (sachet)"
+        }
+      ]
+    }
+  ]
+}

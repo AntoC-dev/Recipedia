@@ -31,6 +31,7 @@ jobs:
   build:
     name: Build ${{ inputs.platform == 'ios' && 'iOS App' || 'APK' }} (${{ inputs.build-profile }})
     runs-on: ${{ inputs.platform == 'ios' && 'macos-26' || 'ubuntu-latest' }}
+    timeout-minutes: ${{ inputs.platform == 'ios' && 60 || 40 }}
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:

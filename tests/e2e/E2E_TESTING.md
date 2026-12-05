@@ -345,17 +345,18 @@ When both platforms reach the same goal a different way, the split lives in one
 flow and callers use `runFlow`. Keep a block inline only when it is asymmetric
 (one OS does something the other lacks).
 
-| Flow                                                   | Env          | Android / iOS                                      |
-| ------------------------------------------------------ | ------------ | -------------------------------------------------- |
-| `flows/dismissModalKeyboard.yaml`                      | —            | `hideKeyboard` / tap `Done`                        |
-| `flows/dismissKeyboardVia.yaml`                        | `KEY`        | `hideKeyboard` / tap `${KEY}` (`Search`, `Return`) |
-| `flows/waitForCheckSettle.yaml`                        | `CHECK_TEXT` | no-op / wait 30s for the checked state to animate  |
-| `flows/search/commitTypedSearch.yaml`                  | —            | tap `key_pos_ime_action` / tap `Search`            |
-| `flows/recipe/adding/ocr/pickImageSource.yaml`         | —            | camera / gallery (simulator has no camera)         |
-| `flows/recipe/adding/ocr/validateWithoutCropping.yaml` | —            | dispatches to the per-OS crop-validate flows       |
-| `flows/navigation/systemBack.yaml`                     | —            | `back` / tap the AppBar back or Cancel button      |
-| `flows/navigation/backFromRootTab.yaml`                | `TAB_ID`     | back to Home / no back button, tab stays selected  |
-| `flows/navigation/dismissKeyboardBeforeBack.yaml`      | —            | `back` dismisses the keyboard / no-op              |
+| Flow                                                        | Env          | Android / iOS                                        |
+| ----------------------------------------------------------- | ------------ | ---------------------------------------------------- |
+| `flows/dismissModalKeyboard.yaml`                           | —            | `hideKeyboard` / tap `Done`                          |
+| `flows/dismissKeyboardVia.yaml`                             | `KEY`        | `hideKeyboard` / tap `${KEY}` (`Search`, `Return`)   |
+| `flows/waitForCheckSettle.yaml`                             | `CHECK_TEXT` | no-op / wait 30s for the checked state to animate    |
+| `flows/search/commitTypedSearch.yaml`                       | —            | tap `key_pos_ime_action` / tap `Search`              |
+| `flows/recipe/adding/ocr/pickImageSource.yaml`              | —            | camera / gallery (simulator has no camera)           |
+| `flows/recipe/adding/ocr/validateWithoutCropping.yaml`      | —            | dispatches to the per-OS crop-validate flows         |
+| `asserts/recipe/ocr/en/scanQuantitiesButtonByPlatform.yaml` | —            | scan-quantities button + label visible / not offered |
+| `flows/navigation/systemBack.yaml`                          | —            | `back` / tap the AppBar back or Cancel button        |
+| `flows/navigation/backFromRootTab.yaml`                     | `TAB_ID`     | back to Home / no back button, tab stays selected    |
+| `flows/navigation/dismissKeyboardBeforeBack.yaml`           | —            | `back` dismisses the keyboard / no-op                |
 
 ### iOS edge swipe-back is not driven
 

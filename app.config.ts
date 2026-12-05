@@ -151,7 +151,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
               '-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }',
           },
           ios: {
-            deploymentTarget: '18.0',
+            deploymentTarget: '26.0',
           },
         },
       ],
@@ -160,6 +160,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       './plugins/withMlKitTelemetryDisabled',
       './plugins/withGradleBuildCache',
       './plugins/withGwpAsanDisabled',
+      ...(process.env.EXPO_NATIVE_MODULE_TESTS === '1' ? ['./plugins/withNativeModuleTests'] : []),
     ],
     extra: {
       eas: {

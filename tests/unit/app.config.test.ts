@@ -90,6 +90,35 @@ describe('gwp-asan', () => {
   });
 });
 
+describe('native module tests', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const pluginsWith = (env: Record<string, string | undefined>) => {
+    jest.replaceProperty(process, 'env', { ...process.env, ...env });
+    return createConfig({ config: {} } as ConfigContext).plugins;
+  };
+
+  it('registers the Swift test specs plugin when EXPO_NATIVE_MODULE_TESTS is 1', () => {
+    expect(pluginsWith({ EXPO_NATIVE_MODULE_TESTS: '1' })).toContain(
+      './plugins/withNativeModuleTests'
+    );
+  });
+
+  it('leaves the Swift test specs plugin out of app builds', () => {
+    expect(pluginsWith({ EXPO_NATIVE_MODULE_TESTS: undefined })).not.toContain(
+      './plugins/withNativeModuleTests'
+    );
+  });
+
+  it('leaves the Swift test specs plugin out for any other EXPO_NATIVE_MODULE_TESTS value', () => {
+    expect(pluginsWith({ EXPO_NATIVE_MODULE_TESTS: 'true' })).not.toContain(
+      './plugins/withNativeModuleTests'
+    );
+  });
+});
+
 describe('build properties', () => {
   const getBuildProperties = () => {
     const config = createConfig({ config: {} } as ConfigContext);

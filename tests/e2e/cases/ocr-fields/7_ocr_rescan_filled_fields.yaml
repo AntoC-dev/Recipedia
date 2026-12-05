@@ -204,103 +204,108 @@ tags:
     id: "RecipePreparation::EditableStep::8::.*"
     label: "Assert - Neither scan creates extra steps from quantities or time ranges"
 
-- scrollUntilVisible:
-    element:
-      id: "RecipeIngredients::AddButton::RoundButton"
-    direction: UP
-    speed: 20
-    timeout: 60000
-    centerElement: true
-    label: "Action - Scroll back up to the add-ingredient button"
-
-- repeat:
-    times: 11
+- runFlow:
+    when:
+      platform: Android
+    label: "Action - Rescan typed quantities, Android only since iOS hides the quantities scan"
     commands:
       - scrollUntilVisible:
           element:
             id: "RecipeIngredients::AddButton::RoundButton"
+          direction: UP
+          speed: 20
+          timeout: 60000
+          centerElement: true
+          label: "Action - Scroll back up to the add-ingredient button"
+
+      - repeat:
+          times: 11
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "RecipeIngredients::AddButton::RoundButton"
+                direction: DOWN
+                speed: 20
+                centerElement: true
+                label: "Action - Center the add-ingredient button"
+            - tapOn:
+                id: "RecipeIngredients::AddButton::RoundButton"
+                label: "Action - Add an empty ingredient row"
+            - waitForAnimationToEnd
+
+      - scrollUntilVisible:
+          element:
+            id: "RecipeIngredients::0::QuantityInput"
+          direction: UP
+          speed: 20
+          centerElement: true
+          label: "Action - Scroll to the first quantity with the keyboard closed"
+
+      - runFlow:
+          file: "../../flows/focusField.yaml"
+          env:
+            TARGET_ID: "RecipeIngredients::0::QuantityInput"
+          label: "Action - Focus the first quantity"
+
+      - runFlow:
+          file: "../../flows/inputAndDone.yaml"
+          env:
+            TARGET_ID: "RecipeIngredients::0::QuantityInput"
+            VALUE: "999"
+          label: "Action - Type the first quantity manually"
+
+      - scrollUntilVisible:
+          element:
+            id: "RecipeIngredients::OpenModalQuantities::RoundButton"
           direction: DOWN
           speed: 20
           centerElement: true
-          label: "Action - Center the add-ingredient button"
-      - tapOn:
-          id: "RecipeIngredients::AddButton::RoundButton"
-          label: "Action - Add an empty ingredient row"
+          label: "Action - Scroll to the ingredient quantities scan button"
+
       - waitForAnimationToEnd
 
-- scrollUntilVisible:
-    element:
-      id: "RecipeIngredients::0::QuantityInput"
-    direction: UP
-    speed: 20
-    centerElement: true
-    label: "Action - Scroll to the first quantity with the keyboard closed"
+      - tapOn:
+          id: "RecipeIngredients::OpenModalQuantities::RoundButton"
+          label: "Action - Scan quantities over the typed one"
 
-- runFlow:
-    file: "../../flows/focusField.yaml"
-    env:
-      TARGET_ID: "RecipeIngredients::0::QuantityInput"
-    label: "Action - Focus the first quantity"
+      - runFlow:
+          file: "../../flows/recipe/adding/ocr/gallery/addAndSelectMostRecent.yaml"
+          env:
+            RECIPE_NAME: hellofresh
+            FIELD_NAME: ingredientQuantities
+          label: "Action - Pick the ingredient quantities picture"
 
-- runFlow:
-    file: "../../flows/inputAndDone.yaml"
-    env:
-      TARGET_ID: "RecipeIngredients::0::QuantityInput"
-      VALUE: "999"
-    label: "Action - Type the first quantity manually"
+      - extendedWaitUntil:
+          visible:
+            id: "RecipeIngredients::10::QuantityInput"
+            text: ".+"
+          timeout: 120000
+          label: "Assert - Scanning quantities fills the last row"
 
-- scrollUntilVisible:
-    element:
-      id: "RecipeIngredients::OpenModalQuantities::RoundButton"
-    direction: DOWN
-    speed: 20
-    centerElement: true
-    label: "Action - Scroll to the ingredient quantities scan button"
+      - extendedWaitUntil:
+          visible:
+            id: "Recipe::OcrSnackbar"
+            containsDescendants:
+              - text: "Quantities replaced"
+          timeout: 5000
+          label: "Assert - The replace snackbar names the quantities"
 
-- waitForAnimationToEnd
+      - tapOn:
+          id: "Recipe::OcrSnackbar::Action"
+          label: "Action - Undo the quantities scan"
 
-- tapOn:
-    id: "RecipeIngredients::OpenModalQuantities::RoundButton"
-    label: "Action - Scan quantities over the typed one"
+      - extendedWaitUntil:
+          visible:
+            id: "RecipeIngredients::10::QuantityInput"
+            text: ""
+          timeout: 10000
+          label: "Assert - Undo empties the last row again"
 
-- runFlow:
-    file: "../../flows/recipe/adding/ocr/gallery/addAndSelectMostRecent.yaml"
-    env:
-      RECIPE_NAME: hellofresh
-      FIELD_NAME: ingredientQuantities
-    label: "Action - Pick the ingredient quantities picture"
-
-- extendedWaitUntil:
-    visible:
-      id: "RecipeIngredients::10::QuantityInput"
-      text: ".+"
-    timeout: 120000
-    label: "Assert - Scanning quantities fills the last row"
-
-- extendedWaitUntil:
-    visible:
-      id: "Recipe::OcrSnackbar"
-      containsDescendants:
-        - text: "Quantities replaced"
-    timeout: 5000
-    label: "Assert - The replace snackbar names the quantities"
-
-- tapOn:
-    id: "Recipe::OcrSnackbar::Action"
-    label: "Action - Undo the quantities scan"
-
-- extendedWaitUntil:
-    visible:
-      id: "RecipeIngredients::10::QuantityInput"
-      text: ""
-    timeout: 10000
-    label: "Assert - Undo empties the last row again"
-
-- scrollUntilVisible:
-    element:
-      id: "RecipeIngredients::0::QuantityInput"
-      text: "999"
-    direction: UP
-    speed: 20
-    centerElement: true
-    label: "Assert - Undo restores the typed first quantity"
+      - scrollUntilVisible:
+          element:
+            id: "RecipeIngredients::0::QuantityInput"
+            text: "999"
+          direction: UP
+          speed: 20
+          centerElement: true
+          label: "Assert - Undo restores the typed first quantity"

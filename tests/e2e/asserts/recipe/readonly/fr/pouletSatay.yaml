@@ -17,25 +17,10 @@ appId: "com.recipedia"
     speed: 20
     label: "Scroll to description"
 
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertVisible:
-          id: "RecipeDescription::Text"
-          text: "La sauce satay est une sauce d'Asie du Sud-Est à base de cacahuètes, ail et gingembre! Reproduisez-la pour accompagner notre poulet français !"
-          label: "Description of the recipe is rendered"
-
-
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - assertVisible:
-          id: "RecipeDescription::Text"
-          text: "La sauce satay est une sauce d'Asie du Sud-Est à base de cacahuètes, ail et gingembre Reproduisez-la pour accompagner notre poulet français!"
-          label: "Description of the recipe is rendered"
-
+- assertVisible:
+    id: "RecipeDescription::Text"
+    text: "La sauce satay est une sauce d'Asie du Sud-Est à base de cacahuètes, ail et gingembre ?! Reproduisez-la pour accompagner notre poulet français ?!"
+    label: "Description of the recipe is rendered (optional space before punctuation tolerates OCR spacing)"
 
 - scrollUntilVisible:
     element:
@@ -88,7 +73,7 @@ appId: "com.recipedia"
     env:
       INGREDIENT_NAME: "(gousse d'ail|goussed'ail)"
       INGREDIENT_QUANTITY_AND_UNIT: "2"
-    label: "Assert gousse d'ail ingredient (optional space tolerates iOS vs Android ML Kit spacing)"
+    label: "Assert gousse d'ail ingredient (optional space tolerates iOS Vision vs Android ML Kit spacing)"
 
 - runFlow:
     file: "../../common/assertIngredient.yaml"
@@ -127,7 +112,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTime::Text"
-    text: "Préparation (2 min)"
+    text: "Préparation (30 min)"
     label: "Preparation section and time are displayed"
 
 - scrollUntilVisible:
@@ -204,7 +189,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePreparation::ReadOnlyStep::3::SectionParagraph"
-    text: "Portez une casserole d'eau salée ?à ébullition.\nFaites cu?ire le riz selon les indications du paquet.\nRetirez la base de l'oignon nouveau et émincez-le.\nDégustez sans attendre votre poulet sauce satay accompagné du riz!\nParsemez-le d'oignon nouveau."
+    text: "Portez une casserole d'eau salée ?à ébullition.\nFaites cu?ire le riz selon les indications du paquet.\nRetirez la base de l'oignon nouveau et émincez-le.\nDégustez sans attendre votre poulet sauce satay accompagné du riz ?!\nParsemez-le d'oignon nouveau."
     label: "Fourth preparation paragraph is displayed"
 
 - runFlow:

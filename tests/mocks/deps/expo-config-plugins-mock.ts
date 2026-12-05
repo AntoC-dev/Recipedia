@@ -7,9 +7,13 @@ type ManifestApplication = NonNullable<AndroidManifest['manifest']['application'
 export function expoConfigPluginsMock(
   androidManifest: unknown,
   gradleProperties: unknown = [],
-  appBuildGradle: { language: string; contents: string } = { language: 'groovy', contents: '' }
+  appBuildGradle: { language: string; contents: string } = { language: 'groovy', contents: '' },
+  podfile: { language: string; contents: string } = { language: 'rb', contents: '' }
 ) {
   return {
+    withPodfile: jest.fn(<T extends object>(config: T, action: ModAction<T>) =>
+      action({ ...config, modResults: { ...podfile } })
+    ),
     withAppBuildGradle: jest.fn(<T extends object>(config: T, action: ModAction<T>) =>
       action({ ...config, modResults: { ...appBuildGradle } })
     ),

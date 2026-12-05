@@ -12,7 +12,7 @@
  * - `IngredientRow`: a single editable row with blur-commit quantity + name
  *   inputs, note dialog trigger, and an actions menu (move up / move down / delete).
  * - `IngredientsOcrButtons`: the shared `addOCR` button row (scan names,
- *   optional scan quantities, add manually).
+ *   optional scan quantities on Android, add manually).
  * - `IngredientsAddEmpty`: the empty-state block rendered in `addOCR` mode
  *   before any ingredient exists: prefix label + `IngredientsOcrButtons`
  *   without the quantities button.
@@ -35,6 +35,7 @@ import {
   formatQuantityForDisplay,
   parseIngredientQuantity,
 } from '@utils/Quantity';
+import { canScanIngredientQuantities } from '@utils/TextRecognizer';
 import { padding } from '@styles/spacing';
 import { recipeButtonStyles } from '@styles/recipeComponents';
 
@@ -389,7 +390,8 @@ export function IngredientRow({
 /**
  * OCR button row for `addOCR` mode: scan ingredient names, optionally scan
  * quantities for existing names, and add a row. The names scan button is
- * always rendered; the quantities one requires `withQuantities`.
+ * always rendered; the quantities one requires `withQuantities` and a
+ * platform that supports it (`canScanIngredientQuantities`: Android only).
  */
 export interface IngredientsOcrButtonsProps {
   testID: string;
@@ -397,8 +399,8 @@ export interface IngredientsOcrButtonsProps {
   addButtonLabel: string;
   onAddIngredient: () => void;
   /**
-   * Rows exist: renders the scan-quantities button and swaps the "add manually"
-   * pencil for a plus add button
+   * Rows exist: renders the scan-quantities button (Android only) and swaps the
+   * "add manually" pencil for a plus add button
    */
   withQuantities?: boolean;
 }
@@ -416,7 +418,7 @@ export function IngredientsOcrButtons({
         field='ingredientNames'
         style={recipeButtonStyles.roundButton}
       />
-      {withQuantities ? (
+      {withQuantities && canScanIngredientQuantities() ? (
         <ScanButton
           testID={`${testID}::OpenModalQuantities`}
           field='ingredientQuantities'

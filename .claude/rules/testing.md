@@ -2,7 +2,8 @@
 paths:
   - "tests/**"
   - "src/**"
-  - "modules/recipe-scraper/**"
+  - "modules/**"
+  - "plugins/**"
 ---
 
 # Testing Rules
@@ -15,3 +16,4 @@ paths:
 - No comments in test files — names must self-document
 - Coverage goal: 100% (excludes translations, assets, navigation boilerplate)
 - Touched `modules/recipe-scraper/python/**` or `scripts/requirements.txt` → in `python/` venv: `ruff check . && ruff format --check . && mypy && pytest --cov`
+- Touched `modules/vision-text-recognition/ios/**` or `plugins/withNativeModuleTests.js` → run `pnpm run test:native:ios`

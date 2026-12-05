@@ -42,14 +42,6 @@ appId: "com.recipedia"
 
 - runFlow:
     when:
-      true: ${RECIPE_NAME == "hellofresh" && FIELD_NAME == "ingredientQuantities"}
-    commands:
-      - addMedia:
-          - "../../../../../../assets/aiguillettesTeriyaki/ingredients_quantities.jpeg"
-    label: "Add hellofresh ingredient quantities to iOS Photos"
-
-- runFlow:
-    when:
       true: ${RECIPE_NAME == "hellofresh" && FIELD_NAME == "preparation"}
     commands:
       - addMedia:
@@ -87,14 +79,6 @@ appId: "com.recipedia"
       - addMedia:
           - "../../../../../../assets/tajineMerguez/ingredients_names.jpeg"
     label: "Add quitoqueV1 ingredient names to iOS Photos"
-
-- runFlow:
-    when:
-      true: ${RECIPE_NAME == "quitoqueV1" && FIELD_NAME == "ingredientQuantities"}
-    commands:
-      - addMedia:
-          - "../../../../../../assets/tajineMerguez/ingredients_quantities.jpeg"
-    label: "Add quitoqueV1 ingredient quantities to iOS Photos"
 
 - runFlow:
     when:
@@ -143,14 +127,6 @@ appId: "com.recipedia"
       - addMedia:
           - "../../../../../../assets/pouletSatay/ingredients_names.jpeg"
     label: "Add quitoqueV2 ingredient names to iOS Photos"
-
-- runFlow:
-    when:
-      true: ${RECIPE_NAME == "quitoqueV2" && FIELD_NAME == "ingredientQuantities"}
-    commands:
-      - addMedia:
-          - "../../../../../../assets/pouletSatay/ingredients_quantities.jpeg"
-    label: "Add quitoqueV2 ingredient quantities to iOS Photos"
 
 - runFlow:
     when:
@@ -215,14 +191,6 @@ appId: "com.recipedia"
       - addMedia:
           - "../../../../../../assets/curryPoisChiches/ingredients_names.jpeg"
     label: "Add quitoqueV3 ingredient names to iOS Photos"
-
-- runFlow:
-    when:
-      true: ${RECIPE_NAME == "quitoqueV3" && FIELD_NAME == "ingredientQuantities"}
-    commands:
-      - addMedia:
-          - "../../../../../../assets/curryPoisChiches/ingredients_quantities.jpeg"
-    label: "Add quitoqueV3 ingredient quantities to iOS Photos"
 
 - runFlow:
     when:

@@ -4,6 +4,7 @@ import {
   renderWithRecipeDialogs,
 } from '@mocks/context/RecipeDialogsHarness';
 import React from 'react';
+import { Platform } from 'react-native';
 import { ingredientTableElement, ingredientType } from '@customTypes/DatabaseElementTypes';
 import {
   RecipeIngredients,
@@ -24,6 +25,12 @@ jest.mock('@components/molecules/TextInputWithDropDown', () => ({
   TextInputWithDropDown: require('@mocks/components/molecules/TextInputWithDropDown-mock')
     .TextInputWithDropDownMock,
 }));
+
+const originalOS = Platform.OS;
+const setPlatform = (os: typeof Platform.OS) =>
+  Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
+
+afterEach(() => setPlatform(originalOS));
 
 const sampleIngredients: ingredientTableElement[] = [
   {
@@ -100,6 +107,7 @@ describe('IngredientsTable', () => {
   });
 
   it('renders the scan buttons instead of the add button when withScan is set', async () => {
+    setPlatform('android');
     const onAddIngredient = jest.fn();
     const { getByTestId } = await renderWithRecipeDialogs(
       <IngredientsTable
@@ -414,6 +422,7 @@ describe('IngredientsAddEmpty', () => {
 
 describe('IngredientsOcrButtons', () => {
   it('renders scan-names, scan-quantities and add buttons and forwards callbacks', async () => {
+    setPlatform('android');
     const onAddIngredient = jest.fn();
     const { getByTestId } = await renderWithRecipeDialogs(
       <IngredientsOcrButtons
@@ -448,7 +457,24 @@ describe('IngredientsOcrButtons', () => {
     expect(onAddIngredient).toHaveBeenCalledTimes(1);
   });
 
+  it('omits the quantities button on iOS but keeps scan-names and the plus add button', async () => {
+    setPlatform('ios');
+    const { queryByTestId, getByTestId } = await renderWithRecipeDialogs(
+      <IngredientsOcrButtons
+        testID={TEST_ID}
+        addButtonLabel='New ingredient'
+        onAddIngredient={jest.fn()}
+        withQuantities
+      />
+    );
+
+    expect(queryByTestId(`${TEST_ID}::OpenModalQuantities::RoundButton::Label`)).toBeNull();
+    expect(getByTestId(`${TEST_ID}::OpenModalNames::RoundButton::Label`)).toBeTruthy();
+    expect(getByTestId(`${TEST_ID}::AddButton::RoundButton::Icon`).props.children).toEqual('plus');
+  });
+
   it('omits the quantities button and shows the pencil add button without withQuantities', async () => {
+    setPlatform('android');
     const { queryByTestId, getByTestId } = await renderWithRecipeDialogs(
       <IngredientsOcrButtons
         testID={TEST_ID}

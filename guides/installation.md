@@ -27,7 +27,7 @@ The app supports Android 7.0+ (minSdk 24, the React Native default); `compileSdk
 - The **iOS 26.4 simulator runtime** (Xcode > Settings > Components). This is the runtime CI uses for E2E, and `pnpm run boot:ios-simulator` looks for it.
 - A paid Apple Developer account to run on a physical device
 
-The deployment target is iOS 18.0 (`app.config.ts`).
+The deployment target is iOS 26.0 (`app.config.ts`).
 
 ### Recipe scraper
 

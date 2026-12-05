@@ -29,6 +29,7 @@
     "test:unit:coverage": "jest --reporters=default --coverage --reporters=jest-junit --config jest.config.js tests/unit",
     "test:unit:fail-only": "jest --silent --onlyFailures --config jest.config.js tests/unit",
     "test:integration": "jest --config jest.config.js tests/integration",
+    "test:native:ios": "EXPO_NATIVE_MODULE_TESTS=1 expo prebuild --platform ios && fastlane scan",
     "boot:ios-simulator": "bash scripts/boot-ios-simulator.sh",
     "workflow:build-test:ios": "pnpm run build:test:ios && pnpm run boot:ios-simulator && pnpm run install:ios",
     "test:perf": "reassure",
@@ -54,6 +55,13 @@
     "ios": "expo run:ios"
   },
   "expo": {
+    "autolinking": {
+      "ios": {
+        "exclude": [
+          "@react-native-ml-kit/text-recognition"
+        ]
+      }
+    },
     "doctor": {
       "reactNativeDirectoryCheck": {
         "exclude": [
@@ -64,7 +72,7 @@
     }
   },
   "lint-staged": {
-    "{src,tests}/**/*.{ts,tsx,js,jsx}": [
+    "{src,tests,modules}/**/*.{ts,tsx,js,jsx}": [
       "prettier --write",
       "eslint --fix"
     ],

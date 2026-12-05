@@ -95,10 +95,6 @@ tags:
     centerElement: true
     label: "Assert - Scan names button stays visible after manual add"
 
-- assertVisible:
-    id: "RecipeIngredients::OpenModalQuantities::RoundButton"
-    label: "Assert - Scan quantities button visible after manual add"
-
 - scrollUntilVisible:
     element:
       id: "RecipeTime::ManuallyFill::RoundButton"

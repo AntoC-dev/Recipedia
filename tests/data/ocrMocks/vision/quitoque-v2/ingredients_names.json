@@ -1,0 +1,46 @@
+{
+  "paragraphs": [
+    {
+      "text": "cacahuètes grillées (g)\nconcentré de tomates (g)",
+      "lines": [
+        {
+          "text": "cacahuètes grillées (g)"
+        },
+        {
+          "text": "concentré de tomates (g)"
+        }
+      ]
+    },
+    {
+      "text": "filet de poulet * gingembre (cm) $ gousse d'ail lait de coco (mL)",
+      "lines": [
+        {
+          "text": "filet de poulet *"
+        },
+        {
+          "text": "gingembre (cm) $"
+        },
+        {
+          "text": "gousse d'ail"
+        },
+        {
+          "text": "lait de coco (mL)"
+        }
+      ]
+    },
+    {
+      "text": "oignon jaune oignon nouveau e riz basmati (g) Bio",
+      "lines": [
+        {
+          "text": "oignon jaune"
+        },
+        {
+          "text": "oignon nouveau e"
+        },
+        {
+          "text": "riz basmati (g) Bio"
+        }
+      ]
+    }
+  ]
+}

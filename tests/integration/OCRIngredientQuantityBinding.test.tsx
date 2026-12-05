@@ -22,24 +22,21 @@ import {
 } from '@screens/recipe/fields/IngredientArrayActionsContext';
 
 import {
-  iosNamesOcrResult as v1Names,
-  iosQuantitiesOcrResult as v1Quantities,
-  expectedIosIngredientNames as v1ExpectedNames,
-  expectedIosQuantities as v1ExpectedQuantities,
+  androidNamesOcrResult as v1Names,
+  quantitiesOcrResult as v1Quantities,
+  expectedIngredientNames as v1ExpectedNames,
+  expectedQuantities as v1ExpectedQuantities,
 } from '@data/ocrMocks/quitoque-v1';
 import {
-  iosNamesOcrResult as v2Names,
-  iosQuantitiesOcrResult as v2Quantities,
+  androidNamesOcrResult as v2Names,
+  quantitiesOcrResult as v2Quantities,
+  expectedIngredientNames as v2ExpectedNames,
 } from '@data/ocrMocks/quitoque-v2';
 import {
-  iosNamesOcrResult as v3Names,
-  iosQuantitiesOcrResult as v3Quantities,
-  expectedIosIngredientNames as v3ExpectedNames,
-} from '@data/ocrMocks/quitoque-v3';
-import {
-  iosNamesOcrResult as hfNames,
-  iosQuantitiesOcrResult as hfQuantities,
-  expectedIosIngredientNames as hfExpectedNames,
+  androidNamesOcrResult as hfNames,
+  quantitiesOcrResult as hfQuantities,
+  expectedIngredientNames as hfExpectedNames,
+  expectedQuantities as hfExpectedQuantities,
 } from '@data/ocrMocks/hellofresh';
 
 type IngredientRow = ingredientTableElement | FormIngredientElement;
@@ -198,6 +195,8 @@ function syntheticBlock(lines: string[]): TextRecognitionResult {
 
 const normalize = (s: string | undefined) => (s ? normalizeKey(s) : '');
 
+const hfFormQuantities = ['140', '1', '1', '1', '3', '1', '2', '40', '10', '2', '2'];
+
 describe('OCR ingredient + quantity binding (full pipeline, no mocks beyond ML Kit)', () => {
   let database: RecipeDatabase;
 
@@ -214,10 +213,9 @@ describe('OCR ingredient + quantity binding (full pipeline, no mocks beyond ML K
 
   describe('real-device captures: every form ingredient ends with a non-empty quantity', () => {
     test.each([
-      ['HelloFresh (iOS)', hfNames, hfQuantities, 11],
-      ['Quitoque V1 (iOS)', v1Names, v1Quantities, 5],
-      ['Quitoque V2 (iOS)', v2Names, v2Quantities, 9],
-      ['Quitoque V3 (iOS)', v3Names, v3Quantities, 11],
+      ['HelloFresh', hfNames, hfQuantities, 11],
+      ['Quitoque V1', v1Names, v1Quantities, 2],
+      ['Quitoque V2', v2Names, v2Quantities, 2],
     ])('%s', async (_label, namesOcr, quantitiesOcr, qtyCountInOcr) => {
       const { result } = await renderOcrHook();
       await runNamesThenQuantities(result, namesOcr, quantitiesOcr);
@@ -285,26 +283,24 @@ describe('OCR ingredient + quantity binding (full pipeline, no mocks beyond ML K
   });
 
   describe('quantity assignment by position', () => {
-    test('Quitoque V1 (matched counts): each ingredient receives the qty at its row index', async () => {
+    test('HelloFresh (matched counts): each ingredient receives the qty at its row index', async () => {
       const { result } = await renderOcrHook();
-      await runNamesThenQuantities(result, v1Names, v1Quantities);
+      await runNamesThenQuantities(result, hfNames, hfQuantities);
 
       const final = result.current.form.form.getValues('recipeIngredients')!;
-      expect(final).toHaveLength(v1ExpectedQuantities.length);
-      final.forEach((ingredient, index) => {
-        expect(ingredient.quantity).toBe(v1ExpectedQuantities[index]);
-      });
+      expect(final).toHaveLength(hfExpectedQuantities.length);
+      expect(final.map(ingredient => ingredient.quantity)).toEqual(hfFormQuantities);
     });
 
-    test('Quitoque V3: no name duplicated', async () => {
+    test('Quitoque V2: no name duplicated', async () => {
       const { result } = await renderOcrHook();
-      await runNamesThenQuantities(result, v3Names, v3Quantities);
+      await runNamesThenQuantities(result, v2Names, v2Quantities);
 
       const final = result.current.form.form.getValues('recipeIngredients')!;
       const finalNamesLower = final.map(i => normalize(i.name));
       expect(new Set(finalNamesLower).size).toBe(finalNamesLower.length);
       expect(new Set(finalNamesLower)).toEqual(
-        new Set(v3ExpectedNames.map(n => normalize(n.name)))
+        new Set(v2ExpectedNames.map(n => normalize(n.name)))
       );
     });
   });
@@ -447,12 +443,13 @@ describe('OCR ingredient + quantity binding (full pipeline, no mocks beyond ML K
   });
 
   describe('per-row quantity correctness for real captures', () => {
-    test('Quitoque V1: each ingredient ends with its expected quantity', async () => {
+    test('Quitoque V1: quantities read fill the first rows, later rows stay empty', async () => {
       const { result } = await renderOcrHook();
       await runNamesThenQuantities(result, v1Names, v1Quantities);
 
       const final = result.current.form.form.getValues('recipeIngredients')!;
-      expect(final.map(i => i.quantity)).toEqual(v1ExpectedQuantities);
+      const unreadRows = final.slice(v1ExpectedQuantities.length).map(() => '');
+      expect(final.map(i => i.quantity)).toEqual([...v1ExpectedQuantities, ...unreadRows]);
     });
 
     test('HelloFresh: every ingredient receives a non-zero, non-empty quantity string', async () => {

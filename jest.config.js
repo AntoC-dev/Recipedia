@@ -24,6 +24,8 @@ module.exports = {
         '!src/assets/**/*',
         '!src/navigation/**/*',
         '!App.tsx',
+        'modules/vision-text-recognition/src/**/*.ts',
+        '!modules/vision-text-recognition/src/VisionTextRecognitionModule.ts',
     ],
     coverageReporters: ['json', 'lcov', 'cobertura', 'text'],
     moduleNameMapper: {

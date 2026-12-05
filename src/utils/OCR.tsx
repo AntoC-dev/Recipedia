@@ -40,13 +40,14 @@ import {
   perPortionKey,
 } from '@customTypes/OCRTypes';
 import {
-  endsWithLetters,
-  hasLettersInMiddle,
-  letterRegExp,
-  numberAtFirstIndex as numberAtFirstIndex,
-  onlyDigitsDotsSpaces,
-  replaceAllBackToLine,
-  startsWithLetter,
+  findParentheticals,
+  indexOfFirstAsciiLetter,
+  isAsciiLetter,
+  isDigit,
+  isLetter,
+  isUppercaseLetter,
+  lowercaseFirstLetterAfterSymbols,
+  parsePersonMarker,
 } from '@utils/TextParsing';
 
 import { TextBlock, TextRecognitionResult } from '@react-native-ml-kit/text-recognition';
@@ -59,6 +60,7 @@ import i18n, { DEFAULT_LANGUAGE } from '@utils/i18n';
 import { buildPhraseIndex, FuzzyIndex, fuzzyHasMatch } from '@utils/FuzzyIndex';
 import {
   extractMeasurements,
+  Measurement,
   MeasurementVocabulary,
   pairMeasurementsIntoRows,
   PersonsTimeRow,
@@ -79,12 +81,6 @@ const INGREDIENT_PARSING = {
    * Android typically has all ingredient names before any person markers.
    */
   REVERSED_ORDER_THRESHOLD: 3,
-
-  /** Pattern to match person markers like "2p", "3 p", "4P", "2 pers." */
-  PERSON_MARKER_PATTERN: /\d+\s*p\s*$/i,
-
-  /** Pattern to match ingredient with unit in parentheses like "flour (g)" */
-  INGREDIENT_WITH_UNIT_PATTERN: /\([^)]+\)/,
 
   /** Quantities above this value without units are considered suspicious (possible parsing error) */
   SUSPICIOUS_QUANTITY_THRESHOLD: 10,
@@ -250,9 +246,9 @@ export async function recognizeText(imageUri: string, fieldName: recipeColumnsNa
     switch (fieldName) {
       // TODO should be really use OCR for these ?
       case recipeColumnsNames.time:
-        return tranformOCRInOneNumber(ocr);
+        return transformOCRInTime(ocr);
       case recipeColumnsNames.persons:
-        return tranformOCRInOneNumber(ocr);
+        return transformOCRInPersons(ocr);
       case recipeColumnsNames.title:
       case recipeColumnsNames.description:
         return tranformOCRInOneString(ocr);
@@ -298,7 +294,7 @@ function convertBlockOnArrayOfString(ocrBloc: TextBlock[]): string[] {
  * @todo Add option to convert to uppercase
  */
 function tranformOCRInOneString(ocr: TextRecognitionResult): string {
-  return ocr.text.replace(replaceAllBackToLine, ' ');
+  return ocr.text.replaceAll('\n', ' ');
 }
 
 /**
@@ -360,20 +356,20 @@ function getMeasurementVocabulary(): MeasurementVocabulary {
 }
 
 /**
- * Transforms OCR result into numbers, handling person count and time data
+ * Reads every serving count and cooking time printed on the card, pairing them into rows
  *
- * Reads every serving count and cooking time printed on the card, then pairs
- * them into rows. Both recognizer layouts are supported: one line per column
- * ("2 pers." then "25 min") and whole rows merged into a single line
- * ("2 pers. 25 min"). When only one of the two kinds is present, its values are
- * returned on their own.
+ * Lines are sorted top to bottom before parsing. Both recognizer layouts are
+ * supported: one line per column ("2 pers." then "25 min") and whole rows
+ * merged into a single line ("2 pers. 25 min").
  *
- * @param ocr - Text recognition result from ML Kit
- * @returns Number, array of numbers, or array of person-time objects based on detected patterns
+ * @param ocr - Text recognition result
+ * @returns Sorted OCR lines, every measurement read, and the rows they pair into
  */
-function tranformOCRInOneNumber(
-  ocr: TextRecognitionResult
-): number | number[] | personAndTimeObject[] {
+function readPersonsAndTimeFromOCR(ocr: TextRecognitionResult): {
+  lines: string[];
+  measurements: Measurement[];
+  rows: PersonsTimeRow[];
+} {
   const lines = ocr.blocks
     .flatMap(block => block.lines)
     .sort((a, b) => (a.frame?.top ?? 0) - (b.frame?.top ?? 0))
@@ -382,23 +378,64 @@ function tranformOCRInOneNumber(
   ocrLogger.debug('Persons and time OCR lines', { blockCount: ocr.blocks.length, lines });
 
   const measurements = extractMeasurements(lines, getMeasurementVocabulary());
-  const rows = pairMeasurementsIntoRows(measurements);
+  return { lines, measurements, rows: pairMeasurementsIntoRows(measurements) };
+}
+
+/**
+ * Returns the values read, or logs and returns the default number when none were found
+ *
+ * @param values - Values of the scanned field
+ * @param lines - OCR lines the values were read from, logged on failure
+ * @returns Number, array of numbers, or the default number
+ */
+function numbersOrDefault(values: number[], lines: string[]): number | number[] {
+  if (values.length > 0) {
+    return singleNumberOrArray(values);
+  }
+  ocrLogger.error('Unable to convert OCR text to number', { elementsToConvert: lines });
+  return defaultValueNumber;
+}
+
+/**
+ * Transforms OCR result into serving counts
+ *
+ * Returns person-time rows when the card pairs them, otherwise only the
+ * serving counts, so a persons-only scan never fills the time.
+ *
+ * @param ocr - Text recognition result
+ * @returns Number, array of numbers, or array of person-time objects
+ */
+function transformOCRInPersons(
+  ocr: TextRecognitionResult
+): number | number[] | personAndTimeObject[] {
+  const { lines, measurements, rows } = readPersonsAndTimeFromOCR(ocr);
   if (rows.length > 0) {
     return rows;
   }
+  return numbersOrDefault(
+    measurements.filter(m => m.kind === 'persons').map(m => m.value),
+    lines
+  );
+}
 
-  const persons = measurements.filter(m => m.kind === 'persons').map(m => m.value);
-  if (persons.length > 0) {
-    return singleNumberOrArray(persons);
+/**
+ * Transforms OCR result into cooking times
+ *
+ * Returns person-time rows when the card pairs them, otherwise only the
+ * cooking times, so a time-only scan never fills the persons.
+ *
+ * @param ocr - Text recognition result
+ * @returns Number, array of numbers, or array of person-time objects
+ */
+function transformOCRInTime(ocr: TextRecognitionResult): number | number[] | personAndTimeObject[] {
+  const { lines, measurements, rows } = readPersonsAndTimeFromOCR(ocr);
+  if (rows.length > 0) {
+    return rows;
   }
-
-  const times = measurements.filter(m => m.kind === 'time').map(m => m.value);
-  if (times.length > 0) {
-    return singleNumberOrArray(times);
-  }
-
-  ocrLogger.error('Unable to convert OCR text to number', { elementsToConvert: lines });
-  return defaultValueNumber;
+  return numbersOrDefault(
+    measurements.filter(m => m.kind === 'time').map(m => m.value),
+    lines
+  );
 }
 
 /**
@@ -463,23 +500,6 @@ function tranformOCRInPreparation(ocr: TextRecognitionResult): preparationStepEl
 const maxStepNumberDigits = 2;
 const maxStepNumberGap = 2;
 const stepNumberPunctuation = ['.', ')', ':'];
-
-/**
- * Checks if a character is an ASCII digit
- *
- * @param char - Character to check, undefined past the end of a string
- * @returns True for "0" to "9"
- */
-const isDigit = (char: string | undefined) => char !== undefined && char >= '0' && char <= '9';
-
-/**
- * Checks if a character is an uppercase letter, accented ones included
- *
- * @param char - Character to check, undefined past the end of a string
- * @returns True when the character changes once lowercased
- */
-const isUppercaseLetter = (char: string | undefined) =>
-  char !== undefined && char !== char.toLowerCase();
 
 /**
  * Extracts the step number a text block starts with, and the content after it
@@ -585,10 +605,7 @@ function formatTitle(title: string): string {
  * @returns Formatted description with normalized first letter
  */
 function formatDescription(description: string): string {
-  return description.replace(
-    /^(\W*)([A-ZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝ])/,
-    (match, prefix, firstLetter) => prefix + firstLetter.toLowerCase()
-  );
+  return lowercaseFirstLetterAfterSymbols(description);
 }
 
 /**
@@ -598,7 +615,7 @@ function formatDescription(description: string): string {
  * @returns True if text contains letters
  */
 function hasTextContent(text: string): boolean {
-  return letterRegExp.test(text);
+  return indexOfFirstAsciiLetter(text) !== -1;
 }
 
 /**
@@ -622,16 +639,19 @@ function looksLikeTitle(text: string): boolean {
     !text.startsWith('.') &&
     !text.includes('\n') &&
     !text.endsWith('.') &&
-    !/\d/.test(text) &&
-    /^[A-ZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝ]/.test(text)
+    ![...text].some(isDigit) &&
+    isUppercaseLetter(text[0])
   );
 }
 
 type groupType = { person: string; quantity: string[] };
 
+/** Person marker token with the serving count it reads as */
+type PersonMarker = { marker: string; persons: number };
+
 /** Result of separating markers from quantities in token stream */
 type ParsedTokens = {
-  markers: string[];
+  markers: PersonMarker[];
   quantities: string[];
 };
 
@@ -651,12 +671,13 @@ type MarkerOrderInfo = {
  * @returns Object containing separated markers and quantities arrays
  */
 function separateMarkersAndQuantities(tokens: string[]): ParsedTokens {
-  const markers: string[] = [];
+  const markers: PersonMarker[] = [];
   const quantities: string[] = [];
 
   for (const token of tokens) {
-    if (INGREDIENT_PARSING.PERSON_MARKER_PATTERN.test(token)) {
-      markers.push(token);
+    const persons = parsePersonMarker(token);
+    if (persons !== undefined) {
+      markers.push({ marker: token, persons });
     } else if (token.includes(' ')) {
       // Split space-separated values into individual quantities
       quantities.push(...token.split(' '));
@@ -674,17 +695,15 @@ function separateMarkersAndQuantities(tokens: string[]): ParsedTokens {
  * iOS OCR sometimes returns markers out of order (e.g., "5p", "3p", "2p", "4p" instead
  * of "2p", "3p", "4p", "5p"). This function detects this and provides sorted markers.
  *
- * @param markers - Array of person marker strings (e.g., ["5p", "3p", "2p", "4p"])
+ * @param markers - Person markers with their serving counts, in OCR order (e.g., "5p", "3p", "2p", "4p")
  * @returns Object with sorted markers and boolean indicating if reordering was needed
  */
-function analyzeMarkerOrder(markers: string[]): MarkerOrderInfo {
-  const sortedMarkers = [...markers].sort((a, b) => {
-    const numA = parseInt(a.match(/\d+/)?.[0] || '0');
-    const numB = parseInt(b.match(/\d+/)?.[0] || '0');
-    return numA - numB;
-  });
+function analyzeMarkerOrder(markers: PersonMarker[]): MarkerOrderInfo {
+  const sortedMarkers = [...markers]
+    .sort((a, b) => a.persons - b.persons)
+    .map(({ marker }) => marker);
 
-  const isOutOfOrder = markers.some((m, i) => m !== sortedMarkers[i]);
+  const isOutOfOrder = markers.some(({ marker }, i) => marker !== sortedMarkers[i]);
 
   return { sortedMarkers, isOutOfOrder };
 }
@@ -741,7 +760,7 @@ function buildGroupsSequentially(tokens: string[], nIngredients: number): groupT
   let group: groupType = { person: '', quantity: [] };
 
   for (const token of tokens) {
-    if (INGREDIENT_PARSING.PERSON_MARKER_PATTERN.test(token)) {
+    if (parsePersonMarker(token) !== undefined) {
       if (group.person.length > 0) {
         while (group.quantity.length < nIngredients) {
           group.quantity.push('');
@@ -772,8 +791,6 @@ type BlockOrderResult = {
   isReversed: boolean;
 };
 
-const letterCharacter = /\p{L}/u;
-
 /**
  * Tells whether a line carries one of the persons suffixes as its own word.
  *
@@ -785,7 +802,7 @@ function startsAPersonsSuffix(line: string, suffixes: string[]): boolean {
   return suffixes.some(suffix => {
     if (!suffix) return false;
     for (let at = line.indexOf(suffix); at !== -1; at = line.indexOf(suffix, at + 1)) {
-      if (at === 0 || !letterCharacter.test(line[at - 1]!)) return true;
+      if (at === 0 || !isLetter(line[at - 1])) return true;
     }
     return false;
   });
@@ -840,9 +857,7 @@ function preprocessIngredientLines(ocr: TextRecognitionResult): string[] {
  * @returns Object with ingredient names, data tokens, and whether order was reversed
  */
 function detectBlockOrder(lines: string[]): BlockOrderResult | null {
-  const headerBoundary = lines.findIndex(line =>
-    INGREDIENT_PARSING.PERSON_MARKER_PATTERN.test(line)
-  );
+  const headerBoundary = lines.findIndex(line => parsePersonMarker(line) !== undefined);
 
   if (headerBoundary === -1) {
     return null;
@@ -852,7 +867,7 @@ function detectBlockOrder(lines: string[]): BlockOrderResult | null {
   // If first person marker appears early, check if ingredient names come after
   if (headerBoundary < INGREDIENT_PARSING.REVERSED_ORDER_THRESHOLD) {
     const firstIngredientNameIndex = lines.findIndex(line =>
-      INGREDIENT_PARSING.INGREDIENT_WITH_UNIT_PATTERN.test(line)
+      findParentheticals(line).some(group => group.length > 2)
     );
 
     if (firstIngredientNameIndex > headerBoundary) {
@@ -931,8 +946,8 @@ function tranformOCRInIngredients(ocr: TextRecognitionResult): ingredientObject[
  */
 function parseIngredientLines(lines: string[]): ingredientObject[] {
   return lines.map(line => {
-    const parentheticals = line.match(/\(([^)]*)\)/g);
-    if (!parentheticals || parentheticals.length === 0) {
+    const parentheticals = findParentheticals(line);
+    if (parentheticals.length === 0) {
       return {
         name: line.trim(),
         unit: '',
@@ -940,11 +955,11 @@ function parseIngredientLines(lines: string[]): ingredientObject[] {
       };
     }
 
-    const unit = parentheticals[0].slice(1, -1);
+    const unit = parentheticals[0]!.slice(1, -1).trim();
     const additionalParentheticals = parentheticals
       .slice(1)
-      .map(p => p.slice(1, -1))
-      .filter(p => p.trim().length > 0);
+      .map(p => p.slice(1, -1).trim())
+      .filter(p => p.length > 0);
     const note =
       additionalParentheticals.length > 0 ? additionalParentheticals.join(', ') : undefined;
 
@@ -975,8 +990,10 @@ function parseIngredientLines(lines: string[]): ingredientObject[] {
  * @returns Array of grouped ingredient data
  */
 function getIngredientsGroups(tokens: string[], nIngredients: number): groupType[] {
-  const { markers, quantities: allQuantities } = separateMarkersAndQuantities(tokens);
-  const { sortedMarkers, isOutOfOrder } = analyzeMarkerOrder(markers);
+  const { markers: personMarkers, quantities: allQuantities } =
+    separateMarkersAndQuantities(tokens);
+  const { sortedMarkers, isOutOfOrder } = analyzeMarkerOrder(personMarkers);
+  const markers = personMarkers.map(({ marker }) => marker);
 
   let groups: groupType[];
 
@@ -1004,7 +1021,8 @@ function isIngredientSuspicious(quantity: string, unit: string): boolean {
   if (quantity.length === 0) {
     return true;
   }
-  const num = parseFloat(quantity.replace(/[^\d.]/g, ''));
+  const digitsAndDots = [...quantity].filter(char => isDigit(char) || char === '.').join('');
+  const num = parseFloat(digitsAndDots);
   return unit === '' && num > INGREDIENT_PARSING.SUSPICIOUS_QUANTITY_THRESHOLD;
 }
 
@@ -1142,8 +1160,7 @@ function adjustForSuspiciousData(groups: groupType[], ingredients: ingredientObj
  */
 function assignQuantitiesToIngredients(groups: groupType[], ingredients: ingredientObject[]): void {
   groups.forEach(g => {
-    const personsMatch = g.person.match(/(\d+)\s*p\s*$/i);
-    const persons = personsMatch ? parseInt(personsMatch[1]!) : NaN;
+    const persons = parsePersonMarker(g.person) ?? NaN;
 
     for (let i = 0; i < ingredients.length; i++) {
       ingredients[i]!.quantityPerPersons.push({
@@ -1164,7 +1181,7 @@ function assignQuantitiesToIngredients(groups: groupType[], ingredients: ingredi
  * @returns String with first letter capitalized and rest lowercase
  */
 function convertToLowerCaseExceptFirstLetter(str: string) {
-  const firstLetterIndex = str.search(letterRegExp);
+  const firstLetterIndex = indexOfFirstAsciiLetter(str);
   return str.charAt(firstLetterIndex).toUpperCase() + str.slice(firstLetterIndex + 1).toLowerCase();
 }
 
@@ -1395,7 +1412,7 @@ export function parseIngredientsNoHeader(lines: string[]): ingredientObject[] {
   let nameLines = lines.slice(0, mid);
   let quantityLines = lines.slice(mid);
 
-  if (nameLines.length > 0 && numberAtFirstIndex.test(nameLines[0]!)) {
+  if (nameLines.length > 0 && isDigit(nameLines[0]![0])) {
     [nameLines, quantityLines] = [quantityLines, nameLines];
   }
 
@@ -1493,6 +1510,10 @@ export async function recognizeIngredientQuantities(imageUri: string): Promise<s
   }
 }
 
+function replaceLeadingIReadAsOne(text: string): string {
+  return text.startsWith('I') && isDigit(text[1]) ? `1${text.slice(1)}` : text;
+}
+
 /**
  * Parses and validates nutrition values from OCR text
  *
@@ -1510,18 +1531,32 @@ function parseNutritionValue(ocrText: string): number | undefined {
   const DECIMAL_PRECISION = 100;
 
   let cleanedText = ocrText.trim();
-  cleanedText = cleanedText.replace(/\([^)]*\)/g, '');
-  cleanedText = cleanedText.replace(/\n/g, ' ');
-  cleanedText = cleanedText.replace(/\s+/g, ' ').trim();
-  cleanedText = cleanedText.replace(/^I(\d)/g, '1$1');
+  cleanedText = findParentheticals(cleanedText).reduce(
+    (remaining, group) => remaining.replace(group, ''),
+    cleanedText
+  );
+  cleanedText = cleanedText
+    .split('')
+    .map(char => (char.trim() === '' ? ' ' : char))
+    .join('')
+    .split(' ')
+    .filter(Boolean)
+    .join(' ');
+  cleanedText = replaceLeadingIReadAsOne(cleanedText);
 
-  if (startsWithLetter.test(cleanedText) || hasLettersInMiddle.test(cleanedText)) {
+  const chars = cleanedText.split('');
+  const hasLettersBetweenDigits = chars.some(
+    (char, index) =>
+      isDigit(char) && isAsciiLetter(chars[index + 1]) && chars.slice(index + 2).some(isDigit)
+  );
+  if (isAsciiLetter(chars[0]) || hasLettersBetweenDigits) {
     return undefined;
   }
 
   let numericPart = cleanedText;
-  if (endsWithLetters.test(cleanedText)) {
-    numericPart = cleanedText.replace(endsWithLetters, '').trim();
+  if (isAsciiLetter(chars[chars.length - 1])) {
+    const lastNonLetterIndex = chars.findLastIndex(char => !isAsciiLetter(char));
+    numericPart = cleanedText.slice(0, lastNonLetterIndex + 1).trim();
   } else if (cleanedText.length > 1) {
     numericPart = cleanedText.substring(0, cleanedText.length - 1);
   } else {
@@ -1530,7 +1565,7 @@ function parseNutritionValue(ocrText: string): number | undefined {
 
   const normalizedDecimal = numericPart.replace(',', '.');
 
-  if (!onlyDigitsDotsSpaces.test(normalizedDecimal)) {
+  if (![...normalizedDecimal].every(char => isDigit(char) || char === '.' || char === ' ')) {
     return undefined;
   }
 
@@ -1597,9 +1632,12 @@ function getNutritionTermsForLanguage(language: string) {
  * @returns Normalized text with OCR errors corrected
  */
 function normalizeOcrErrors(text: string): string {
-  // Replace capital O with 0 when between digits or at start/end of digit sequences
-  // "10Og" -> "100g", "1O0g" -> "100g", "O0g" -> "00g"
-  return text.replace(/(\d)O/g, '$10').replace(/O(\d)/g, '0$1');
+  const afterDigits = [...text].map((char, index, chars) =>
+    char === 'O' && isDigit(chars[index - 1]) ? '0' : char
+  );
+  return afterDigits
+    .map((char, index, chars) => (char === 'O' && isDigit(chars[index + 1]) ? '0' : char))
+    .join('');
 }
 
 /**

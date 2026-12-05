@@ -1,0 +1,7 @@
+workspace("ios/Recipedia.xcworkspace")
+scheme("VisionTextRecognition-Unit-Tests")
+device("iPhone 17e")
+xcodebuild_formatter("xcbeautify")
+output_directory("ios/build/test-results")
+output_types("junit")
+output_files("junit.xml")

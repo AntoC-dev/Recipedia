@@ -3,6 +3,8 @@ import {
   TextLine,
   TextRecognitionResult,
 } from '@react-native-ml-kit/text-recognition';
+import type { VisionRecognition } from '@app/modules/vision-text-recognition/src/types';
+import { toTextRecognitionResult } from '@app/modules/vision-text-recognition/src/recognizeTextWithVision';
 
 export type LineSpec = {
   text: string;
@@ -77,4 +79,8 @@ export function buildBlocksResult(blocks: LineSpec[][]): TextRecognitionResult {
     };
   });
   return { text: builtBlocks.map(block => block.text).join('\n'), blocks: builtBlocks };
+}
+
+export function buildVisionResult(recognition: VisionRecognition): TextRecognitionResult {
+  return toTextRecognitionResult(recognition);
 }

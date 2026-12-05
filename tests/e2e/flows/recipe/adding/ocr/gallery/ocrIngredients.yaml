@@ -44,25 +44,10 @@ appId: "com.recipedia"
           file: ../android/addMedia.yaml
           env:
             FIELD_NAME: ingredientQuantities
-          when:
-            platform: Android
-      - runFlow:
-          file: ../iOS/addMedia.yaml
-          env:
-            FIELD_NAME: ingredientQuantities
-          when:
-            platform: iOS
 
       - runFlow:
           file: ../android/selectMostRecentFromModal.yaml
           label: "Select ingredient quantities image from modal"
-          when:
-            platform: Android
-      - runFlow:
-          file: ../iOS/selectMostRecentFromModal.yaml
-          label: "Select ingredient quantities image from modal"
-          when:
-            platform: iOS
 
       - extendedWaitUntil:
           visible:
@@ -83,13 +68,18 @@ appId: "com.recipedia"
       true: ${output.isQuantitiesOCR == false}
     commands:
       - runFlow:
+          file: "../quantities/hellofresh.yaml"
+          label: "Manually fill hellofresh ingredient quantities (iOS does not offer quantity scan)"
+          when:
+            true: ${RECIPE_NAME == "hellofresh"}
+      - runFlow:
           file: "../quantities/quitoqueV1.yaml"
-          label: "Manually fill quitoqueV1 ingredient quantities (Android: ML Kit qty extraction unreliable; iOS uses OCR path)"
+          label: "Manually fill quitoqueV1 ingredient quantities (ML Kit qty extraction unreliable on this card; iOS does not offer quantity scan)"
           when:
             true: ${RECIPE_NAME == "quitoqueV1"}
       - runFlow:
           file: "../quantities/quitoqueV2.yaml"
-          label: "Manually fill quitoqueV2 ingredient quantities (Android: ML Kit qty extraction unreliable; iOS uses OCR path)"
+          label: "Manually fill quitoqueV2 ingredient quantities (ML Kit qty extraction unreliable on this card; iOS does not offer quantity scan)"
           when:
             true: ${RECIPE_NAME == "quitoqueV2"}
       - runFlow:
