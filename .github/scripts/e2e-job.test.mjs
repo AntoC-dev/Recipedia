@@ -273,6 +273,27 @@ test('a grouped job nests each prepared suite log under the job directory', () =
   assert.ok(!existsSync(join(workDir, 'maestro_logs_locale-fr')));
 });
 
+test('each suite of a job drops the logs of its passed flows', () => {
+  const passed = name =>
+    `<testsuites><testcase id="${name}" name="${name}" status="SUCCESS"></testcase></testsuites>`;
+  const failed = name =>
+    `<testsuites><testcase id="${name}" name="${name}" status="ERROR"><failure/></testcase></testsuites>`;
+  const { result, workDir } = prepareJobLogs('app-init+locale-fr', {
+    'maestro_logs_app-init/.maestro/tests/session/1 - Init/maestro.log': 'init log\n',
+    'report-app-init.xml': passed('1 - Init'),
+    'maestro_logs_locale-fr/.maestro/tests/session/1 - Fr/maestro.log': 'fr log\n',
+    'report-locale-fr.xml': failed('1 - Fr'),
+  });
+  const jobDir = join(workDir, 'maestro_logs_app-init+locale-fr');
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.ok(!existsSync(join(jobDir, 'app-init', '1 - Init')));
+  assert.equal(
+    readFileSync(join(jobDir, 'locale-fr', '1 - Fr', 'maestro.log'), 'utf8'),
+    'fr log\n'
+  );
+});
+
 test('a grouped job skips a suite that left no logs', () => {
   const { result, workDir } = prepareJobLogs('app-init+locale-fr', {
     'maestro_logs_locale-fr/maestro.log': 'fr log\n',

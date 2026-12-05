@@ -24,6 +24,7 @@ quality.yml  (independent, runs in parallel with the pipeline below)
 
 build-test.yml
   python-unit-tests   (no deps; every build-android* below also needs it)
+  e2e-syntax          (no deps; every e2e-tests-* below also needs it)
   install-and-doctor
     ├── bundle-size, reassure-performance, unit-tests-and-coverage, integration-tests
     ├── build-android          ── e2e-tests-android ──┐
@@ -42,6 +43,7 @@ Pipeline behavior worth knowing:
 - Runs are grouped per PR and a new push cancels the in-progress run. `main` runs are never cancelled because `publication.yml` depends on them. `main` re-runs the full pipeline on purpose: branch protection does not require up-to-date branches, so a merge can combine PRs that were never tested together.
 - Fork PRs receive no secrets. They get a secret-free local build (see Builds), skip the performance and production-smoke builds, and run a reduced Android suite list (suites flagged `requiresSecrets` in `.github/e2e-suites.json` are dropped). iOS E2E and the PR comments are skipped for forks.
 - Dependabot PRs skip all iOS, performance and production-smoke jobs.
+- `e2e-syntax` runs `maestro check-syntax` on every flow, case and assert (`pnpm e2e:check-syntax`). Every E2E job needs it, so a malformed flow skips all E2E before any device is booted. Builds don't wait for it.
 - `python-unit-tests` runs the recipe-scraper pytest suite (coverage floor in `modules/recipe-scraper/python/pyproject.toml`) on the Chaquopy Python version (`.python-version`) and adds its results to the PR test summary. Every Android build needs it, so a failure skips them and their E2E. iOS does not run `scraper.py` (it embeds `src/ios/scraperCode.ts`). It runs for forks and Dependabot.
 - The `unit-tests-and-coverage` job posts a per-file coverage comment on PRs (75% minimum on changed files, informational only).
 
@@ -103,7 +105,7 @@ The main E2E jobs run the suites of `.github/e2e-suites.json` in a `fail-fast: f
 - Suites sharing a `group` run one after another in a single job named `<suite>+<suite>`, saving the per-job device setup (~5–7 min on iOS). Only short suites are grouped: a GitHub re-run repeats the whole group.
 - Job timeout: 240 min on iOS, 150 on Android; run step 200 / 120 min.
 
-The main E2E jobs run the full suite list; the performance and production-smoke jobs run a single suite (`performance`, `smoke`). Maestro 2.12.1 is used on both platforms.
+The main E2E jobs run the full suite list; the performance and production-smoke jobs run a single suite (`performance`, `smoke`). Maestro (2.13.0) is pinned once, in `.github/actions/setup-maestro`.
 
 | | Android | iOS |
 |---|---|---|
@@ -170,6 +172,7 @@ Quality jobs, unit and integration tests, builds, E2E suites and commit validati
 **E2E tests**: download `maestro-logs-android.zip` or `maestro-logs-ios.zip`.
 
 - Each suite has its own subdirectory with Maestro step logs.
+- Only failed flows and flaky passes (passed after a failed `ci/` retry attempt) keep their `<flow name>/` folder (device logcat, screenshots, hierarchies); `prune-passed-flow-logs.sh` drops the rest. Suite-level `maestro.log`, `recipedia-app-logs.txt` and `app-logs/` are always kept.
 - `recipedia-app-logs.txt` only holds the last app launch, because `clearState` wipes the in-app log file on every launch. For each launch, open `app-logs/launch-NN-pid<pid>.txt`. These are the app's own `[RecipediaApp]` log lines, mirrored to logcat or the simulator syslog in non-production builds.
 - Common causes: changed testID, timing or animation race, OCR gallery ordering, simulator load (ANR).
 - Every `ci/` wrapper retries its case up to twice (`retry: maxRetries: 2`), so a red suite failed three times in a row: treat it as a real failure, not infrastructure flake.

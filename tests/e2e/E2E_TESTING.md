@@ -37,6 +37,12 @@ maestro test cases/settings/1_dark_mode.yaml       # one case, no retry
 maestro test cases/settings/ci/1_dark_mode.yaml    # one case, with CI retry
 ```
 
+Check flow syntax without a device (unknown commands/properties, missing
+`runFlow`/`addMedia` paths): `maestro check-syntax <files...>` on flows, cases
+and asserts (not suite configs), or `pnpm e2e:check-syntax` from the repo root
+for all of them. CI runs the latter in the `e2e-syntax` job of `build-test.yml`;
+every E2E job waits for it.
+
 ## Suites
 
 Each suite has a config at the root of `tests/e2e/` listing its cases and their

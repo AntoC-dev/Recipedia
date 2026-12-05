@@ -34,6 +34,7 @@
     "test:perf": "reassure",
     "test:perf:baseline": "reassure --baseline",
     "test:scripts": "node --test .github/scripts/*.test.mjs",
+    "e2e:check-syntax": "git ls-files -z 'tests/e2e/flows/*.yaml' 'tests/e2e/cases/*.yaml' 'tests/e2e/asserts/*.yaml' | xargs -0 maestro check-syntax",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json}\"",

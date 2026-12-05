@@ -1,0 +1,12 @@
+name: 'Setup Maestro'
+description: 'Install Java 17 and the pinned Maestro CLI'
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+    - uses: dniHze/maestro-test-action@v1
+      with:
+        version: '2.13.0'
