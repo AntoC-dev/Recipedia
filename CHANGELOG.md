@@ -1,3 +1,19 @@
+## [3.0.0](https://github.com/AntoC-dev/Recipedia/compare/v2.64.1...v3.0.0) (2026-12-05)
+
+### ⚠ BREAKING CHANGES
+
+* **ios:** the iOS app requires iOS 26 or later; devices on
+earlier iOS versions can no longer install or update it.
+
+### Features
+
+* **ocr:** recognize text with Apple Vision on iOS ([6697f63](https://github.com/AntoC-dev/Recipedia/commit/6697f638093792e84ab8e5b31f184a328a6d5e6f)), closes [#593](https://github.com/AntoC-dev/Recipedia/issues/593)
+* **ocr:** recognize text with Apple Vision on iOS ([#766](https://github.com/AntoC-dev/Recipedia/issues/766)) ([72304cf](https://github.com/AntoC-dev/Recipedia/commit/72304cf8105cd97a0bf336d9da55953e4cdca167)), closes [#593](https://github.com/AntoC-dev/Recipedia/issues/593)
+
+### Build System
+
+* **ios:** require iOS 26 and drop ML Kit from iOS builds ([78b722c](https://github.com/AntoC-dev/Recipedia/commit/78b722cd088dd50a7a20d440461b55fed82350b3)), closes [#593](https://github.com/AntoC-dev/Recipedia/issues/593)
+
 ## [2.64.1](https://github.com/AntoC-dev/Recipedia/compare/v2.64.0...v2.64.1) (2026-12-04)
 
 ### Bug Fixes

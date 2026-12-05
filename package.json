@@ -1,6 +1,6 @@
 {
   "name": "recipedia",
-  "version": "2.64.1",
+  "version": "3.0.0",
   "packageManager": "pnpm@12.21.0",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
