@@ -532,32 +532,12 @@ export const mockNavigation = {
   getState: jest.fn(),
 };
 
-interface SavedViewRoute {
-  name: string;
-  params?: { recipe?: { nutrition?: unknown }; scaledFromServings?: number };
-}
-
-export function runSaveNavigationReducer(): {
-  routes: SavedViewRoute[];
-  savedView: SavedViewRoute;
-} {
-  const reducer = mockNavigation.dispatch.mock.calls[0]?.[0];
-  if (typeof reducer !== 'function') {
-    throw new Error('navigation.dispatch was not called with a state reducer');
-  }
-  const state = {
-    key: 'stack-test',
-    index: 2,
-    routeNames: ['Home', 'RecipeView', 'RecipeEdit'],
-    routes: [
-      { key: 'Home-0', name: 'Home' },
-      { key: 'RecipeView-orig', name: 'RecipeView', params: { recipe: { title: 'Original' } } },
-      { key: 'RecipeEdit-0', name: 'RecipeEdit', params: { recipe: { title: 'Original' } } },
-    ],
-  };
-  const action = (reducer as (s: typeof state) => { payload: { routes: SavedViewRoute[] } })(state);
-  const routes = action.payload.routes;
-  return { routes, savedView: routes[routes.length - 1]! };
+export function returnedViewParams(): StackScreenParamList['RecipeView'] {
+  expect(mockNavigation.popTo).toHaveBeenCalledTimes(1);
+  const [name, params, options] = mockNavigation.popTo.mock.calls[0]!;
+  expect(name).toBe('RecipeView');
+  expect(options).toEqual({ merge: true });
+  return params;
 }
 
 type RouteName =

@@ -1,5 +1,8 @@
 import React from 'react';
-import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { RecipeEdit } from '@screens/recipe/RecipeEdit';
+import type { RecipeSection } from '@utils/recipeSections';
+import { scrollViewScrollTo } from '@test-helpers/scrollViewScrollTo';
 import {
   isPreventRemoveArmed,
   mockDispatch,
@@ -24,9 +27,11 @@ import {
   checkTags,
   checkTime,
   checkTitle,
+  GetByIdType,
+  makeRoute,
   mockNavigation,
   renderRoute,
-  runSaveNavigationReducer,
+  returnedViewParams,
   setupDb,
   teardownDb,
 } from './recipeTestHelpers';
@@ -207,7 +212,7 @@ describe('RecipeEdit', () => {
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
       await waitFor(() => {
-        expect(mockNavigation.dispatch).toHaveBeenCalled();
+        expect(mockNavigation.popTo).toHaveBeenCalled();
       });
 
       expect(isPreventRemoveArmed()).toBe(false);
@@ -399,7 +404,7 @@ describe('RecipeEdit', () => {
   });
 
   describe('save flow', () => {
-    test('validate button persists edits and replaces to RecipeView', async () => {
+    test('validate button persists edits and returns to RecipeView', async () => {
       const { getByTestId, queryByTestId } = await renderRoute(mockRouteEdit);
 
       const newPropEdit: EditRecipeProp = {
@@ -461,25 +466,25 @@ describe('RecipeEdit', () => {
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
       await waitFor(() => {
-        expect(mockNavigation.dispatch).toHaveBeenCalled();
+        expect(mockNavigation.popTo).toHaveBeenCalled();
       });
 
-      expect(runSaveNavigationReducer().savedView.name).toBe('RecipeView');
+      expect(returnedViewParams().recipe.title).toBe(newPropEdit.recipe.title);
     });
 
-    test('save rewrites the stack so the stale original RecipeView is dropped', async () => {
+    test('save pops back to the existing RecipeView instead of rebuilding the stack', async () => {
       const { getByTestId } = await renderRoute(mockRouteEdit);
 
-      await fireEvent(getByTestId('RecipeTitle::SetTextToEdit'), 'press', 'Stack Rewrite Title');
+      await fireEvent(getByTestId('RecipeTitle::SetTextToEdit'), 'press', 'Popped Title');
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
       await waitFor(() => {
-        expect(mockNavigation.dispatch).toHaveBeenCalled();
+        expect(mockNavigation.popTo).toHaveBeenCalled();
       });
 
-      const { routes, savedView } = runSaveNavigationReducer();
-      expect(routes.map(route => route.name)).toEqual(['Home', 'RecipeView']);
-      expect(savedView.name).toBe('RecipeView');
+      expect(returnedViewParams().recipe.title).toBe('Popped Title');
+      expect(mockNavigation.dispatch).not.toHaveBeenCalled();
+      expect(mockNavigation.goBack).not.toHaveBeenCalled();
     });
 
     test('Validate saves in-progress text from text inputs without an explicit blur', async () => {
@@ -564,12 +569,10 @@ describe('RecipeEdit', () => {
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
       await waitFor(() => {
-        expect(mockNavigation.dispatch).toHaveBeenCalled();
+        expect(mockNavigation.popTo).toHaveBeenCalled();
       });
 
-      const { savedView } = runSaveNavigationReducer();
-      expect(savedView.name).toBe('RecipeView');
-      expect(savedView.params?.scaledFromServings).toBe(8);
+      expect(returnedViewParams().scaledFromServings).toBe(8);
     });
 
     test('omits scaledFromServings when the serving count stays at the default', async () => {
@@ -583,10 +586,10 @@ describe('RecipeEdit', () => {
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
       await waitFor(() => {
-        expect(mockNavigation.dispatch).toHaveBeenCalled();
+        expect(mockNavigation.popTo).toHaveBeenCalled();
       });
 
-      expect(runSaveNavigationReducer().savedView.params?.scaledFromServings).toBeUndefined();
+      expect(returnedViewParams().scaledFromServings).toBeUndefined();
     });
 
     test('validation passes when all required fields are complete', async () => {
@@ -611,11 +614,9 @@ describe('RecipeEdit', () => {
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
       await waitFor(() => {
-        expect(mockNavigation.dispatch).toHaveBeenCalled();
+        expect(mockNavigation.popTo).toHaveBeenCalled();
       });
-      const { savedView } = runSaveNavigationReducer();
-      expect(savedView.name).toBe('RecipeView');
-      expect(savedView.params?.recipe).toEqual(expect.any(Object));
+      expect(returnedViewParams().recipe).toEqual(route.recipe);
       expect(editRecipeSpy).not.toHaveBeenCalled();
       editRecipeSpy.mockRestore();
     });
@@ -663,7 +664,7 @@ describe('RecipeEdit', () => {
       expect(getByTestId('Recipe::Alert::Title').props.children).toBe('error');
       expect(getByTestId('Recipe::Alert::Content').props.children).toContain('failedToEditRecipe');
       expect(getByTestId('Recipe::Alert::Content').props.children).toContain('DB write failed');
-      expect(mockNavigation.dispatch).not.toHaveBeenCalled();
+      expect(mockNavigation.popTo).not.toHaveBeenCalled();
 
       await fireEvent.press(getByTestId('Recipe::Alert::OnConfirm'));
       expect(getByTestId('Recipe::Alert::IsVisible').props.children).toBe(false);
@@ -976,7 +977,7 @@ describe('RecipeEdit', () => {
   });
 
   describe('cancel flow', () => {
-    test('cancel button restores original values and goes back', async () => {
+    test('cancel button returns to the existing view with the unedited recipe', async () => {
       const { getByTestId } = await renderRoute(mockRouteEdit);
 
       await fireEvent(getByTestId('RecipeTitle::SetTextToEdit'), 'press', 'Mutated Title');
@@ -984,7 +985,64 @@ describe('RecipeEdit', () => {
 
       await fireEvent.press(getByTestId('Recipe::AppBar::Cancel'));
 
-      expect(mockNavigation.goBack).toHaveBeenCalled();
+      expect(returnedViewParams()).toEqual({
+        recipe: mockRouteEdit.recipe,
+        scrollSection: 'top',
+      });
+      expect(returnedViewParams()).not.toHaveProperty('scaledFromServings');
+      expect(mockNavigation.goBack).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('scroll section handoff', () => {
+    function renderEditOpenedAt(scrollSection?: RecipeSection) {
+      scrollViewScrollTo().mockClear();
+      return render(
+        <RecipeEdit
+          route={makeRoute('RecipeEdit', { recipe: mockRouteEdit.recipe, scrollSection })}
+          navigation={mockNavigation as never}
+        />
+      );
+    }
+
+    test('opens the form scrolled to the section the view showed', async () => {
+      await renderEditOpenedAt('preparation');
+
+      expect(scrollViewScrollTo()).toHaveBeenCalledTimes(1);
+      expect(scrollViewScrollTo()).toHaveBeenCalledWith(
+        expect.objectContaining({ animated: false })
+      );
+    });
+
+    test('opens the form at the top when the view handed over no section', async () => {
+      await renderEditOpenedAt();
+
+      expect(scrollViewScrollTo()).not.toHaveBeenCalled();
+    });
+
+    test('cancel without moving in the form keeps the view where it was', async () => {
+      const { getByTestId } = await renderEditOpenedAt('preparation');
+
+      await fireEvent.press(getByTestId('Recipe::AppBar::Cancel'));
+
+      expect(returnedViewParams().scrollSection).toBeUndefined();
+    });
+
+    test('save without moving in the form hands back the section it opened at', async () => {
+      const { getByTestId } = await renderEditOpenedAt('preparation');
+
+      await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
+
+      await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalled());
+      expect(returnedViewParams().scrollSection).toBe('preparation');
+    });
+
+    test('leaving a form opened with no section hands the section it shows to the view', async () => {
+      const { getByTestId } = await renderEditOpenedAt();
+
+      await fireEvent.press(getByTestId('Recipe::AppBar::Cancel'));
+
+      expect(returnedViewParams().scrollSection).toBe('top');
     });
   });
 
@@ -1029,7 +1087,7 @@ describe('RecipeEdit', () => {
       editRecipeSpy.mockRestore();
     });
 
-    test('after save the route resets to RecipeView with undefined nutrition', async () => {
+    test('after save the view receives the recipe with undefined nutrition', async () => {
       const { getByTestId } = await renderRoute(mockRouteEdit);
 
       expect(getByTestId('Recipe::RecipeNutrition::NutritionTable')).toBeTruthy();
@@ -1041,14 +1099,12 @@ describe('RecipeEdit', () => {
 
       await waitFor(
         () => {
-          expect(mockNavigation.dispatch).toHaveBeenCalled();
+          expect(mockNavigation.popTo).toHaveBeenCalled();
         },
         { timeout: 8000 }
       );
 
-      const { savedView } = runSaveNavigationReducer();
-      expect(savedView.name).toBe('RecipeView');
-      expect(savedView.params?.recipe?.nutrition).toBeUndefined();
+      expect(returnedViewParams().recipe.nutrition).toBeUndefined();
     });
 
     test('removing nutrition then editing an ingredient still persists undefined nutrition', async () => {
@@ -1209,7 +1265,7 @@ describe('RecipeEdit', () => {
 
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
-      await waitFor(() => expect(mockNavigation.dispatch).toHaveBeenCalled());
+      await waitFor(() => expect(mockNavigation.popTo).toHaveBeenCalled());
       expect(editRecipeSpy).not.toHaveBeenCalled();
       editRecipeSpy.mockRestore();
     });
@@ -1262,7 +1318,7 @@ describe('RecipeEdit', () => {
         expect(editRecipeSpy).toHaveBeenCalled();
       });
 
-      expect(mockNavigation.dispatch).not.toHaveBeenCalled();
+      expect(mockNavigation.popTo).not.toHaveBeenCalled();
 
       editRecipeSpy.mockRestore();
     });
@@ -1282,7 +1338,7 @@ describe('RecipeEdit', () => {
       await fireEvent.press(getByTestId('Recipe::AppBar::Validate'));
 
       await waitFor(() => {
-        expect(mockNavigation.dispatch).toHaveBeenCalled();
+        expect(mockNavigation.popTo).toHaveBeenCalled();
       });
       expect(getByTestId('Recipe::Alert::IsVisible').props.children).toBe(false);
 

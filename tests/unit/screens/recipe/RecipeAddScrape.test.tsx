@@ -180,7 +180,7 @@ describe('RecipeAddScrape', () => {
 
       await fireEvent.press(getByTestId('Recipe::Alert::OnConfirm'));
 
-      expect(onSaveSuccess).toHaveBeenCalledWith(expect.objectContaining({ persons: 4 }), 8);
+      expect(onSaveSuccess).toHaveBeenCalledWith(expect.objectContaining({ persons: 4 }), 8, 'top');
     });
 
     test('omits scaledFromServings to onSaveSuccess when serving count stays at the default', async () => {
@@ -221,7 +221,8 @@ describe('RecipeAddScrape', () => {
 
       expect(onSaveSuccess).toHaveBeenCalledWith(
         expect.objectContaining({ persons: 4 }),
-        undefined
+        undefined,
+        'top'
       );
     });
 
