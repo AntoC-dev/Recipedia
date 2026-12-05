@@ -6,6 +6,8 @@ import { RecipeDatabase } from '@utils/RecipeDatabase';
 import { RecipePropType } from '@customTypes/RecipeNavigationTypes';
 import { RecipeView } from '@screens/recipe/RecipeView';
 import { bottomActionButtonHeight } from '@styles/spacing';
+import { scrollViewScrollTo } from '@test-helpers/scrollViewScrollTo';
+import type { RecipeSection } from '@utils/recipeSections';
 
 import {
   checkAppbarButtons,
@@ -122,13 +124,14 @@ describe('RecipeView', () => {
   });
 
   describe('edit handoff', () => {
-    test('pressing the edit button pushes the RecipeEdit route', async () => {
+    test('pressing the edit button pushes the RecipeEdit route with the section shown', async () => {
       const { getByTestId } = await renderRoute(mockRouteReadOnly);
 
       await fireEvent.press(getByTestId('Recipe::AppBar::Edit'));
 
       expect(mockNavigation.push).toHaveBeenCalledWith('RecipeEdit', {
         recipe: (mockRouteReadOnly as Extract<RecipePropType, { mode: 'readOnly' }>).recipe,
+        scrollSection: expect.any(String),
       });
     });
   });
@@ -232,6 +235,88 @@ describe('RecipeView', () => {
       await fireEvent.press(getByTestId('RecipeScalingSnackbar::Action'));
 
       expect(queryByTestId('RecipeScalingSnackbar')).toBeNull();
+    });
+
+    test('shows the scaling snackbar when a later save returns to the mounted view', async () => {
+      const recipe = testRecipes[1]!;
+      const { queryByTestId, rerender } = await render(
+        <RecipeView
+          route={makeRoute('RecipeView', { recipe })}
+          navigation={mockNavigation as never}
+        />
+      );
+
+      await rerender(
+        <RecipeView
+          route={makeRoute('RecipeView', { recipe: { ...recipe }, scaledFromServings: 2 })}
+          navigation={mockNavigation as never}
+        />
+      );
+
+      expect(queryByTestId('RecipeScalingSnackbar')).toBeTruthy();
+    });
+
+    test('keeps an undismissed scaling snackbar when a cancel returns to the mounted view', async () => {
+      const recipe = testRecipes[1]!;
+      const { queryByTestId, rerender } = await render(
+        <RecipeView
+          route={makeRoute('RecipeView', { recipe, scaledFromServings: 2 })}
+          navigation={mockNavigation as never}
+        />
+      );
+
+      await rerender(
+        <RecipeView
+          route={makeRoute('RecipeView', {
+            recipe,
+            scaledFromServings: 2,
+            scrollSection: 'ingredients',
+          })}
+          navigation={mockNavigation as never}
+        />
+      );
+
+      expect(queryByTestId('RecipeScalingSnackbar')).toBeTruthy();
+    });
+  });
+
+  describe('scroll section handoff', () => {
+    const recipe = testRecipes[1]!;
+
+    function viewWith(scrollSection?: RecipeSection) {
+      return (
+        <RecipeView
+          route={makeRoute('RecipeView', { recipe, scrollSection })}
+          navigation={mockNavigation as never}
+        />
+      );
+    }
+
+    async function renderMountedView() {
+      const result = await render(viewWith());
+      scrollViewScrollTo().mockClear();
+      return result;
+    }
+
+    test('keeps its scroll position when no section is handed over', async () => {
+      const { rerender } = await renderMountedView();
+
+      await rerender(viewWith());
+
+      expect(scrollViewScrollTo()).not.toHaveBeenCalled();
+      expect(mockNavigation.setParams).not.toHaveBeenCalled();
+    });
+
+    test('scrolls once without animation when a section is handed over, then clears it', async () => {
+      const { rerender } = await renderMountedView();
+
+      await rerender(viewWith('ingredients'));
+
+      expect(scrollViewScrollTo()).toHaveBeenCalledTimes(1);
+      expect(scrollViewScrollTo()).toHaveBeenCalledWith(
+        expect.objectContaining({ animated: false })
+      );
+      expect(mockNavigation.setParams).toHaveBeenCalledWith({ scrollSection: undefined });
     });
   });
 
