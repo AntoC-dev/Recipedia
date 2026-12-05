@@ -10,7 +10,7 @@ runs:
   using: 'composite'
   steps:
     - name: Setup Python for recipe-scraper module
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version-file: '.python-version'
         cache: 'pip'
@@ -38,7 +38,7 @@ runs:
         } >> "$GITHUB_ENV"
 
     - name: Cache ccache
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/Library/Caches/ccache
         key: ${{ runner.os }}-ccache-ios-${{ hashFiles('pnpm-lock.yaml', 'modules/**', 'plugins/**') }}
@@ -46,7 +46,7 @@ runs:
           ${{ runner.os }}-ccache-ios-
 
     - name: Cache global Expo artifacts
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.expo
         key: ${{ runner.os }}-expo-${{ hashFiles('pnpm-lock.yaml') }}
@@ -54,7 +54,7 @@ runs:
           ${{ runner.os }}-expo-
 
     - name: Setup EAS
-      uses: expo/expo-github-action@v9
+      uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
       with:
         eas-version: 24.12.1
         packager: 'npm'

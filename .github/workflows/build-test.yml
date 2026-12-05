@@ -40,7 +40,7 @@ jobs:
       android_suites: ${{ steps.e2e-matrix.outputs.android }}
       ios_suites: ${{ steps.e2e-matrix.outputs.ios }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node-pnpm
         with:
           cache: 'pnpm'
@@ -54,7 +54,7 @@ jobs:
           echo "ios=$(node .github/scripts/e2e-matrix.mjs ios "$IS_INTERNAL")" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - name: Cache node modules
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules
           key: ${{ runner.os }}-node_modules-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
@@ -66,10 +66,10 @@ jobs:
     needs: install-and-doctor
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Restore node modules
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules
           key: ${{ runner.os }}-node_modules-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
@@ -91,7 +91,7 @@ jobs:
     needs: install-and-doctor
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -125,14 +125,14 @@ jobs:
 
       - name: Post Reassure results on PR
         if: github.event_name == 'pull_request' && needs.install-and-doctor.outputs.is_internal == 'true' && hashFiles('.reassure/output-compact.md') != ''
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
         with:
           header: reassure
           path: .reassure/output-compact.md
 
       - name: Upload Reassure output
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reassure-output
           path: .reassure/
@@ -153,10 +153,10 @@ jobs:
     needs: install-and-doctor
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Restore node modules
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules
           key: ${{ runner.os }}-node_modules-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
@@ -167,28 +167,28 @@ jobs:
         run: pnpm run test:unit:coverage
 
       - name: Unit tests summary
-        uses: test-summary/action@v2
+        uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         with:
           paths: junit.xml
           output: unit-test-summary.md
         if: always()
 
       - name: Upload unit tests summary
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-summary
           path: unit-test-summary.md
         if: always()
 
       - name: Upload coverage reports
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-reports
           path: coverage/
           retention-days: 30
 
       - name: Coverage report for changed files
-        uses: 5monkeys/cobertura-action@master
+        uses: 5monkeys/cobertura-action@ee5787cc56634acddedc51f21c7947985531e6eb # v14
         with:
           path: coverage/cobertura-coverage.xml
           repo_token: ${{ secrets.GITHUB_TOKEN }}
@@ -210,7 +210,7 @@ jobs:
         working-directory: modules/recipe-scraper/python
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup-python-scraper
         with:
@@ -220,14 +220,14 @@ jobs:
         run: pytest --cov --junitxml=junit-python.xml
 
       - name: Python unit tests summary
-        uses: test-summary/action@v2
+        uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         with:
           paths: modules/recipe-scraper/python/junit-python.xml
           output: python-unit-test-summary.md
         if: always()
 
       - name: Upload Python unit tests summary
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-unit-test-summary
           path: python-unit-test-summary.md
@@ -240,10 +240,10 @@ jobs:
     needs: install-and-doctor
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Restore node modules
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules
           key: ${{ runner.os }}-node_modules-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
@@ -254,14 +254,14 @@ jobs:
         run: pnpm run test:integration --reporters=default --reporters=jest-junit
 
       - name: Integration tests summary
-        uses: test-summary/action@v2
+        uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         with:
           paths: junit.xml
           output: integration-test-summary.md
         if: always()
 
       - name: Upload integration tests summary
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-test-summary
           path: integration-test-summary.md
@@ -272,7 +272,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node-pnpm
       - uses: ./.github/actions/setup-maestro
       - name: Check Maestro flow syntax
@@ -286,7 +286,7 @@ jobs:
     timeout-minutes: 45
     needs: install-and-doctor
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node-pnpm
         with:
           cache: 'pnpm'
@@ -294,7 +294,7 @@ jobs:
 
       # Download cache only: an existing ios/ makes prebuild skip the native template.
       - name: Cache CocoaPods downloads
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/CocoaPods
           key: ${{ runner.os }}-native-test-pods-${{ hashFiles('pnpm-lock.yaml', 'modules/vision-text-recognition/ios/*.podspec') }}
@@ -304,14 +304,14 @@ jobs:
         run: pnpm run test:native:ios
 
       - name: Swift tests summary
-        uses: test-summary/action@v2
+        uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         with:
           paths: ios/build/test-results/junit.xml
           output: swift-test-summary.md
         if: always()
 
       - name: Upload Swift tests summary
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: swift-test-summary
           path: swift-test-summary.md
@@ -319,7 +319,7 @@ jobs:
 
       - name: Upload Swift test results
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: swift-test-results
           path: |
@@ -479,10 +479,10 @@ jobs:
     needs: [ e2e-tests-android, e2e-tests-android-performance, e2e-tests-ios, e2e-tests-android-production-maestro, e2e-tests-ios-production-maestro ]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Restore node modules
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules
           key: ${{ runner.os }}-node_modules-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
@@ -491,7 +491,7 @@ jobs:
 
       - name: Download all E2E JUnit reports
         if: always()
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: junit-e2e-*
           path: junit-reports
@@ -499,7 +499,7 @@ jobs:
 
       - name: Download Android Maestro logs
         if: always()
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: maestro-logs-android-*
           path: maestro-logs-android
@@ -507,7 +507,7 @@ jobs:
 
       - name: Download iOS Maestro logs
         if: always()
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: maestro-logs-ios-*
           path: maestro-logs-ios
@@ -544,7 +544,7 @@ jobs:
       - name: Upload merged JUnit report
         id: upload_junit
         if: always() && steps.merged-secret-scan.outcome == 'success'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-junit-merged
           path: merged-reports/report.xml
@@ -554,7 +554,7 @@ jobs:
       - name: Upload Android Maestro logs
         id: upload_android_logs
         if: always() && steps.merged-secret-scan.outcome == 'success'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maestro-logs-android.zip
           path: maestro-logs-android-merged/
@@ -564,7 +564,7 @@ jobs:
       - name: Upload iOS Maestro logs
         id: upload_ios_logs
         if: always() && steps.merged-secret-scan.outcome == 'success'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maestro-logs-ios.zip
           path: maestro-logs-ios-merged/
@@ -582,7 +582,7 @@ jobs:
           && steps.upload_junit.outcome == 'success'
           && steps.upload_android_logs.outcome == 'success'
           && steps.upload_ios_logs.outcome == 'success'))
-        uses: geekyeggo/delete-artifact@v6
+        uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
         with:
           name: |
             junit-e2e-*
@@ -600,34 +600,34 @@ jobs:
     steps:
       - name: Download unit test results
         if: always()
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unit-test-summary
 
       - name: Download Python unit test results
         if: always()
         continue-on-error: true
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: python-unit-test-summary
 
       - name: Download Swift test results
         if: always()
         continue-on-error: true
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: swift-test-summary
 
       - name: Download merged E2E JUnit report
         if: always()
         continue-on-error: true
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: e2e-junit-merged
           path: e2e-reports
 
       - name: Generate E2E test summary
-        uses: test-summary/action@v2
+        uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         with:
           paths: e2e-reports/report.xml
           output: e2e-summary.md
@@ -678,7 +678,7 @@ jobs:
           echo "_📊 Coverage for changed files is posted in a separate comment. View merged logs in the Actions tab._" >> full-summary.md
 
       - name: Comment test summary on PR
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
         if: always()
         with:
           path: full-summary.md

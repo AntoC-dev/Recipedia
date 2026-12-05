@@ -62,6 +62,7 @@ After a shared `install` job (caches `node_modules` by `pnpm-lock.yaml` hash), t
 | Dead code | `pnpm run knip:check` |
 | Expo Doctor | `pnpm run expo:doctor` |
 | Security | pnpm audit, fails on `critical` only, comments on the PR |
+| Dependency review (PR only) | Fails on new dependencies with a `moderate`+ vulnerability or a GPL / AGPL / SSPL license |
 | Documentation | `pnpm run docs:build`, zero TypeDoc warnings |
 | Python lint & type check | In `modules/recipe-scraper/python`: `ruff check`, `ruff format --check`, `mypy` |
 | Swift lint | `swift format lint --strict` on `modules/vision-text-recognition/ios` |
@@ -147,6 +148,11 @@ Three layers, with different strictness:
 - **Documentation**: `pnpm run docs:build` (TypeDoc into `docs/`), merges the perf charts, and deploys to GitHub Pages: [https://AntoC-dev.github.io/Recipedia/](https://AntoC-dev.github.io/Recipedia/).
 - **Release**: runs `semantic-release` with `RELEASE_PAT` to create GitHub releases and bump the version.
 - **Publication**: matrix of `android` (`ubuntu-latest`) and `ios` (`macos-26`). Builds with `pnpm run build:prod:<platform>`, then submits with `pnpm run submit:<platform>` (iOS also installs Fastlane). The job uses the `production` GitHub environment; configure required reviewers there to gate production deploys.
+
+## Supply chain and code scanning
+
+- Every third-party action is pinned to a full commit SHA with a `# vX.Y.Z` comment, in workflows and composite actions. Dependabot bumps SHA and comment together, all actions in one weekly PR.
+- CodeQL runs as GitHub default setup (repository settings, no workflow file) on `javascript-typescript`, `actions` and `python`; findings land in the repository's Security tab.
 
 ## Secrets
 
