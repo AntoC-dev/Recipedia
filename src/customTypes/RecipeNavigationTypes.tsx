@@ -13,6 +13,7 @@ import {
   recipeTableElement,
   TagDraft,
 } from '@customTypes/DatabaseElementTypes';
+import type { RecipeSection } from '@utils/recipeSections';
 
 /**
  * All possible mode values for Recipe screen navigation.
@@ -132,12 +133,21 @@ export type RecipeViewParams = {
   recipe: recipeTableElement;
   /**
    * Serving count the user entered before saving, when the save normalized the
-   * recipe's quantities to the stored default. Present only on the post-edit
-   * `replace` to `RecipeView`; drives the "quantities were scaled" notice.
+   * recipe's quantities to the stored default. Set by the post-save pop back
+   * from `RecipeEdit`; drives the "quantities were scaled" notice.
    */
   scaledFromServings?: number;
+  /**
+   * Section the edit form showed when the user left it. `RecipeView` scrolls it
+   * into view once, then clears it.
+   */
+  scrollSection?: RecipeSection;
 };
-export type RecipeEditParams = { recipe: recipeTableElement };
+export type RecipeEditParams = {
+  recipe: recipeTableElement;
+  /** Section the view showed when Edit was pressed; the form opens scrolled to it. */
+  scrollSection?: RecipeSection;
+};
 export type RecipeAddManualParams = undefined;
 export type RecipeAddOcrParams = { imgUri: string };
 export type RecipeAddScrapeParams = { scrapedData: ScrapedRecipeData; sourceUrl: string };

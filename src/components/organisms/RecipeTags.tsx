@@ -34,8 +34,8 @@
  * ```
  */
 
-import { View } from 'react-native';
-import React, { useState } from 'react';
+import { HostInstance, View } from 'react-native';
+import React, { Ref, useState } from 'react';
 import { RoundButton } from '@components/atomic/RoundButton';
 import { ScanButton } from '@components/molecules/ScanButton';
 import { recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
@@ -72,6 +72,8 @@ export type RecipeTagsReadOnlyProps = { type: 'readOnly' };
 export type RecipeTagProps = {
   /** Array of current tags */
   tagsList: string[];
+  /** Root view ref, used to locate the section in the scroll content */
+  ref?: Ref<HostInstance>;
 } & (RecipeTagsReadOnlyProps | RecipeTagsAddOrEditProps);
 
 /**
@@ -80,7 +82,7 @@ export type RecipeTagProps = {
  * @param tagsProps - The component props with mode-specific configuration
  * @returns JSX element representing a tag management interface
  */
-export function RecipeTags(tagsProps: RecipeTagProps) {
+export function RecipeTags({ ref, ...tagsProps }: RecipeTagProps) {
   const { tags } = useTags();
   const [newTags, setNewTags] = useState<number[]>([]);
   const [tagsAddedCounter, setTagsAddedCounter] = useState(0);
@@ -100,7 +102,7 @@ export function RecipeTags(tagsProps: RecipeTagProps) {
     newTags.length === 0;
 
   return (
-    <View style={recipeTagsStyles.containerSection}>
+    <View ref={ref} style={recipeTagsStyles.containerSection}>
       {tagsProps.type === 'readOnly' ? (
         <HorizontalList testID={tagsTestID} propType={'Tag'} item={tagsProps.tagsList} />
       ) : (
