@@ -5,7 +5,7 @@
  * @module screens/recipe/AutocompleteFocusScrollView
  */
 
-import React, { ReactNode, useRef, useState } from 'react';
+import React, { ReactNode, Ref, useImperativeHandle, useRef, useState } from 'react';
 import {
   findNodeHandle,
   FocusEvent,
@@ -36,7 +36,8 @@ import {
 import { layout } from '@styles/layout';
 import { recipeLogger } from '@utils/logger';
 
-type FormScrollView = KeyboardAwareScrollViewRef & ScrollViewImperativeMethods;
+/** Scroll view element of the recipe form */
+export type FormScrollView = KeyboardAwareScrollViewRef & ScrollViewImperativeMethods;
 
 type FocusedAutocomplete = { anchor: ReadOnlyElement; scrollViewWrapper: ReadOnlyElement };
 
@@ -48,6 +49,8 @@ export type AutocompleteFocusScrollViewProps = KeyboardAwareScrollViewProps & {
   bottomOffset: number;
   /** Scroll view content; autocomplete inputs inside read the list cap from context */
   children: ReactNode;
+  /** Receives the inner scroll view element */
+  ref?: Ref<FormScrollView>;
 };
 
 /**
@@ -64,16 +67,19 @@ export type AutocompleteFocusScrollViewProps = KeyboardAwareScrollViewProps & {
  * attached to the key window and be rejected. Focus-mode state lives here, so only the context
  * consumers re-render on focus and keyboard changes, not the caller.
  *
- * @param props - Scroll view props (forwarded, `onScroll` included), `bottomOffset` and children
+ * @param props - Scroll view props (forwarded, `onScroll` included), `bottomOffset`, children and
+ *   a `ref` receiving the inner scroll view element
  * @returns The wrapped keyboard-aware scroll view
  */
 export function AutocompleteFocusScrollView({
   bottomOffset,
   onScroll,
   children,
+  ref,
   ...scrollViewProps
 }: AutocompleteFocusScrollViewProps) {
   const scrollViewRef = useRef<FormScrollView>(null);
+  useImperativeHandle(ref, () => scrollViewRef.current as FormScrollView, []);
   const scrollViewWrapperRef = useRef<HostInstance>(null);
   const focusedAutocompleteRef = useRef<FocusedAutocomplete | null>(null);
   const scrollYRef = useRef(0);

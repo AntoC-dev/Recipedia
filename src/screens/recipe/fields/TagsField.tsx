@@ -8,7 +8,8 @@
  * @module screens/recipe/fields/TagsField
  */
 
-import React from 'react';
+import React, { Ref } from 'react';
+import type { HostInstance } from 'react-native';
 import { useController, UseFormReturn } from 'react-hook-form';
 
 import { recipeStateType } from '@customTypes/ScreenTypes';
@@ -25,6 +26,7 @@ export interface TagsFieldProps {
   addTag: (newTag: string) => void;
   removeTag: (tagName: string) => void;
   moveTag: (from: number, to: number) => void;
+  ref?: Ref<HostInstance>;
 }
 
 export function RecipeTagsField({
@@ -34,10 +36,12 @@ export function RecipeTagsField({
   addTag,
   removeTag,
   moveTag,
+  ref,
 }: TagsFieldProps) {
   const { field } = useController({ control: form.control, name: 'recipeTags' });
   return (
     <RecipeTags
+      ref={ref}
       {...buildRecipeTagsProps({
         stackMode,
         recipeTags: field.value ?? [],

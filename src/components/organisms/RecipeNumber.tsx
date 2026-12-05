@@ -55,8 +55,8 @@
  * ```
  */
 
-import { View } from 'react-native';
-import React from 'react';
+import { HostInstance, View } from 'react-native';
+import React, { Ref } from 'react';
 import { RoundButton } from '@components/atomic/RoundButton';
 import { ScanButton } from '@components/molecules/ScanButton';
 import { RecipeNumberInput } from '@components/molecules/RecipeNumberInput';
@@ -115,6 +115,8 @@ export type RecipeNumberProps = {
   error?: string;
   /** Optional blur handler forwarded to the editable numeric input */
   onBlur?: () => void;
+  /** Root view ref, used to locate the section in the scroll content */
+  ref?: Ref<HostInstance>;
 };
 
 /**
@@ -123,9 +125,9 @@ export type RecipeNumberProps = {
  * @param props - The component props with mode-specific configuration
  * @returns JSX element representing a numeric input with multiple interaction modes
  */
-export function RecipeNumber({ testID, numberProps, error, onBlur }: RecipeNumberProps) {
+export function RecipeNumber({ testID, numberProps, error, onBlur, ref }: RecipeNumberProps) {
   return (
-    <View style={recipeTextStyles.containerSection}>
+    <View ref={ref} style={recipeTextStyles.containerSection}>
       {numberProps.editType === 'read' ? (
         <Text testID={testID + '::Text'} variant={'headlineMedium'} accessible={true}>
           {numberProps.text}
