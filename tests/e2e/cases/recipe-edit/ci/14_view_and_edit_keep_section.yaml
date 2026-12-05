@@ -1,0 +1,14 @@
+name: "14 - Recipe View And Edit Keep The Same Section Flow"
+appId: "com.recipedia"
+tags:
+  - recipe-edit
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          file: "../../../flows/setupTest.yaml"
+          label: "Setup - Launch app and wait for ready"
+      - runFlow:
+          file: "../14_view_and_edit_keep_section.yaml"
+          label: "Run 14 - Recipe View And Edit Keep The Same Section Flow"
