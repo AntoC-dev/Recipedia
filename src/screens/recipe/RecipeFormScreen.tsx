@@ -28,7 +28,7 @@
  * @module screens/recipe/RecipeFormScreen
  */
 
-import React, { ReactNode, useRef, useState } from 'react';
+import React, { ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { Keyboard, StyleSheet } from 'react-native';
 import { KeyboardToolbar } from 'react-native-keyboard-controller';
 import { useTheme } from 'react-native-paper';
@@ -80,7 +80,10 @@ import {
   useIngredientFocusRef,
 } from '@screens/recipe/IngredientFocusContext';
 import { useScalingOnPersonsChange } from '@screens/recipe/hooks/useScalingOnPersonsChange';
-import { AutocompleteFocusScrollView } from '@screens/recipe/AutocompleteFocusScrollView';
+import {
+  AutocompleteFocusScrollView,
+  FormScrollView,
+} from '@screens/recipe/AutocompleteFocusScrollView';
 import {
   collectMissingElementsFromErrors,
   markAllRecipeFieldsTouched,
@@ -99,6 +102,12 @@ import { IngredientArrayActionsProvider } from '@screens/recipe/fields/Ingredien
 import { RecipePreparationField } from '@screens/recipe/fields/PreparationField';
 import type { OcrModalTarget } from '@utils/OCR';
 import { scrollDecelerationRate } from '@utils/Constants';
+import {
+  createRecipeSectionRefs,
+  pickVisibleSection,
+  RecipeSection,
+  scrollToSection,
+} from '@utils/recipeSections';
 
 /**
  * Identifies which editable route is being rendered. Drives the AppBar
@@ -143,14 +152,21 @@ export interface RecipeFormScreenProps {
    */
   routeProps: RecipePropType;
   /**
-   * Called after a successful save. Edit routes navigate.replace to
+   * Called after a successful save. Edit routes pop back to the existing
    * `RecipeView` with the saved recipe; add routes just `goBack`. The wrapper
    * supplies whichever behaviour fits. `scaledFromServings` is the serving
    * count the user entered when the save normalized the recipe's quantities to
    * the stored default — edit routes forward it so `RecipeView` can surface a
-   * scaling notice.
+   * scaling notice. `scrollSection` is the section shown in the form when
+   * saving (see `pickVisibleSection`), or the one it opened at when the user
+   * did not move; always sent, as the save may have changed the content above
+   * it.
    */
-  onSaveSuccess: (savedRecipe: recipeTableElement, scaledFromServings?: number) => void;
+  onSaveSuccess: (
+    savedRecipe: recipeTableElement,
+    scaledFromServings?: number,
+    scrollSection?: RecipeSection
+  ) => void;
   /**
    * Called when the user taps Back. Add routes call `navigation.goBack()`;
    * edit routes typically also `goBack` so the underlying View stays on top.
@@ -159,9 +175,10 @@ export interface RecipeFormScreenProps {
   /**
    * Called when the user taps Cancel in edit mode. Edit wrapper navigates
    * back to `RecipeView`; other routes never expose Cancel so this is a noop
-   * elsewhere.
+   * elsewhere. `scrollSection` is the section shown in the form when
+   * cancelling, only when it differs from the one it opened at.
    */
-  onCancel: () => void;
+  onCancel: (scrollSection?: RecipeSection) => void;
   /**
    * Optional renderless component invoked inside the form providers. Routes
    * use it to mount feature hooks (OCR, scraper validation) that depend on
@@ -182,6 +199,8 @@ export interface RecipeFormScreenProps {
    * camera/gallery buttons through `onImagesUpdated`.
    */
   initialImgList?: string[];
+  /** Section to scroll to once on mount: the section the view showed when Edit was pressed */
+  initialScrollSection?: RecipeSection;
 }
 
 const recipeFormResolver = zodResolver(recipeFormSchema);
@@ -235,6 +254,7 @@ function RecipeFormBody({
   FeatureHookSlot,
   randomTags: randomTagsProp,
   initialImgList,
+  initialScrollSection,
 }: RecipeFormScreenProps) {
   const { t } = useI18n();
   const { colors } = useTheme();
@@ -262,11 +282,34 @@ function RecipeFormBody({
   const { isDirty } = useFormState({ control: form.control });
   const holdsImportedContent = mode === 'addFromScrape';
   const unsavedChangesGuard = useUnsavedChangesGuard(isDirty || holdsImportedContent);
+  const [sectionRefs] = useState(createRecipeSectionRefs);
+  const {
+    tags: tagsRef,
+    ingredients: ingredientsRef,
+    preparation: preparationRef,
+    nutrition: nutritionRef,
+  } = sectionRefs;
+  const scrollViewRef = useRef<FormScrollView>(null);
+  const openedSectionRef = useRef<RecipeSection | undefined>(undefined);
+  const movedToSection = () => {
+    const section = pickVisibleSection(sectionRefs, scrollViewRef.current);
+    return section === openedSectionRef.current ? undefined : section;
+  };
+
+  useLayoutEffect(() => {
+    if (initialScrollSection !== undefined) {
+      openedSectionRef.current = scrollToSection(
+        sectionRefs,
+        scrollViewRef.current,
+        initialScrollSection
+      );
+    }
+  }, [initialScrollSection, sectionRefs]);
 
   /** Disarms the discard guard, then hands off to the caller's save handler. */
   const completeSave = (savedRecipe: recipeTableElement, scaledFromServings?: number) => {
     unsavedChangesGuard.allowRemoval();
-    onSaveSuccess(savedRecipe, scaledFromServings);
+    onSaveSuccess(savedRecipe, scaledFromServings, movedToSection() ?? initialScrollSection);
   };
 
   // Baseline tracks the most recent persisted recipe. Initialised from the
@@ -522,11 +565,12 @@ function RecipeFormBody({
         testID={RECIPE_TEST_ID}
         isEditing={isEditMode}
         onGoBack={onGoBack}
-        onCancel={onCancel}
+        onCancel={() => onCancel(movedToSection())}
         onValidate={validationFunction}
       />
 
       <AutocompleteFocusScrollView
+        ref={scrollViewRef}
         testID={RECIPE_TEST_ID + '::ScrollView'}
         bottomOffset={keyboardToolbarHeight + keyboardToolbarCaretClearance}
         disableScrollOnKeyboardHide
@@ -543,17 +587,19 @@ function RecipeFormBody({
         <RecipeTitleField form={form} stackMode={stackMode} t={t} />
         <RecipeDescriptionField form={form} stackMode={stackMode} t={t} />
         <RecipeTagsField
+          ref={tagsRef}
           form={form}
           stackMode={stackMode}
           randomTags={randomTags}
           addTag={tags.addTag}
           removeTag={tags.removeTag}
         />
-        <RecipePersonsField form={form} stackMode={stackMode} t={t} />
+        <RecipePersonsField ref={ingredientsRef} form={form} stackMode={stackMode} t={t} />
         <RecipeIngredientsField form={form} stackMode={stackMode} t={t} />
-        <RecipeTimeField form={form} stackMode={stackMode} t={t} />
+        <RecipeTimeField ref={preparationRef} form={form} stackMode={stackMode} t={t} />
         <RecipePreparationField form={form} stackMode={stackMode} t={t} />
         <RecipeNutritionField
+          ref={nutritionRef}
           form={form}
           stackMode={stackMode}
           parentTestId={RECIPE_TEST_ID}

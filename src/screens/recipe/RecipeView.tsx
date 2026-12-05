@@ -10,17 +10,18 @@
  * - Delete (AppBar trash button) — confirms then calls `useRecipes().deleteRecipe`.
  * - Add to menu (Bottom action button) — pushes the recipe onto `useMenu`.
  *
- * Edit handoff: the AppBar pencil button calls `navigation.push('RecipeEdit',
- * { recipe })`. When the user finishes editing the form, the Edit route rewrites
- * the stack so this now-stale view is replaced by a fresh `RecipeView` for the
- * saved recipe, so the view always shows the latest persisted snapshot and Back
- * skips the pre-edit duplicate.
+ * Edit handoff: the AppBar pencil button pushes `RecipeEdit` with the recipe
+ * and the section shown here, which the form opens at. Leaving the form pops
+ * back to this same view instance, merging the recipe to show and the
+ * `scrollSection` the form showed (on cancel, only when the user moved to
+ * another section): the view keeps its scroll position or scrolls once to that
+ * section.
  *
  * @module screens/recipe/RecipeView
  */
 
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { ScrollView, ScrollViewInstance, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { AppSnackbar } from '@components/atomic/AppSnackbar';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -56,6 +57,12 @@ import {
 } from '@utils/RecipeFormHelpers';
 import { noop, RECIPE_TEST_ID } from '@screens/recipe/constants';
 import { scrollDecelerationRate } from '@utils/Constants';
+import { useResetOnChange } from '@hooks/useResetOnChange';
+import {
+  createRecipeSectionRefs,
+  pickVisibleSection,
+  scrollToSection,
+} from '@utils/recipeSections';
 
 // The scaling notice stays until the user explicitly dismisses it — it reports
 // that stored quantities differ from what was just entered, which the user
@@ -73,11 +80,22 @@ export type RecipeViewProps = NativeStackScreenProps<StackScreenParamList, 'Reci
  * pays only for the render layer.
  */
 export function RecipeView({ route, navigation }: RecipeViewProps) {
-  const { recipe, scaledFromServings } = route.params;
+  const { recipe, scaledFromServings, scrollSection } = route.params;
   const { t } = useI18n();
   const { colors } = useTheme();
   const [snackbarVisible, setSnackbarVisible] = useState(false);
   const [scalingNoticeVisible, setScalingNoticeVisible] = useState(scaledFromServings != null);
+  useResetOnChange([recipe, scaledFromServings], () =>
+    setScalingNoticeVisible(scaledFromServings != null)
+  );
+  const [sectionRefs] = useState(createRecipeSectionRefs);
+  const {
+    tags: tagsRef,
+    ingredients: ingredientsRef,
+    preparation: preparationRef,
+    nutrition: nutritionRef,
+  } = sectionRefs;
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogProps, setDialogProps] = useState<{
     title: string;
@@ -89,6 +107,14 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
 
   const { deleteRecipe } = useRecipes();
   const { addRecipeToMenu } = useMenu();
+
+  useLayoutEffect(() => {
+    if (scrollSection === undefined) {
+      return;
+    }
+    scrollToSection(sectionRefs, scrollViewRef.current, scrollSection);
+    navigation.setParams({ scrollSection: undefined });
+  }, [scrollSection, sectionRefs, navigation]);
 
   /** Stores the given dialog config and opens the confirmation `Alert`. */
   const showDialog = (props: NonNullable<typeof dialogProps>) => {
@@ -140,7 +166,10 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
   /** Navigates to the editable form for this recipe (View → Edit push). */
   function onEdit() {
     recipeLogger.debug('RecipeView: navigating to RecipeEdit');
-    navigation.push('RecipeEdit', { recipe });
+    navigation.push('RecipeEdit', {
+      recipe,
+      scrollSection: pickVisibleSection(sectionRefs, scrollViewRef.current),
+    });
   }
 
   const sourceUrlProps = buildRecipeSourceUrlProps({
@@ -159,6 +188,7 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
       />
 
       <ScrollView
+        ref={scrollViewRef}
         testID={RECIPE_TEST_ID + '::ScrollView'}
         decelerationRate={scrollDecelerationRate}
         horizontal={false}
@@ -186,6 +216,7 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
           })}
         />
         <RecipeTags
+          ref={tagsRef}
           {...buildRecipeTagsProps({
             stackMode,
             recipeTags: recipe.tags,
@@ -195,6 +226,7 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
           })}
         />
         <RecipeNumber
+          ref={ingredientsRef}
           {...buildRecipePersonsProps({
             stackMode,
             recipePersons: recipe.persons,
@@ -204,6 +236,7 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
         />
         <RecipeIngredients testID='RecipeIngredients' ingredients={recipe.ingredients} />
         <RecipeNumber
+          ref={preparationRef}
           {...buildRecipeTimeProps({
             stackMode,
             recipeTime: recipe.time,
@@ -213,6 +246,7 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
         />
         <RecipePreparation steps={recipe.preparation} />
         <RecipeNutrition
+          ref={nutritionRef}
           {...buildRecipeNutritionProps({
             stackMode,
             recipeNutrition: recipe.nutrition,
