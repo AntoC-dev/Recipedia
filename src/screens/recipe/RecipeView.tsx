@@ -192,6 +192,7 @@ export function RecipeView({ route, navigation }: RecipeViewProps) {
             randomTags: [],
             addTag: noop,
             removeTag: noop,
+            moveTag: noop,
           })}
         />
         <RecipeNumber

@@ -38,11 +38,6 @@ export function horizontalListMock(horizontalListProps: HorizontalListProps) {
           <Text testID={horizontalListProps.testID + `::Item::${index}::Uri`}>{item}</Text>
         </View>
       ))}
-      {horizontalListProps.propType == 'Tag' ? (
-        <View>
-          <Text testID={horizontalListProps.testID + '::Icon'}>{horizontalListProps.icon}</Text>
-        </View>
-      ) : null}
     </View>
   );
 }

@@ -7,6 +7,7 @@ import { createMockRecipeProp } from '@test-helpers/recipeHookTestWrapper';
 import { ingredientType, recipeTableElement } from '@customTypes/DatabaseElementTypes';
 import { RecipePropType } from '@customTypes/RecipeNavigationTypes';
 import { testTags } from '@data/tagsDataset';
+import type { TagValidationProps } from '@components/dialogs/ValidationQueue';
 import {
   mockFindSimilarTags,
   mockAddTag,
@@ -220,6 +221,33 @@ describe('useRecipeTags', () => {
         expect(result.current.dialogs.validationQueue).not.toBeNull();
       });
     });
+
+    test('queues validation when recipeTags form value is undefined', async () => {
+      mockFindSimilarTags.mockImplementation(() => [{ id: 1, name: 'Italian' }]);
+      const wrapper = createTagsWrapper(createMockRecipeProp('edit', recipeWithTags));
+
+      const { result } = await renderHook(
+        () => ({
+          tags: useRecipeTags(),
+          form: useRecipeForm(),
+          dialogs: useRecipeDialogs(),
+        }),
+        { wrapper }
+      );
+
+      await act(() => {
+        result.current.form.form.setValue('recipeTags', undefined as never);
+      });
+
+      await act(() => {
+        result.current.tags.addTag('Itallian');
+      });
+
+      await waitFor(() => {
+        expect(result.current.dialogs.validationQueue?.type).toBe('Tag');
+      });
+      expect(result.current.form.form.getValues('recipeTags')).toBeUndefined();
+    });
   });
 
   describe('removeTag', () => {
@@ -337,6 +365,167 @@ describe('useRecipeTags', () => {
       });
 
       expect(result.current.form.form.getValues('recipeTags')!).toHaveLength(0);
+    });
+  });
+
+  describe('moveTag', () => {
+    const recipeWithThreeTags: recipeTableElement = {
+      ...recipeWithTags,
+      tags: [
+        { id: 1, name: 'Italian' },
+        { id: 2, name: 'Dinner' },
+        { id: 3, name: 'Quick' },
+      ],
+    };
+
+    async function renderTagsHook() {
+      const wrapper = createTagsWrapper(createMockRecipeProp('edit', recipeWithThreeTags));
+      const rendered = await renderHook(
+        () => ({
+          tags: useRecipeTags(),
+          form: useRecipeForm(),
+        }),
+        { wrapper }
+      );
+      await waitFor(() => {
+        expect(rendered.result.current.form.form.getValues('recipeTags')!).toHaveLength(3);
+      });
+      return rendered.result;
+    }
+
+    function tagNames(result: Awaited<ReturnType<typeof renderTagsHook>>) {
+      return result.current.form.form.getValues('recipeTags')!.map(tag => tag.name);
+    }
+
+    test.each([
+      [0, 1, ['Dinner', 'Italian', 'Quick']],
+      [1, 0, ['Dinner', 'Italian', 'Quick']],
+      [1, 2, ['Italian', 'Quick', 'Dinner']],
+      [2, 0, ['Quick', 'Italian', 'Dinner']],
+    ])('moves the tag at %i to index %i', async (from, to, expectedNames) => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.moveTag(from, to);
+      });
+
+      expect(tagNames(result)).toEqual(expectedNames);
+    });
+
+    test('keeps tag ids attached to their names after a move', async () => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.moveTag(2, 1);
+      });
+
+      expect(result.current.form.form.getValues('recipeTags')).toEqual([
+        { id: 1, name: 'Italian' },
+        { id: 3, name: 'Quick' },
+        { id: 2, name: 'Dinner' },
+      ]);
+    });
+
+    test('leaves the order unchanged for an out-of-range index', async () => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.moveTag(2, 3);
+      });
+
+      expect(tagNames(result)).toEqual(['Italian', 'Dinner', 'Quick']);
+    });
+
+    test('applies consecutive moves in the same act', async () => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.moveTag(0, 1);
+        result.current.tags.moveTag(1, 2);
+      });
+
+      expect(tagNames(result)).toEqual(['Dinner', 'Quick', 'Italian']);
+    });
+
+    test('marks the tags field dirty', async () => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.moveTag(0, 1);
+      });
+
+      expect(result.current.form.form.getFieldState('recipeTags').isDirty).toBe(true);
+    });
+
+    test('marks the tags field dirty on removal', async () => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.removeTag('Italian');
+      });
+
+      expect(result.current.form.form.getFieldState('recipeTags').isDirty).toBe(true);
+    });
+
+    test('marks the tags field dirty when a user-added tag is accepted', async () => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.addTag('Vegetarian');
+      });
+
+      await waitFor(() => {
+        expect(tagNames(result)).toContain('Vegetarian');
+      });
+      expect(result.current.form.form.getFieldState('recipeTags').isDirty).toBe(true);
+    });
+
+    test('marks the tags field dirty when a similar tag is accepted from the validation queue', async () => {
+      const acceptedTag = { id: 5, name: 'Vegetarian' };
+      mockFindSimilarTags.mockImplementation((name: string) =>
+        name === 'Vegetarien' ? [acceptedTag] : []
+      );
+      const wrapper = createTagsWrapper(createMockRecipeProp('edit', recipeWithThreeTags));
+      const { result } = await renderHook(
+        () => ({
+          tags: useRecipeTags(),
+          form: useRecipeForm(),
+          dialogs: useRecipeDialogs(),
+        }),
+        { wrapper }
+      );
+      await waitFor(() => {
+        expect(result.current.form.form.getValues('recipeTags')!).toHaveLength(3);
+      });
+
+      await act(() => {
+        result.current.tags.addTag('Vegetarien');
+      });
+
+      await waitFor(() => {
+        expect(result.current.dialogs.validationQueue?.type).toBe('Tag');
+      });
+      expect(tagNames(result)).not.toContain('Vegetarian');
+      expect(result.current.form.form.getFieldState('recipeTags').isDirty).toBe(false);
+
+      const queue = result.current.dialogs.validationQueue as TagValidationProps;
+      await act(() => {
+        queue.onValidated(queue.items[0]!, acceptedTag);
+      });
+
+      expect(tagNames(result)).toContain('Vegetarian');
+      expect(result.current.form.form.getFieldState('recipeTags').isDirty).toBe(true);
+    });
+
+    test('keeps the tags field pristine for a system addTagIfNotDuplicate write', async () => {
+      const result = await renderTagsHook();
+
+      await act(() => {
+        result.current.tags.addTagIfNotDuplicate({ id: 4, name: 'Mexican' });
+      });
+
+      expect(tagNames(result)).toContain('Mexican');
+      expect(result.current.form.form.getFieldState('recipeTags').isDirty).toBe(false);
     });
   });
 

@@ -166,6 +166,26 @@ describe('RecipeEdit', () => {
       });
     });
 
+    test('moving a tag arms the discard guard', async () => {
+      const { getByTestId } = await renderRoute(mockRouteEdit);
+
+      await fireEvent.press(getByTestId('RecipeTags::MoveTag'));
+
+      await waitFor(() => {
+        expect(isPreventRemoveArmed()).toBe(true);
+      });
+    });
+
+    test('removing a tag arms the discard guard', async () => {
+      const { getByTestId } = await renderRoute(mockRouteEdit);
+
+      await fireEvent.press(getByTestId('RecipeTags::RemoveTag'));
+
+      await waitFor(() => {
+        expect(isPreventRemoveArmed()).toBe(true);
+      });
+    });
+
     test('keeps the user on the form when the discard is cancelled', async () => {
       const { getByTestId } = await renderRoute(mockRouteEdit);
 
@@ -285,6 +305,32 @@ describe('RecipeEdit', () => {
       };
       newEditProp.recipe.tags.splice(0, 1);
 
+      checkImage(newEditProp, getByTestId);
+      checkTitle(newEditProp, getByTestId, queryByTestId);
+      checkDescription(newEditProp, getByTestId, queryByTestId);
+      checkTags(newEditProp, getByTestId, queryByTestId);
+      checkIngredients(newEditProp, getByTestId, queryByTestId);
+      checkPersons(newEditProp, getByTestId, queryByTestId);
+      checkTime(newEditProp, getByTestId, queryByTestId);
+      checkPreparation(newEditProp, getByTestId, queryByTestId);
+    });
+
+    test('moves the first recipeTag after the second and reflects the order in RecipeTags only', async () => {
+      const { getByTestId, queryByTestId } = await renderRoute(mockRouteEdit);
+
+      await fireEvent.press(getByTestId('RecipeTags::MoveTag'));
+      const [firstTag, secondTag, ...otherTags] = mockRouteEdit.recipe.tags;
+      const newEditProp: EditRecipeProp = {
+        mode: mockRouteEdit.mode,
+        recipe: {
+          ...mockRouteEdit.recipe,
+          tags: [secondTag!, firstTag!, ...otherTags].map(tag => ({ ...tag })),
+        },
+      };
+
+      expect(JSON.parse(getByTestId('RecipeTags::TagsList').props.children)).toEqual(
+        newEditProp.recipe.tags.map(tag => tag.name)
+      );
       checkImage(newEditProp, getByTestId);
       checkTitle(newEditProp, getByTestId, queryByTestId);
       checkDescription(newEditProp, getByTestId, queryByTestId);

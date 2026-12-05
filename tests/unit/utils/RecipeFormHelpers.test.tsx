@@ -604,6 +604,7 @@ describe('RecipeFormHelpers', () => {
   describe('buildRecipeTagsProps', () => {
     const mockAddTag = jest.fn();
     const mockRemoveTag = jest.fn();
+    const mockMoveTag = jest.fn();
     const mockTags = [{ id: 1, name: 'Italian' }];
 
     test('returns readOnly type for readOnly mode', () => {
@@ -613,6 +614,7 @@ describe('RecipeFormHelpers', () => {
         randomTags: ['Lunch'],
         addTag: mockAddTag,
         removeTag: mockRemoveTag,
+        moveTag: mockMoveTag,
       });
       expect(result.type).toBe('readOnly');
     });
@@ -624,6 +626,7 @@ describe('RecipeFormHelpers', () => {
         randomTags: ['Lunch'],
         addTag: mockAddTag,
         removeTag: mockRemoveTag,
+        moveTag: mockMoveTag,
       });
       expect(result.type).toBe('addOrEdit');
     });
@@ -635,6 +638,7 @@ describe('RecipeFormHelpers', () => {
         randomTags: ['Lunch'],
         addTag: mockAddTag,
         removeTag: mockRemoveTag,
+        moveTag: mockMoveTag,
       });
       expect(result.type).toBe('addOrEdit');
     });
@@ -646,8 +650,46 @@ describe('RecipeFormHelpers', () => {
         randomTags: ['Lunch'],
         addTag: mockAddTag,
         removeTag: mockRemoveTag,
+        moveTag: mockMoveTag,
       });
       expect(result.type).toBe('addOrEdit');
+    });
+
+    test.each([
+      recipeStateType.edit,
+      recipeStateType.addOCR,
+      recipeStateType.addManual,
+      recipeStateType.addScrape,
+    ])('forwards tag callbacks and names in %s mode', stackMode => {
+      const result = buildRecipeTagsProps({
+        stackMode,
+        recipeTags: mockTags,
+        randomTags: ['Lunch'],
+        addTag: mockAddTag,
+        removeTag: mockRemoveTag,
+        moveTag: mockMoveTag,
+      });
+      expect(result).toEqual(
+        expect.objectContaining({
+          type: 'addOrEdit',
+          tagsList: ['Italian'],
+          addNewTag: mockAddTag,
+          removeTag: mockRemoveTag,
+          moveTag: mockMoveTag,
+        })
+      );
+    });
+
+    test('omits moveTag in readOnly mode', () => {
+      const result = buildRecipeTagsProps({
+        stackMode: recipeStateType.readOnly,
+        recipeTags: mockTags,
+        randomTags: ['Lunch'],
+        addTag: mockAddTag,
+        removeTag: mockRemoveTag,
+        moveTag: mockMoveTag,
+      });
+      expect(result).toEqual({ type: 'readOnly', tagsList: ['Italian'] });
     });
   });
 
@@ -1124,6 +1166,7 @@ describe('withScan wiring', () => {
           randomTags: [],
           addTag: jest.fn(),
           removeTag: jest.fn(),
+          moveTag: jest.fn(),
         });
         return props.type === 'addOrEdit' ? props.withScan : undefined;
       },
