@@ -1,3 +1,10 @@
+## [3.2.0](https://github.com/AntoC-dev/Recipedia/compare/v3.1.0...v3.2.0) (2026-12-06)
+
+### Features
+
+* **ingredients:** pre-select similar ingredient type when adding ([1f28517](https://github.com/AntoC-dev/Recipedia/commit/1f28517cf0d774dcdcf0c1b0397aece5b048d682)), closes [#488](https://github.com/AntoC-dev/Recipedia/issues/488)
+* **ingredients:** pre-select similar ingredient type when adding ([#797](https://github.com/AntoC-dev/Recipedia/issues/797)) ([5dc5ac0](https://github.com/AntoC-dev/Recipedia/commit/5dc5ac0f9bbf72a21c2212127c8a6072d784ca6d)), closes [#488](https://github.com/AntoC-dev/Recipedia/issues/488)
+
 ## [3.1.0](https://github.com/AntoC-dev/Recipedia/compare/v3.0.0...v3.1.0) (2026-12-06)
 
 ### Features
