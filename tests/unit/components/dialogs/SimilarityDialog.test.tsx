@@ -632,6 +632,30 @@ describe('SimilarityDialog', () => {
       });
     });
 
+    test('closes ItemDialog when the new item name changes', async () => {
+      const props: SimilarityDialogProps = {
+        testId,
+        isVisible: true,
+        onClose: mockOnClose,
+        item: {
+          type: 'Ingredient',
+          newItemName: 'firstingredient',
+          onConfirm: mockOnConfirm,
+        },
+      };
+
+      const { getByTestId, queryByTestId, rerender } = await renderDialog(props);
+
+      await fireEvent.press(getByTestId(`${modalTestId}::AddButton`));
+      expect(getByTestId(`${testId}::ItemDialog::IsVisible`).props.children).toBe(true);
+
+      await rerender(
+        <SimilarityDialog {...props} item={{ ...props.item, newItemName: 'secondingredient' }} />
+      );
+
+      expect(queryByTestId(`${testId}::ItemDialog::IsVisible`)).toBeNull();
+    });
+
     test('leaves ingredient type empty when no similar ingredient exists', async () => {
       const props: SimilarityDialogProps = {
         testId,
