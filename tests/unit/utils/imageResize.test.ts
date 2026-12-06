@@ -12,9 +12,6 @@ import {
   mockManipulatorContext,
   setMockImageDimensions,
 } from '@mocks/deps/expo-image-manipulator-mock';
-import { mockDecodedImageRef, mockLoadAsync } from '@mocks/deps/expo-image-mock';
-
-jest.mock('expo-image', () => require('@mocks/deps/expo-image-mock'));
 
 describe('reachesBound', () => {
   test('is false when the longest side is below the bound', () => {
@@ -75,7 +72,6 @@ describe('resizeImageToBound', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     setMockImageDimensions(1280, 960);
-    mockLoadAsync.mockResolvedValue(mockDecodedImageRef);
     mockManipulatorContext.renderAsync.mockResolvedValue(mockImageRef);
     mockImageRef.saveAsync.mockResolvedValue({
       uri: 'file:///cache/manipulated.jpg',
@@ -87,19 +83,11 @@ describe('resizeImageToBound', () => {
   test('decodes the source once, directly at the bounded size', async () => {
     await resizeImageToBound(sourceUri, 'jpg');
 
-    expect(mockLoadAsync).toHaveBeenCalledTimes(1);
-    expect(mockLoadAsync).toHaveBeenCalledWith(sourceUri, {
+    expect(ImageManipulator.manipulate).toHaveBeenCalledTimes(1);
+    expect(ImageManipulator.manipulate).toHaveBeenCalledWith(sourceUri, {
       maxWidth: MAX_IMAGE_DIMENSION,
       maxHeight: MAX_IMAGE_DIMENSION,
     });
-  });
-
-  test('re-encodes the bounded bitmap without decoding the source again', async () => {
-    await resizeImageToBound(sourceUri, 'jpg');
-
-    expect(ImageManipulator.manipulate).toHaveBeenCalledTimes(1);
-    expect(ImageManipulator.manipulate).toHaveBeenCalledWith(mockDecodedImageRef);
-    expect(ImageManipulator.manipulate).not.toHaveBeenCalledWith(sourceUri);
     expect(mockManipulatorContext.renderAsync).toHaveBeenCalledTimes(1);
   });
 
@@ -137,7 +125,6 @@ describe('resizeImageToBound', () => {
     const result = await resizeImageToBound(sourceUri, 'gif');
 
     expect(result).toEqual({ uri: sourceUri, resized: false });
-    expect(mockLoadAsync).not.toHaveBeenCalled();
     expect(ImageManipulator.manipulate).not.toHaveBeenCalled();
   });
 
@@ -167,16 +154,20 @@ describe('resizeImageToBound', () => {
     expect(mockImageRef.saveAsync).not.toHaveBeenCalled();
   });
 
-  test('keeps the original when decoding the source throws', async () => {
-    mockLoadAsync.mockRejectedValue(new Error('decode failed'));
+  test('keeps the original and releases nothing when opening the source throws', async () => {
+    ImageManipulator.manipulate.mockImplementationOnce(() => {
+      throw new Error('unsupported source');
+    });
 
     const result = await resizeImageToBound(sourceUri, 'jpg');
 
     expect(result).toEqual({ uri: sourceUri, resized: false });
-    expect(ImageManipulator.manipulate).not.toHaveBeenCalled();
+    expect(mockManipulatorContext.renderAsync).not.toHaveBeenCalled();
+    expect(mockManipulatorContext.release).not.toHaveBeenCalled();
+    expect(mockImageRef.release).not.toHaveBeenCalled();
   });
 
-  test('keeps the original when rendering the bounded bitmap throws', async () => {
+  test('keeps the original when decoding the bounded bitmap throws', async () => {
     mockManipulatorContext.renderAsync.mockRejectedValue(new Error('render failed'));
 
     const result = await resizeImageToBound(sourceUri, 'jpg');
@@ -192,37 +183,37 @@ describe('resizeImageToBound', () => {
     expect(result).toEqual({ uri: sourceUri, resized: false });
   });
 
-  test('releases both native bitmaps after writing the bounded copy', async () => {
+  test('releases the manipulator context and the rendered image after writing the bounded copy', async () => {
     await resizeImageToBound(sourceUri, 'jpg');
 
     expect(mockImageRef.release).toHaveBeenCalledTimes(1);
-    expect(mockDecodedImageRef.release).toHaveBeenCalledTimes(1);
+    expect(mockManipulatorContext.release).toHaveBeenCalledTimes(1);
   });
 
-  test('releases both native bitmaps when the image is smaller than the bound', async () => {
+  test('releases the manipulator context and the rendered image when the image is smaller than the bound', async () => {
     setMockImageDimensions(800, 600);
 
     await resizeImageToBound(sourceUri, 'jpg');
 
     expect(mockImageRef.release).toHaveBeenCalledTimes(1);
-    expect(mockDecodedImageRef.release).toHaveBeenCalledTimes(1);
+    expect(mockManipulatorContext.release).toHaveBeenCalledTimes(1);
   });
 
-  test('releases both native bitmaps when saving throws', async () => {
+  test('releases the manipulator context and the rendered image when saving throws', async () => {
     mockImageRef.saveAsync.mockRejectedValue(new Error('out of space'));
 
     await resizeImageToBound(sourceUri, 'jpg');
 
     expect(mockImageRef.release).toHaveBeenCalledTimes(1);
-    expect(mockDecodedImageRef.release).toHaveBeenCalledTimes(1);
+    expect(mockManipulatorContext.release).toHaveBeenCalledTimes(1);
   });
 
-  test('releases the decoded bitmap when rendering throws', async () => {
+  test('releases the manipulator context when decoding throws', async () => {
     mockManipulatorContext.renderAsync.mockRejectedValue(new Error('render failed'));
 
     await resizeImageToBound(sourceUri, 'jpg');
 
-    expect(mockDecodedImageRef.release).toHaveBeenCalledTimes(1);
+    expect(mockManipulatorContext.release).toHaveBeenCalledTimes(1);
     expect(mockImageRef.release).not.toHaveBeenCalled();
   });
 });

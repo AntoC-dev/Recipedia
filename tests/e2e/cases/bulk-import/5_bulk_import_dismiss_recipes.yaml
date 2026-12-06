@@ -23,6 +23,10 @@ tags:
     timeout: 300000
     label: "Wait - For first recipe to appear"
 
+- runFlow:
+    file: "../../flows/bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait - For recipe discovery to complete"
+
 - tapOn:
     id: "BulkImportDiscovery::(fresh|seen)-0::DismissButton"
     label: "Action - Dismiss first recipe"

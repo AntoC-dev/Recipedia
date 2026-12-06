@@ -8,10 +8,10 @@
  * recipes.
  *
  * These helpers cap the longest side of an image at {@link MAX_IMAGE_DIMENSION}
- * before it reaches permanent storage. The source is decoded once, directly at
- * the reduced size, through `expo-image` (ImageIO thumbnail decode on iOS, Glide
- * downsampling on Android), then re-encoded through `expo-image-manipulator`
- * while preserving the original container format.
+ * before it reaches permanent storage. `expo-image-manipulator` decodes the
+ * source once, directly at the reduced size (ImageIO thumbnail decode on iOS,
+ * downsampled decode on Android), then re-encodes it while preserving the
+ * original container format.
  *
  * @example
  * ```typescript
@@ -26,8 +26,12 @@
  * @module imageResize
  */
 
-import { Image, type ImageRef as DecodedImageRef } from 'expo-image';
-import { ImageManipulator, SaveFormat, type ImageRef } from 'expo-image-manipulator';
+import {
+  ImageManipulator,
+  SaveFormat,
+  type ImageManipulatorContext,
+  type ImageRef,
+} from 'expo-image-manipulator';
 import { fileSystemLogger } from '@utils/logger';
 
 /**
@@ -123,9 +127,9 @@ export function saveFormatForExtension(extension: string): SaveFormat | null {
  * `resized: false` so callers can fall back to storing the source as-is.
  *
  * The source is decoded once, directly at the reduced size, so no full-size
- * bitmap is ever built; the decoder applies EXIF orientation. Both native
- * references are released before returning so peak bitmap memory does not
- * depend on the JS collector.
+ * bitmap is ever built; the decoder applies EXIF orientation. The manipulator
+ * context and the rendered image are released before returning so peak bitmap
+ * memory does not depend on the JS collector.
  *
  * @param sourceUri - URI of the image to downscale
  * @param extension - Source file extension, used to keep the container format
@@ -150,15 +154,15 @@ export async function resizeImageToBound(
     return { uri: sourceUri, resized: false };
   }
 
-  let decoded: DecodedImageRef | null = null;
+  let context: ImageManipulatorContext | null = null;
   let rendered: ImageRef | null = null;
 
   try {
-    decoded = await Image.loadAsync(sourceUri, {
+    context = ImageManipulator.manipulate(sourceUri, {
       maxWidth: MAX_IMAGE_DIMENSION,
       maxHeight: MAX_IMAGE_DIMENSION,
     });
-    rendered = await ImageManipulator.manipulate(decoded).renderAsync();
+    rendered = await context.renderAsync();
 
     if (!reachesBound(rendered)) {
       fileSystemLogger.debug('Image already within bound, skipping downscale', {
@@ -186,6 +190,6 @@ export async function resizeImageToBound(
     return { uri: sourceUri, resized: false };
   } finally {
     rendered?.release();
-    decoded?.release();
+    context?.release();
   }
 }

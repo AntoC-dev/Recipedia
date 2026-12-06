@@ -12,11 +12,9 @@ appId: "com.recipedia"
     id: "BulkImportSettings::Provider::hellofresh"
     label: "Select HelloFresh provider"
 
-- extendedWaitUntil:
-    notVisible:
-      id: "BulkImportDiscovery::DiscoveryProgress"
-    timeout: 1800000
-    label: "Wait for recipe discovery to complete (30 min)"
+- runFlow:
+    file: "../bulk-import/waitForDiscoveryComplete.yaml"
+    label: "Wait for recipe discovery to complete"
 
 - scrollUntilVisible:
     element:
