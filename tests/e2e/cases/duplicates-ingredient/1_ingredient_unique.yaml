@@ -117,6 +117,11 @@ tags:
       INGREDIENT_NAME: "AUniqueIngredient"
     label: "Assert - Verify adding modal appears"
 
+- assertVisible:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::ConfirmButton"
+    enabled: false
+    label: "Assert - Confirm disabled while no type is selected"
+
 - tapOn:
     id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion"
     label: "Action - Expand type accordion"

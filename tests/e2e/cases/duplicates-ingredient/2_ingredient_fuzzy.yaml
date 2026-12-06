@@ -80,8 +80,122 @@ tags:
       DISMISS_ID: "RecipeIngredients::1::Unit"
     label: "Action - Enter fuzzy ingredient name again"
 
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::SimilarityDialog::AddButton"
+    label: "Action - Add fuzzy ingredient as new"
+
+- extendedWaitUntil:
+    visible:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::Title"
+    timeout: 10000
+    label: "Wait for add modal to appear"
+
+- assertVisible:
+    text: ".*Oil and Fat.*"
+    label: "Assert - Type is pre-selected from the similar ingredient"
+
+- assertVisible:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::ConfirmButton"
+    enabled: true
+    label: "Assert - Confirm is enabled thanks to the pre-selected type"
+
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion"
+    label: "Action - Expand the type accordion"
+
+- extendedWaitUntil:
+    visible:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion::ingredientTypes.*"
+    timeout: 5000
+    label: "Wait for type accordion to be expanded"
+
+- scrollUntilVisible:
+    element:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion::ingredientTypes.baking"
+    direction: DOWN
+    speed: 20
+    timeout: 1200000
+    centerElement: true
+    label: "Action - Scroll to baking ingredient type"
+
+- waitForAnimationToEnd:
+    label: "Wait for scroll animation to end"
+
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion::ingredientTypes.baking"
+    label: "Action - Override type with Baking"
+
 - runFlow:
-    file: "../../flows/recipe/ingredients/confirmAddNewIngredient.yaml"
+    file: "../../flows/waitForCheckSettle.yaml"
+    env:
+      CHECK_TEXT: "radio button, checked"
+    label: "Wait for item to settle after check (platform-specific)"
+
+- scrollUntilVisible:
+    element:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion"
+    direction: UP
+    speed: 20
+    timeout: 1200000
+    centerElement: true
+    label: "Action - Scroll back to top of the type accordion"
+
+- waitForAnimationToEnd:
+    label: "Wait for scroll animation to end"
+
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion"
+    label: "Action - Close the type accordion"
+
+- extendedWaitUntil:
+    notVisible:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::TypeAccordion::ingredientTypes.*"
+    timeout: 5000
+    label: "Wait for type accordion to be closed"
+
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::SeasonalityCalendar"
+    label: "Action - Expand seasonality accordion"
+
+- extendedWaitUntil:
+    visible:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::SeasonalityCalendar::.*"
+    timeout: 5000
+    label: "Wait for seasonality accordion to be expanded"
+
+- scrollUntilVisible:
+    element:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::SeasonalityCalendar::5"
+    direction: DOWN
+    speed: 20
+    timeout: 1200000
+    centerElement: true
+    label: "Action - Scroll to may seasonality"
+
+- waitForAnimationToEnd
+
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::SeasonalityCalendar::5"
+    label: "Action - Select may for seasonality"
+
+- runFlow:
+    file: "../../flows/waitForCheckSettle.yaml"
+    env:
+      CHECK_TEXT: "May"
+    label: "Wait for item to settle after check (platform-specific)"
+
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::SeasonalityCalendar"
+    label: "Action - Collapse seasonality accordion"
+
+- extendedWaitUntil:
+    notVisible:
+      id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::SeasonalityCalendar::.*"
+    timeout: 5000
+    label: "Wait for seasonality accordion to be closed"
+
+- tapOn:
+    id: "RecipeValidation::ValidationQueue::Ingredient::ItemDialog::AddModal::ConfirmButton"
     label: "Action - Confirm adding fuzzy ingredient as new"
 
 - assertVisible:
