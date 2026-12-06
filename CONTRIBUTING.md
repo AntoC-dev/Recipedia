@@ -261,7 +261,7 @@ pnpm run test:unit:watch
 - **Components**: Test rendering, props, and user interactions
 - **Utilities**: Test all public functions and edge cases
 - **Database**: Mock database operations in unit tests
-- **Coverage**: Aim for >80% code coverage
+- **Coverage**: CI fails if global coverage drops below `coverageThreshold` in `jest.config.js` (raise it as coverage grows) or if the PR coverage report falls under 75% overall
 
 ### Integration Tests
 
