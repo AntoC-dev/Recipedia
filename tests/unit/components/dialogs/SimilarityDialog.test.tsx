@@ -608,6 +608,51 @@ describe('SimilarityDialog', () => {
       expect(getByTestId(`${testId}::ItemDialog::Item::Type`).props.children).toBe('Ingredient');
     });
 
+    test('pre-selects the similar ingredient type when adding a new variant', async () => {
+      const props: SimilarityDialogProps = {
+        testId,
+        isVisible: true,
+        onClose: mockOnClose,
+        item: {
+          type: 'Ingredient',
+          newItemName: `Fresh ${similarIngredient.name}`,
+          similarItem: similarIngredient,
+          onConfirm: mockOnConfirm,
+          onUseExisting: mockOnUseExisting,
+        },
+      };
+
+      const { getByTestId } = await renderDialog(props);
+
+      await fireEvent.press(getByTestId(`${modalTestId}::AddButton`));
+
+      expect(JSON.parse(getByTestId(`${testId}::ItemDialog::Item::Value`).props.children)).toEqual({
+        name: `Fresh ${similarIngredient.name}`,
+        type: similarIngredient.type,
+      });
+    });
+
+    test('leaves ingredient type empty when no similar ingredient exists', async () => {
+      const props: SimilarityDialogProps = {
+        testId,
+        isVisible: true,
+        onClose: mockOnClose,
+        item: {
+          type: 'Ingredient',
+          newItemName: 'newingredient',
+          onConfirm: mockOnConfirm,
+        },
+      };
+
+      const { getByTestId } = await renderDialog(props);
+
+      await fireEvent.press(getByTestId(`${modalTestId}::AddButton`));
+
+      expect(JSON.parse(getByTestId(`${testId}::ItemDialog::Item::Value`).props.children)).toEqual({
+        name: 'newingredient',
+      });
+    });
+
     test('opens ItemDialog with correct props for tag', async () => {
       const newName = 'newtag';
       const props: SimilarityDialogProps = {

@@ -16,7 +16,8 @@
  *
  * Resolution Options:
  * - **Use Existing**: Select similar item found in database
- * - **Add New**: Create new item despite similarity
+ * - **Add New**: Create new item despite similarity (an ingredient's type is pre-selected
+ *   from the similar ingredient, still overridable)
  * - **Edit & Add**: Modify details before adding new item
  * - **Cancel**: Dismiss without action
  *
@@ -391,6 +392,7 @@ export function SimilarityDialog({ testId, isVisible, onClose, item }: Similarit
                   type: item.type,
                   value: {
                     name: item.newItemName,
+                    type: item.similarItem?.type,
                   },
                   onConfirmIngredient: (mode: DialogMode, newItem: IngredientDraft) => {
                     void handleItemDialogConfirm(mode, newItem);
