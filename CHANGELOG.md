@@ -1,3 +1,10 @@
+## [3.1.0](https://github.com/AntoC-dev/Recipedia/compare/v3.0.0...v3.1.0) (2026-12-06)
+
+### Features
+
+* **recipe:** reorder tags by long-press drag in recipe edit ([26a3171](https://github.com/AntoC-dev/Recipedia/commit/26a317115e3e86672b1d5c715db60344a12743f6)), closes [#682](https://github.com/AntoC-dev/Recipedia/issues/682)
+* **recipe:** reorder tags by long-press drag in recipe edit ([#793](https://github.com/AntoC-dev/Recipedia/issues/793)) ([b42b54c](https://github.com/AntoC-dev/Recipedia/commit/b42b54c2677b0cb775a36e917d9926b575056521)), closes [#682](https://github.com/AntoC-dev/Recipedia/issues/682)
+
 ## [3.0.0](https://github.com/AntoC-dev/Recipedia/compare/v2.64.1...v3.0.0) (2026-12-05)
 
 ### ⚠ BREAKING CHANGES
