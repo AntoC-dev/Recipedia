@@ -548,6 +548,7 @@ function RecipeFormBody({
           randomTags={randomTags}
           addTag={tags.addTag}
           removeTag={tags.removeTag}
+          moveTag={tags.moveTag}
         />
         <RecipePersonsField form={form} stackMode={stackMode} t={t} />
         <RecipeIngredientsField form={form} stackMode={stackMode} t={t} />

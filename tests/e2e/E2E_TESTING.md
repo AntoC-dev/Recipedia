@@ -427,6 +427,17 @@ is Android-only.
 instead of scrolling internally. Keep it that way, and anchor scrolls with
 `from: { id: ... }` when a flow works near large text fields.
 
+### Long-press drag
+
+Maestro has no drag command. A slow element-anchored swipe acts as one: the
+first ~200ms move under the touch slop, so the long press activates, then the
+swipe drags. `recipe-edit` case 1 reorders tags with `RecipeTags::1::Chip`
+swiped LEFT over 15s on both platforms. 8s is the local minimum (6s fails on
+Android) but fails on the slower iOS CI simulator, where the long-press timer
+fires late; 15s leaves about 300ms of slack. The speed scales with the distance
+from the chip to the screen edge, so re-check the duration when the CI device
+changes.
+
 ## SearchBar Patterns
 
 While the search bar is focused (`searchBarClicked === true`) the recipe grid

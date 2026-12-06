@@ -18,6 +18,8 @@ import { RecipeDatabase } from '@utils/RecipeDatabase';
 import { init as initFileSystem } from '@utils/FileGestion';
 import { cleanupOrphanedImages } from '@utils/FileGestion';
 import { enableFreeze } from 'react-native-screens';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { StyleSheet } from 'react-native';
 import { animationsDisabled } from '@utils/Constants';
 
 // TODO manage horizontal mode
@@ -127,24 +129,26 @@ function AppContent() {
   }
 
   return (
-    <DefaultPersonsProvider>
-      <SeasonFilterProvider>
-        <DarkModeContext.Provider
-          value={{
-            isDarkMode: darkMode,
-            toggleDarkMode,
-          }}
-        >
-          <PaperProvider theme={theme}>
-            <SafeAreaProvider>
-              <NavigationContainer>
-                <AppWrapper />
-              </NavigationContainer>
-            </SafeAreaProvider>
-          </PaperProvider>
-        </DarkModeContext.Provider>
-      </SeasonFilterProvider>
-    </DefaultPersonsProvider>
+    <GestureHandlerRootView style={styles.gestureRoot}>
+      <DefaultPersonsProvider>
+        <SeasonFilterProvider>
+          <DarkModeContext.Provider
+            value={{
+              isDarkMode: darkMode,
+              toggleDarkMode,
+            }}
+          >
+            <PaperProvider theme={theme}>
+              <SafeAreaProvider>
+                <NavigationContainer>
+                  <AppWrapper />
+                </NavigationContainer>
+              </SafeAreaProvider>
+            </PaperProvider>
+          </DarkModeContext.Provider>
+        </SeasonFilterProvider>
+      </DefaultPersonsProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -165,3 +169,7 @@ export function App() {
 }
 
 export default App;
+
+const styles = StyleSheet.create({
+  gestureRoot: { flex: 1 },
+});

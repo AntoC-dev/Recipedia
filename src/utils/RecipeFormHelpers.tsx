@@ -341,7 +341,7 @@ export function buildRecipeDescriptionProps({
  *
  * Handles mode-specific behavior:
  * - readOnly: Displays tags as read-only chips
- * - edit/add modes: Editable tags with add/remove functionality (the Scan
+ * - edit/add modes: Editable tags with add/remove/move functionality (the Scan
  *   button shows in OCR mode only)
  *
  * @param stackMode - Current recipe screen mode
@@ -349,6 +349,7 @@ export function buildRecipeDescriptionProps({
  * @param randomTags - Suggested tags for display
  * @param addTag - Callback to add a new tag
  * @param removeTag - Callback to remove a tag by name
+ * @param moveTag - Callback to move a tag from one index to another
  * @returns Props object for RecipeTags component
  */
 export interface RecipeTagsPropsInput extends BaseFieldInput {
@@ -356,6 +357,7 @@ export interface RecipeTagsPropsInput extends BaseFieldInput {
   randomTags: string[];
   addTag: (newTag: string) => void;
   removeTag: (tagName: string) => void;
+  moveTag: (from: number, to: number) => void;
 }
 
 export function buildRecipeTagsProps({
@@ -364,6 +366,7 @@ export function buildRecipeTagsProps({
   randomTags,
   addTag,
   removeTag,
+  moveTag,
 }: RecipeTagsPropsInput): RecipeTagProps {
   const tagsExtracted = extractTagsName(recipeTags);
   if (stackMode === recipeStateType.readOnly) {
@@ -376,6 +379,7 @@ export function buildRecipeTagsProps({
     randomTags: randomTags.join(', '),
     addNewTag: addTag,
     removeTag: removeTag,
+    moveTag: moveTag,
     withScan: stackMode === recipeStateType.addOCR,
   };
 }

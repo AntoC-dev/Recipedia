@@ -10,6 +10,8 @@ import { testIngredients } from '@test-data/ingredientsDataset';
 import { testRecipes } from '@test-data/recipesDataset';
 import { RecipeDatabase } from '@utils/RecipeDatabase';
 import { recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
+import { setMockDragEndIndices } from '@mocks/deps/react-native-sortables-mock';
+import { padding } from '@styles/spacing';
 
 jest.mock('@components/atomic/RoundButton', () => ({
   RoundButton: require('@mocks/components/atomic/RoundButton-mock').roundButtonMock,
@@ -29,10 +31,23 @@ describe('RecipeTags Component', () => {
   const renderRecipeTags = async (props: RecipeTagProps) => {
     const result = await renderWithRecipeDialogs(<RecipeTags {...props} />);
 
+    const readyTestID =
+      props.type === 'readOnly' ? 'RecipeTags::PropType' : 'RecipeTags::HeaderText';
     await waitFor(() => {
-      expect(result.getByTestId('RecipeTags::PropType')).toBeTruthy();
+      expect(result.getByTestId(readyTestID)).toBeTruthy();
     });
     return result;
+  };
+
+  const chipTestID = (index: number) => `RecipeTags::${index}::Chip`;
+  const expectChipsInOrder = (
+    getByTestId: Awaited<ReturnType<typeof renderRecipeTags>>['getByTestId'],
+    tags: string[]
+  ) => {
+    tags.forEach((tag, index) => {
+      expect(getByTestId(`${chipTestID(index)}::Children`)).toHaveTextContent(tag);
+      expect(getByTestId(`${chipTestID(index)}::CloseIcon`)).toHaveTextContent('close');
+    });
   };
 
   describe('readOnly mode', () => {
@@ -50,8 +65,18 @@ describe('RecipeTags Component', () => {
       sampleTags.forEach((tag, index) => {
         expect(getByTestId(`RecipeTags::Item::${index}::Uri`).props.children).toEqual(tag);
       });
-      expect(getByTestId('RecipeTags::Icon').props.children).toBeUndefined();
       expect(getByTestId('HorizontalList::OnPress')).toBeTruthy();
+    });
+
+    it('renders no sortable list nor editable chip', async () => {
+      const { queryByTestId } = await renderRecipeTags({
+        type: 'readOnly',
+        tagsList: sampleTags,
+      });
+
+      expect(queryByTestId(chipTestID(0))).toBeNull();
+      expect(queryByTestId('Sortable::Flex')).toBeNull();
+      expect(queryByTestId('RecipeTags::HeaderText')).toBeNull();
     });
   });
 
@@ -59,8 +84,9 @@ describe('RecipeTags Component', () => {
     const randomTags = `${sampleTags[6]}, ${sampleTags[1]}, ${sampleTags[11]}`;
     const addNewTagMock = jest.fn();
     const removeTagMock = jest.fn();
+    const moveTagMock = jest.fn();
 
-    const defaultProps: RecipeTagProps = {
+    const defaultProps: RecipeTagProps & { type: 'addOrEdit' } = {
       type: 'addOrEdit',
       tagsList: new Array<string>(
         sampleTags[sampleTags.length - 1]!,
@@ -70,7 +96,9 @@ describe('RecipeTags Component', () => {
       randomTags: randomTags,
       addNewTag: addNewTagMock,
       removeTag: removeTagMock,
+      moveTag: moveTagMock,
     };
+    const [, , lastTag] = defaultProps.tagsList as [string, string, string];
 
     const dbInstance = RecipeDatabase.getInstance();
     beforeEach(async () => {
@@ -99,22 +127,65 @@ describe('RecipeTags Component', () => {
         const { getByTestId, queryByTestId } = await renderRecipeTags(defaultProps);
 
         expect(queryByTestId('RecipeTags::OpenModal::RoundButton::OnPressFunction')).toBeNull();
+        expect(getByTestId('RecipeTags::HeaderText')).toHaveTextContent('filters.tags:');
 
         expect(getByTestId('RecipeTags::ElementText').props.children).toContain(randomTags);
 
-        expect(getByTestId('RecipeTags::PropType').props.children).toEqual('Tag');
-        expect(getByTestId('RecipeTags::ItemCount').props.children).toEqual(
-          defaultProps.tagsList.length.toString()
-        );
-
-        defaultProps.tagsList.forEach((tag, index) => {
-          expect(getByTestId(`RecipeTags::Item::${index}::Uri`).props.children).toEqual(tag);
-        });
-        expect(getByTestId('RecipeTags::Icon').props.children).toEqual('close');
-        expect(getByTestId('HorizontalList::OnPress')).toBeTruthy();
+        expectChipsInOrder(getByTestId, defaultProps.tagsList);
+        expect(queryByTestId(chipTestID(defaultProps.tagsList.length))).toBeNull();
+        expect(queryByTestId('RecipeTags::PropType')).toBeNull();
 
         expect(getByTestId('RecipeTags::RoundButton::Icon').props.children).toEqual('plus');
         expect(getByTestId('RecipeTags::RoundButton::OnPressFunction')).toBeTruthy();
+      });
+
+      describe('tag chip reordering and removal', () => {
+        it('renders the chips inside a wrapping sortable flex with gaps and opaque inactive chips', async () => {
+          const { getByTestId } = await renderRecipeTags(defaultProps);
+
+          expect(JSON.parse(getByTestId('Sortable::Props').props.children)).toEqual({
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            columnGap: padding.medium,
+            rowGap: padding.medium,
+            inactiveItemOpacity: 1,
+          });
+        });
+
+        it.each([
+          [0, 2],
+          [2, 0],
+          [1, 2],
+        ])('moves the dragged tag from index %i to index %i on drag end', async (from, to) => {
+          setMockDragEndIndices(from, to);
+          const { getByTestId } = await renderRecipeTags(defaultProps);
+
+          await fireEvent.press(getByTestId('Sortable::DragEnd'));
+
+          expect(moveTagMock).toHaveBeenCalledTimes(1);
+          expect(moveTagMock).toHaveBeenCalledWith(from, to);
+          expect(removeTagMock).not.toHaveBeenCalled();
+        });
+
+        it('ignores a drag that ends at its starting index', async () => {
+          setMockDragEndIndices(1, 1);
+          const { getByTestId } = await renderRecipeTags(defaultProps);
+
+          await fireEvent.press(getByTestId('Sortable::DragEnd'));
+
+          expect(moveTagMock).not.toHaveBeenCalled();
+          expect(removeTagMock).not.toHaveBeenCalled();
+        });
+
+        it('removes the tag when its close icon is pressed', async () => {
+          const { getByTestId } = await renderRecipeTags(defaultProps);
+
+          await fireEvent.press(getByTestId(`${chipTestID(2)}::OnClose`));
+
+          expect(removeTagMock).toHaveBeenCalledTimes(1);
+          expect(removeTagMock).toHaveBeenCalledWith(lastTag);
+          expect(moveTagMock).not.toHaveBeenCalled();
+        });
       });
 
       it('does not show a new tag input initially', async () => {
@@ -123,7 +194,6 @@ describe('RecipeTags Component', () => {
         await waitFor(() => {
           expect(getByTestId('RecipeTags::HeaderText')).toBeTruthy();
         });
-        // No new tag input should be rendered at the start.
         expect(queryByTestId('RecipeTags::List::1')).toBeNull();
       });
 
@@ -147,6 +217,24 @@ describe('RecipeTags Component', () => {
         expect(
           getByTestId('RecipeTags::List::0::TextInputWithDropdown::Label').props.children
         ).toBeUndefined();
+        expect(getByTestId('RecipeTags::List::0::TextInputWithDropdown::OnValidate')).toBeTruthy();
+      });
+
+      it('ignores a blank validation and keeps the new tag input open', async () => {
+        const { getByTestId } = await renderRecipeTags(defaultProps);
+
+        await fireEvent.press(getByTestId('RecipeTags::RoundButton::OnPressFunction'));
+        await waitFor(() =>
+          expect(
+            getByTestId('RecipeTags::List::0::TextInputWithDropdown::OnValidateBlank')
+          ).toBeTruthy()
+        );
+
+        await fireEvent.press(
+          getByTestId('RecipeTags::List::0::TextInputWithDropdown::OnValidateBlank')
+        );
+
+        expect(addNewTagMock).not.toHaveBeenCalled();
         expect(getByTestId('RecipeTags::List::0::TextInputWithDropdown::OnValidate')).toBeTruthy();
       });
 
@@ -239,16 +327,7 @@ describe('RecipeTags Component', () => {
 
         expect(getByTestId('RecipeTags::ElementText').props.children).toContain(randomTags);
 
-        expect(getByTestId('RecipeTags::PropType').props.children).toEqual('Tag');
-        expect(getByTestId('RecipeTags::ItemCount').props.children).toEqual(
-          defaultProps.tagsList.length.toString()
-        );
-
-        defaultProps.tagsList.forEach((tag, index) => {
-          expect(getByTestId(`RecipeTags::Item::${index}::Uri`).props.children).toEqual(tag);
-        });
-        expect(getByTestId('RecipeTags::Icon').props.children).toEqual('close');
-        expect(getByTestId('HorizontalList::OnPress')).toBeTruthy();
+        expectChipsInOrder(getByTestId, defaultProps.tagsList);
 
         expect(getByTestId('RecipeTags::RoundButton::Icon').props.children).toEqual('plus');
         expect(getByTestId('RecipeTags::RoundButton::OnPressFunction')).toBeTruthy();
@@ -320,6 +399,7 @@ describe('RecipeTags Component', () => {
         randomTags: '',
         addNewTag: jest.fn(),
         removeTag: jest.fn(),
+        moveTag: jest.fn(),
       };
 
       const { getByTestId } = await renderRecipeTags(props);

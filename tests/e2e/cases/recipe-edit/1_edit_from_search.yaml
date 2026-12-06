@@ -38,6 +38,32 @@ tags:
 
 - scrollUntilVisible:
     element:
+      id: "RecipeTags::1::Chip"
+    direction: DOWN
+    speed: 20
+    timeout: 60000
+    centerElement: true
+    label: "Action - Scroll to the tags"
+
+- swipe:
+    from:
+      id: "RecipeTags::1::Chip"
+    direction: LEFT
+    duration: 15000
+    label: "Action - Drag Quick Meal before Italian"
+
+- assertVisible:
+    id: "RecipeTags::0::Chip"
+    text: "Quick Meal"
+    label: "Assert - First tag is now Quick Meal"
+
+- assertVisible:
+    id: "RecipeTags::1::Chip"
+    text: "Italian"
+    label: "Assert - Second tag is now Italian"
+
+- scrollUntilVisible:
+    element:
       id: "Recipe::RecipeNutrition::NutritionTable::Title"
     direction: DOWN
     speed: 20
@@ -72,6 +98,25 @@ tags:
 - tapOn:
     id: "Recipe::AppBar::Validate"
     label: "Action - Save changes and return to read-only mode"
+
+- scrollUntilVisible:
+    element:
+      id: "RecipeTags::1::Chip"
+    direction: UP
+    speed: 20
+    timeout: 60000
+    centerElement: true
+    label: "Action - Scroll to the saved tags"
+
+- assertVisible:
+    id: "RecipeTags::0::Chip"
+    text: "Quick Meal"
+    label: "Assert - Saved first tag is Quick Meal"
+
+- assertVisible:
+    id: "RecipeTags::1::Chip"
+    text: "Italian"
+    label: "Assert - Saved second tag is Italian"
 
 - tapOn:
     id: "Recipe::AppBar::BackButton"

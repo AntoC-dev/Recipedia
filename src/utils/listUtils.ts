@@ -1,8 +1,9 @@
 /**
- * listUtils - Utility functions for FlashList and FlatList configuration
+ * listUtils - Utility functions for list configuration and manipulation
  *
  * Provides stable key extractor functions for list components, ensuring proper
- * item identity tracking for recycling and re-render optimisation.
+ * item identity tracking for recycling and re-render optimisation, and pure
+ * array helpers such as reordering.
  *
  * @module listUtils
  */
@@ -32,4 +33,21 @@ export function getRecipeKey(item: recipeTableElement): string {
  */
 export function getSettingsItemKey(item: ingredientTableElement | tagTableElement): string {
   return item.id.toString();
+}
+
+/**
+ * Returns a copy of `items` with the element at `from` moved to index `to`.
+ * Out-of-range indices return an unchanged copy.
+ *
+ * @param items - Source array, left untouched
+ * @param from - Index of the element to move
+ * @param to - Destination index
+ * @returns New array with the element moved
+ */
+export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
+  if (from < 0 || from >= items.length || to < 0 || to >= items.length) {
+    return [...items];
+  }
+  const remaining = [...items.slice(0, from), ...items.slice(from + 1)];
+  return [...remaining.slice(0, to), ...items.slice(from, from + 1), ...remaining.slice(to)];
 }
