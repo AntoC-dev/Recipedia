@@ -27,7 +27,7 @@ appId: "com.recipedia"
 
 - extendedWaitUntil:
     visible:
-      id: "com.android.chrome:id/menu_button"
+      id: "com.android.chrome:id/url_bar"
     timeout: 30000
     label: "Wait for the Chrome toolbar"
 
@@ -36,12 +36,12 @@ appId: "com.recipedia"
     label: "Wait for the page to finish loading"
 
 - tapOn:
-    id: "com.android.chrome:id/menu_button"
-    label: "Open the Chrome menu"
+    id: "com.android.chrome:id/url_bar"
+    label: "Focus the address bar to show the current page's actions"
 
 - tapOn:
     text: "Share.*"
-    label: "Share the page"
+    label: "Share the page from the address bar"
 
 - runFlow:
     when:
