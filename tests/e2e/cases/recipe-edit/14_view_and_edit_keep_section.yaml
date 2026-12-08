@@ -84,7 +84,7 @@ tags:
     label: "Wait for the view screen"
 
 - assertNotVisible:
-    id: "RecipeTags::0::Chip"
+    id: "RecipeImage"
     label: "Assert - Edit to view, other section: the view left the preparation for the start of the ingredients"
 
 - assertVisible:
