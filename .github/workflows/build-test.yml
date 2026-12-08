@@ -193,7 +193,7 @@ jobs:
           path: coverage/cobertura-coverage.xml
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           minimum_coverage: 75
-          fail_below_threshold: false
+          fail_below_threshold: true
           show_missing: false
           show_line: true
           show_branch: true

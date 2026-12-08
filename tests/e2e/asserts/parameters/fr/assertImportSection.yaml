@@ -13,6 +13,14 @@ appId: "com.recipedia"
     text: "Import en masse"
     label: "Bulk Import section header is displayed with correct text"
 
+- scrollUntilVisible:
+    element:
+      id: "Parameters::Section::Import::DismissedRecipes::Item"
+    direction: DOWN
+    speed: 20
+    centerElement: true
+    label: "Scroll to the last Import item"
+
 - runFlow:
     when:
       platform: iOS

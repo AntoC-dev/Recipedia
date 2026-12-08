@@ -28,6 +28,14 @@ module.exports = {
         '!modules/vision-text-recognition/src/VisionTextRecognitionModule.ts',
     ],
     coverageReporters: ['json', 'lcov', 'cobertura', 'text'],
+    coverageThreshold: {
+        global: {
+            statements: 90,
+            branches: 90,
+            functions: 90,
+            lines: 90,
+        },
+    },
     moduleNameMapper: {
         '^fuse.js/dist/fuse.js$': '<rootDir>/node_modules/fuse.js/dist/fuse.js',
         '^.+\\.html$': '<rootDir>/tests/mocks/deps/html-asset-mock.js',

@@ -6,7 +6,7 @@ appId: "com.recipedia"
     visible:
       id: "icon_thumbnail"
       index: ${(output.galleryPhotoCount || 1) - 1}
-    timeout: 3000
+    timeout: 10000
     optional: true
     label: "Check the picker lists ${output.galleryPhotoCount || 1} photos"
 

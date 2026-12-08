@@ -1,16 +1,18 @@
 appId: com.recipedia
 ---
-- launchApp:
+- stopApp:
     appId: com.google.android.documentsui
+    label: "Close any Files app state left by an earlier attempt"
 
-- tapOn:
-    text: "Show roots"
-    label: "Open the burger menu to find the pictures"
+- openLink:
+    link: "content://com.android.providers.media.documents/root/images_root"
+    label: "Open the Files app directly on the Images root"
 
-- tapOn:
-    text: Images
-    index: 1
-    label: "Press images category"
+- extendedWaitUntil:
+    visible: "Pictures"
+    timeout: 5000
+    optional: true
+    label: "Wait for the Pictures folder if the gallery has photos"
 
 - runFlow:
     file: "cleanupPictures.yaml"
