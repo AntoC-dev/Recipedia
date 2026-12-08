@@ -70,13 +70,23 @@ appId: com.recipedia
                 id: "com.android.settings:id/add_language"
                 label: "Open the language picker"
 
-            - scrollUntilVisible:
-                element:
+            - tapOn:
+                id: "android:id/locale_search_menu"
+                label: "Open the language search"
+
+            - inputText:
+                text: "Fran"
+                label: "Search for Français"
+
+            - extendedWaitUntil:
+                visible:
                   id: "android:id/locale"
                   text: "Français.*"
-                direction: DOWN
-                speed: 60
+                timeout: 10000
                 label: "Find Français in the picker"
+
+            - hideKeyboard:
+                label: "Hide the search keyboard"
 
             - tapOn:
                 id: "android:id/locale"
