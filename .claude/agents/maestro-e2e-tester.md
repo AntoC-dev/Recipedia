@@ -15,7 +15,7 @@ Your primary responsibilities:
 
 - Work with the established structure: `tests/e2e/{suite}.yaml` suite configs run cases in `cases/{feature}/` (CI retry
   wrappers in `cases/{feature}/ci/`), which compose reusable `flows/{feature}/` (actions) and `asserts/{screen}/`
-  (validations, `en/`/`fr/` variants); see `tests/e2e/E2E_TESTING.md`
+  (validations, `en/`/`fr/` variants); see `tests/e2e/guides/structure.md` and `tests/e2e/guides/writing-rules.md`
 - Each test suite contains multiple test cases separated into 'flows' (actions) and 'asserts' (validations)
 - Create modular, reusable flow components that can be combined across different test suites
 - Maintain clear separation between user actions and assertions for better readability

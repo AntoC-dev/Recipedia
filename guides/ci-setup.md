@@ -133,7 +133,7 @@ iOS notes:
 
 Per-job outputs: `maestro-logs-{platform}-{job}.zip` and `junit-e2e-{platform}-{job}` (a grouped job holds one `{suite}/` folder and one `report-{suite}.xml` per suite). After all E2E jobs finish, `merge-test-artifacts` (runs `always()`) merges the JUnit reports, bundles the logs into `maestro-logs-android.zip` and `maestro-logs-ios.zip` plus `e2e-junit-merged`, scans them for credentials, and deletes the per-suite artifacts. `test-result-summary` then posts a single sticky PR comment combining unit and E2E results.
 
-For writing and debugging flows, see [tests/e2e/E2E_TESTING.md](../tests/e2e/E2E_TESTING.md#troubleshooting).
+For writing and debugging flows, see [tests/e2e/guides/debugging.md](../tests/e2e/guides/debugging.md#troubleshooting).
 
 ## Performance
 

@@ -1,6 +1,5 @@
 appId: "com.recipedia"
 ---
-# iOS taps the AppBar button: Maestro's edge swipe is a velocity-less flick that iOS rejects (see E2E_TESTING.md).
 - runFlow:
     when:
       platform: iOS

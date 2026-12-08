@@ -38,8 +38,8 @@ function versionToCode(version: string): number {
  * the trade-off is that it relies on the invariant that store builds keep
  * animations on and automation builds turn them off. `EAS_BUILD_PROFILE` can't be
  * used because EAS only injects it into the build job, after the bundle id is
- * resolved for credentials. See `tests/e2e/E2E_TESTING.md` → "Production Smoke
- * Build" for the full rationale.
+ * resolved for credentials. The `smoke` suite relying on this is described in
+ * `tests/e2e/guides/ci.md` → "Production Smoke Build".
  *
  * @param baseAppId - The platform-agnostic application id (e.g. `com.recipedia`).
  * @param env - Environment variables to read the dataset type and animation flag
