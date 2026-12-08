@@ -30,6 +30,26 @@ appId: "com.recipedia"
     id: "BulkImportValidation::Tag::.*::SkipChip"
     label: "Assert - Tag skip chip is displayed in the card"
 
+- runFlow:
+    file: "../../../flows/recipe/validation/validateOneTagReviewItem.yaml"
+    label: "Action - Add one tag as new"
+
+- tapOn:
+    id: "BulkImportValidation::Tag::.*::UndoButton"
+    label: "Action - Undo the added tag"
+
+- assertNotVisible:
+    id: "BulkImportValidation::Tag::.*::UndoButton"
+    label: "Assert - No tag is resolved after undo"
+
+- runFlow:
+    file: "../../../flows/recipe/validation/validateOneTagReviewItem.yaml"
+    label: "Action - Add the same tag as new again (no duplicate block)"
+
+- assertVisible:
+    id: "BulkImportValidation::Tag::.*::UndoButton"
+    label: "Assert - Re-added tag is resolved"
+
 - scrollUntilVisible:
     element:
       id: "BulkImportValidation::IngredientSectionHeader"

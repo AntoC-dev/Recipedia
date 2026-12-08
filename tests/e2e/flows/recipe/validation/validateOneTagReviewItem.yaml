@@ -20,6 +20,11 @@ appId: "com.recipedia"
     timeout: 10000
     label: "Wait for tag add dialog"
 
+- assertVisible:
+    id: "BulkImportValidation::AddNewDialog::AddModal::ConfirmButton"
+    enabled: true
+    label: "Confirm button is enabled"
+
 - tapOn:
     id: "BulkImportValidation::AddNewDialog::AddModal::ConfirmButton"
     label: "Confirm adding the tag"

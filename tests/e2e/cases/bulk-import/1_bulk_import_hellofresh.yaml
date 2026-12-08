@@ -79,6 +79,83 @@ tags:
     file: "../../asserts/bulk-import/fr/assertValidationReviewScreen.yaml"
     label: "Assert - Verify validation review screen"
 
+- scrollUntilVisible:
+    element:
+      id: "BulkImportValidation::Tag::.*::UndoButton"
+    direction: DOWN
+    speed: 20
+    centerElement: true
+    label: "Action - Scroll to the re-added tag"
+
+- tapOn:
+    id: "BulkImportValidation::Tag::.*::UndoButton"
+    label: "Action - Undo the re-added tag to pick a database tag instead"
+
+- scrollUntilVisible:
+    element:
+      id: "BulkImportValidation::Tag::.*::PickChip"
+    direction: DOWN
+    speed: 20
+    centerElement: true
+    label: "Action - Scroll to a pending tag pick chip"
+
+- waitForAnimationToEnd
+
+- tapOn:
+    id: "BulkImportValidation::Tag::.*::PickChip"
+    label: "Action - Open the database tag picker"
+
+- extendedWaitUntil:
+    visible:
+      id: "BulkImportValidation::PickDialog::Searchbar"
+    timeout: 10000
+    label: "Wait - For the database tag picker"
+
+- runFlow:
+    file: "../../flows/focusField.yaml"
+    env:
+      TARGET_ID: "BulkImportValidation::PickDialog::Searchbar"
+    label: "Action - Focus the picker search bar"
+
+- runFlow:
+    file: "../../flows/inputText.yaml"
+    env:
+      TARGET_ID: "BulkImportValidation::PickDialog::Searchbar"
+      VALUE: "Tag with space"
+    label: "Action - Search the seeded tag Tag with space"
+
+- runFlow:
+    file: "../../flows/dismissKeyboardVia.yaml"
+    env:
+      KEY: "Search"
+    label: "Action - Dismiss keyboard (platform-specific)"
+
+- runFlow:
+    file: "../../flows/waitForKeyboardDismiss.yaml"
+    label: "Wait - For keyboard to disappear"
+
+- extendedWaitUntil:
+    visible:
+      id: "BulkImportValidation::PickDialog::Item::0"
+      text: ".*Tag with space.*"
+    timeout: 10000
+    label: "Wait - For Tag with space to be the only search result"
+
+- tapOn:
+    id: "BulkImportValidation::PickDialog::Item::0"
+    label: "Action - Pick Tag with space for the scraped tag"
+
+- extendedWaitUntil:
+    notVisible:
+      id: "BulkImportValidation::PickDialog::Searchbar"
+    timeout: 10000
+    label: "Wait - For the database tag picker to close"
+
+- assertVisible:
+    id: "BulkImportValidation::Tag::.*::StatusText"
+    text: "Associé à « Tag with space »"
+    label: "Assert - Scraped tag is mapped to Tag with space"
+
 - runFlow:
     file: "../../flows/recipe/validation/validateAllReviewItems.yaml"
     label: "Action - Validate all tags and ingredients"
@@ -96,6 +173,51 @@ tags:
 - tapOn:
     id: "BottomTabs::Search"
     label: "Verification - Navigate to Search"
+
+- waitForAnimationToEnd
+
+- tapOn:
+    id: "SearchScreen::FiltersToggleButtons"
+    label: "Verification - Open the filter page"
+
+- scrollUntilVisible:
+    element:
+      id: "SearchScreen::FilterAccordion::Accordion::\\d+"
+      text: "Étiquettes"
+    direction: DOWN
+    speed: 20
+    centerElement: true
+    label: "Verification - Scroll to Tags accordion"
+
+- tapOn:
+    id: "SearchScreen::FilterAccordion::Accordion::\\d+"
+    text: "Étiquettes"
+    label: "Verification - Expand Tags accordion"
+
+- scrollUntilVisible:
+    element:
+      id: "SearchScreen::FilterAccordion::Accordion::\\d+::Item::\\d+"
+      text: ".*Tag with space.*"
+    direction: DOWN
+    speed: 20
+    centerElement: true
+    label: "Verification - Scroll to Tag with space filter"
+
+- assertVisible:
+    id: "SearchScreen::FilterAccordion::Accordion::\\d+::Item::\\d+"
+    text: ".*Tag with space.*"
+    label: "Verification - Picked tag Tag with space is on an imported recipe (no seeded recipe uses it)"
+
+- scrollUntilVisible:
+    element:
+      id: "SearchScreen::FiltersToggleButtons"
+    direction: UP
+    speed: 40
+    label: "Verification - Scroll back to the filter toggle"
+
+- tapOn:
+    id: "SearchScreen::FiltersToggleButtons"
+    label: "Verification - Close the filter page"
 
 - waitForAnimationToEnd
 
