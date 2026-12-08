@@ -58,12 +58,13 @@ describe('PreparationSection', () => {
   it('renders prefix, children, and add button', async () => {
     const onAddStep = jest.fn();
     const { getByTestId, getByText } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={onAddStep}>
+      <PreparationSection prefixText='Preparation' onAddStep={onAddStep}>
         <React.Fragment>{getChildText()}</React.Fragment>
       </PreparationSection>
     );
 
-    expect(getByTestId('RecipePreparation::PrefixText').props.children).toEqual('Preparation :');
+    expect(getByTestId('RecipePreparation::PrefixText').props.children).toEqual('Preparation');
+    expect(getByTestId('RecipePreparation::PrefixText').props.variant).toBe('titleMedium');
     expect(getByText('child-marker')).toBeTruthy();
     expect(getByTestId('RecipePreparation::AddButton::RoundButton::Icon').props.children).toEqual(
       'plus'
@@ -76,7 +77,7 @@ describe('PreparationSection', () => {
   it('fires onAddStep when add button pressed', async () => {
     const onAddStep = jest.fn();
     const { getByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={onAddStep}>
+      <PreparationSection prefixText='Preparation' onAddStep={onAddStep}>
         {null}
       </PreparationSection>
     );
@@ -93,7 +94,7 @@ describe('PreparationSection layout', () => {
     'gives the add button the round button style (withScan: %s)',
     async withScan => {
       const { getByTestId } = await renderWithRecipeDialogs(
-        <PreparationSection prefixText='Preparation :' onAddStep={jest.fn()} withScan={withScan}>
+        <PreparationSection prefixText='Preparation' onAddStep={jest.fn()} withScan={withScan}>
           {null}
         </PreparationSection>
       );
@@ -108,7 +109,7 @@ describe('PreparationSection layout', () => {
 describe('PreparationSection when withScan is set', () => {
   it('renders scan and add buttons with the right icons and labels', async () => {
     const { getByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={jest.fn()} withScan>
+      <PreparationSection prefixText='Preparation' onAddStep={jest.fn()} withScan>
         {null}
       </PreparationSection>
     );
@@ -130,7 +131,7 @@ describe('PreparationSection when withScan is set', () => {
   it('fires the OCR modal opener and onAddStep independently', async () => {
     const onAddStep = jest.fn();
     const { getByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={onAddStep} withScan>
+      <PreparationSection prefixText='Preparation' onAddStep={onAddStep} withScan>
         {null}
       </PreparationSection>
     );
@@ -150,7 +151,7 @@ describe('PreparationSection when withScan is set', () => {
 
   it('does not render the scan button without withScan', async () => {
     const { queryByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={jest.fn()}>
+      <PreparationSection prefixText='Preparation' onAddStep={jest.fn()}>
         {null}
       </PreparationSection>
     );
@@ -161,7 +162,7 @@ describe('PreparationSection when withScan is set', () => {
 describe('PreparationSection empty state', () => {
   it('keeps the plus new-step button when empty without withScan', async () => {
     const { getByTestId, queryByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={jest.fn()} isEmpty>
+      <PreparationSection prefixText='Preparation' onAddStep={jest.fn()} isEmpty>
         {null}
       </PreparationSection>
     );
@@ -177,7 +178,7 @@ describe('PreparationSection empty state', () => {
 
   it('renders scan and pencil add-manually buttons when withScan is set', async () => {
     const { getByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={jest.fn()} isEmpty withScan>
+      <PreparationSection prefixText='Preparation' onAddStep={jest.fn()} isEmpty withScan>
         {null}
       </PreparationSection>
     );
@@ -196,7 +197,7 @@ describe('PreparationSection empty state', () => {
   it('fires the OCR modal opener and onAddStep callbacks independently', async () => {
     const onAddStep = jest.fn();
     const { getByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={onAddStep} isEmpty withScan>
+      <PreparationSection prefixText='Preparation' onAddStep={onAddStep} isEmpty withScan>
         {null}
       </PreparationSection>
     );
@@ -217,7 +218,7 @@ describe('PreparationSection empty state', () => {
 
   it('keeps the plus new-step button when isEmpty is false', async () => {
     const { getByTestId } = await renderWithRecipeDialogs(
-      <PreparationSection prefixText='Preparation :' onAddStep={jest.fn()} isEmpty={false} withScan>
+      <PreparationSection prefixText='Preparation' onAddStep={jest.fn()} isEmpty={false} withScan>
         {null}
       </PreparationSection>
     );

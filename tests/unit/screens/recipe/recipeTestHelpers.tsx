@@ -96,19 +96,19 @@ export function checkTitle(
       expect(queryByTestId('RecipeTitle::OpenModal')).toBeNull();
       break;
     case 'edit':
-      expect(getByTestId('RecipeTitle::RootText').props.children).toEqual('title:');
+      expect(getByTestId('RecipeTitle::RootText').props.children).toEqual('title');
       expect(getByTestId('RecipeTitle::TextEditable').props.children).toEqual(prop.recipe.title);
       expect(getByTestId('RecipeTitle::SetTextToEdit').props.children).toBeTruthy();
       expect(queryByTestId('RecipeTitle::OpenModal')).toBeNull();
       break;
     case 'addManually':
-      expect(getByTestId('RecipeTitle::RootText').props.children).toEqual('title:');
+      expect(getByTestId('RecipeTitle::RootText').props.children).toEqual('title');
       expect(getByTestId('RecipeTitle::TextEditable').props.children).toEqual(newValueExpected);
       expect(getByTestId('RecipeTitle::SetTextToEdit').props.children).toBeTruthy();
       expect(queryByTestId('RecipeTitle::OpenModal')).toBeNull();
       break;
     case 'addFromPic':
-      expect(getByTestId('RecipeTitle::RootText').props.children).toEqual('title:');
+      expect(getByTestId('RecipeTitle::RootText').props.children).toEqual('title');
       expect(queryByTestId('RecipeTitle::TextEditable')).toBeNull();
       expect(queryByTestId('RecipeTitle::SetTextToEdit')).toBeNull();
       if (prop.imgUri === defaultUri) {
@@ -136,7 +136,7 @@ export function checkDescription(
       expect(queryByTestId('RecipeDescription::OpenModal')).toBeNull();
       break;
     case 'edit':
-      expect(getByTestId('RecipeDescription::RootText').props.children).toEqual('description:');
+      expect(getByTestId('RecipeDescription::RootText').props.children).toEqual('description');
       expect(getByTestId('RecipeDescription::TextEditable').props.children).toEqual(
         prop.recipe.description
       );
@@ -144,7 +144,7 @@ export function checkDescription(
       expect(queryByTestId('RecipeDescription::OpenModal')).toBeNull();
       break;
     case 'addManually':
-      expect(getByTestId('RecipeDescription::RootText').props.children).toEqual('description:');
+      expect(getByTestId('RecipeDescription::RootText').props.children).toEqual('description');
       expect(getByTestId('RecipeDescription::TextEditable').props.children).toEqual(
         newValueExpected
       );
@@ -152,7 +152,7 @@ export function checkDescription(
       expect(queryByTestId('RecipeDescription::OpenModal')).toBeNull();
       break;
     case 'addFromPic':
-      expect(getByTestId('RecipeDescription::RootText').props.children).toEqual('description:');
+      expect(getByTestId('RecipeDescription::RootText').props.children).toEqual('description');
       expect(queryByTestId('RecipeDescription::TextEditable')).toBeNull();
       expect(queryByTestId('RecipeDescription::SetTextToEdit')).toBeNull();
       if (prop.imgUri === defaultUri) {
@@ -231,7 +231,7 @@ export function checkIngredients(
       expect(queryByTestId('RecipeIngredients::AddButton')).toBeNull();
       break;
     case 'edit':
-      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toEqual('ingredients: ');
+      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toEqual('ingredients');
       expect(getByTestId('RecipeIngredients::AddButton::RoundButton::Icon').props.children).toEqual(
         'plus'
       );
@@ -251,14 +251,14 @@ export function checkIngredients(
       });
       break;
     case 'addManually':
-      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toEqual('ingredients: ');
+      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toEqual('ingredients');
       expect(getByTestId('RecipeIngredients::AddButton::RoundButton::Icon').props.children).toEqual(
         'plus'
       );
       expect(queryByTestId('RecipeIngredients::OpenModalNames')).toBeNull();
       break;
     case 'addFromPic':
-      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toEqual('ingredients: ');
+      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toEqual('ingredients');
       if (prop.imgUri.length === 0) {
         expect(
           getByTestId('RecipeIngredients::OpenModalNames::RoundButton::Icon').props.children

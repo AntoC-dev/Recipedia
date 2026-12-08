@@ -103,6 +103,7 @@ describe('RecipeText Component', () => {
     });
 
     assertBasicStructure(getByTestId, titleText.value);
+    expect(getByTestId('test-recipe-text::Text').props.variant).toBe('titleMedium');
   });
 
   test('renders paragraph text with correct variant mapping', async () => {

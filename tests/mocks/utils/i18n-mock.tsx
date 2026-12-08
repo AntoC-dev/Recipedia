@@ -75,7 +75,6 @@ export function i18nMock() {
     imageButtonNumbered: 'Image {{number}}',
 
     'recipe.nutrition.title': 'recipe.nutrition.title',
-    'recipe.nutrition.titleSimple': 'recipe.nutrition.titleSimple',
     'recipe.nutrition.per100g': 'recipe.nutrition.per100g',
     'recipe.nutrition.perPortionTab': 'recipe.nutrition.perPortionTab',
     'recipe.nutrition.removeNutrition': 'recipe.nutrition.removeNutrition',
