@@ -34,6 +34,19 @@ Measures React render performance and compares PR head against the base-branch
 baseline.
 
 - Tests: `tests/perf/*.perf.tsx`, via `measureRenders()`
+- Non-render hot paths (DB writes and cascades, import history, bulk import
+  save/matching, first-launch seeding, duplicate check) via `measureFunction()`
+  / `measureAsyncFunction()`
+- DB perf tests run on in-memory `node:sqlite` with a mocked
+  `withTransactionAsync` (no `BEGIN`/`COMMIT`, no fsync): they catch JS, cache
+  and notify overhead regressions, not disk-sync gains. Transaction or fsync
+  work (e.g. #804) needs before/after device timing too
+- The gate ignores duration regressions under one 60 fps frame (16.7 ms), so DB
+  write tests loop N operations per measured run (state reset in Reassure's
+  per-run `beforeEach`) to keep their mean above a frame. Sub-frame scenarios
+  that cannot be batched (`clearMenu`, `clearPurchasedIngredients`,
+  `removeFromMenu` of the last uncooked recipe) are informational: PR comment
+  only, they can never trip the gate
 - CI: `build-test.yml` → `reassure-performance` job posts a sticky PR comment,
   then **`check-reassure-regression.mjs` blocks merge** on any significant
   render-count regression (only when the count is stable across runs, i.e.
