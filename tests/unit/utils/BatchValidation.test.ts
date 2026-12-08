@@ -5,13 +5,23 @@ import {
   collectUniqueItems,
   getValidationProgress,
   initializeBatchValidation,
+  persistDraftMappings,
 } from '@utils/BatchValidation';
 import {
+  IngredientDraft,
   ingredientTableElement,
   ingredientType,
+  TagDraft,
   tagTableElement,
 } from '@customTypes/DatabaseElementTypes';
-import { ConvertedImportRecipe } from '@customTypes/BulkImportTypes';
+import { RecipeDatabase } from '@utils/RecipeDatabase';
+import { BatchValidationState, ConvertedImportRecipe } from '@customTypes/BulkImportTypes';
+import { PersistedMappings } from '@customTypes/ValidationTypes';
+
+const persistedMappingsOf = (state: BatchValidationState): PersistedMappings => ({
+  tagMappings: state.tagMappings as Map<string, tagTableElement>,
+  ingredientMappings: state.ingredientMappings as Map<string, ingredientTableElement>,
+});
 
 const createMockRecipe = (
   title: string,
@@ -321,7 +331,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes).toHaveLength(1);
       expect(validatedRecipes[0]!.ingredients[0]!.name).toBe('Chicken');
@@ -343,7 +353,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('500');
       expect(validatedRecipes[0]!.ingredients[0]!.unit).toBe('kg');
@@ -362,7 +372,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.type).toBe(ingredientType.meat);
     });
@@ -371,7 +381,7 @@ describe('BatchValidation', () => {
       const recipes = [createMockRecipe('Test', [], [{ name: 'UnknownIngredient' }])];
       const state = initializeBatchValidation(recipes);
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients).toHaveLength(0);
     });
@@ -391,7 +401,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.tags).toHaveLength(0);
     });
@@ -412,7 +422,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.title).toBe('Test Recipe');
       expect(validatedRecipes[0]!.description).toBe('Test Recipe description');
@@ -446,7 +456,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes).toHaveLength(2);
       expect(validatedRecipes[0]!.title).toBe('Recipe 1');
@@ -472,7 +482,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.persons).toBe(4);
     });
@@ -495,7 +505,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('200');
     });
@@ -518,7 +528,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 2);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 2);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('50');
     });
@@ -541,7 +551,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('100');
     });
@@ -564,7 +574,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('100');
     });
@@ -587,7 +597,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('');
     });
@@ -625,7 +635,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('200');
       expect(validatedRecipes[0]!.ingredients[1]!.quantity).toBe('400');
@@ -651,7 +661,11 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes([recipe1, recipe2], state, 4);
+      const validatedRecipes = applyMappingsToRecipes(
+        [recipe1, recipe2],
+        persistedMappingsOf(state),
+        4
+      );
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('200');
       expect(validatedRecipes[1]!.ingredients[0]!.quantity).toBe('100');
@@ -675,32 +689,43 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 3);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 3);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('150');
     });
 
-    it('falls back to mappedIngredient.quantity when ing.quantity is empty, and scales that fallback', () => {
-      const recipes = [
-        {
-          ...createMockRecipe('Test Recipe', [], [{ name: 'Chicken', quantity: '', unit: 'g' }]),
-          persons: 2,
-        },
-      ];
+    it('keeps each recipe own quantity and note instead of the mapping ones', () => {
+      const recipeWithQuantity = createMockRecipe(
+        'With quantity',
+        [],
+        [{ name: 'Basil', quantity: '10', unit: 'g' }]
+      );
+      recipeWithQuantity.ingredients[0]!.note = 'fresh';
+      const recipeWithoutQuantity = createMockRecipe(
+        'Without quantity',
+        [],
+        [{ name: 'Basil', quantity: '', unit: 'g' }]
+      );
+      const recipes = [recipeWithQuantity, recipeWithoutQuantity];
       const state = initializeBatchValidation(recipes);
 
-      addIngredientMapping(state, 'Chicken', {
+      addIngredientMapping(state, 'Basil', {
         id: 1,
-        name: 'Chicken',
+        name: 'Basil',
         unit: 'g',
-        quantity: '80',
-        type: ingredientType.meat,
+        quantity: '10',
+        note: 'fresh',
+        type: ingredientType.spice,
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
-      expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('160');
+      expect(validatedRecipes[0]!.ingredients[0]).toEqual(
+        expect.objectContaining({ quantity: '10', note: 'fresh' })
+      );
+      expect(validatedRecipes[1]!.ingredients[0]!.quantity).toBe('');
+      expect(validatedRecipes[1]!.ingredients[0]!.note).toBeUndefined();
     });
 
     it('preserves quantity as-is when recipe.persons is 0', () => {
@@ -721,7 +746,7 @@ describe('BatchValidation', () => {
         season: [],
       });
 
-      const validatedRecipes = applyMappingsToRecipes(recipes, state, 4);
+      const validatedRecipes = applyMappingsToRecipes(recipes, persistedMappingsOf(state), 4);
 
       expect(validatedRecipes[0]!.ingredients[0]!.quantity).toBe('100');
     });
@@ -785,5 +810,332 @@ describe('BatchValidation', () => {
       expect(progress.totalIngredients).toBe(2);
       expect(progress.totalTags).toBe(1);
     });
+  });
+});
+
+describe('persistDraftMappings', () => {
+  const database = RecipeDatabase.getInstance();
+  const addTag = (tag: TagDraft) => database.addTag(tag);
+  const addIngredient = (ingredient: IngredientDraft) => database.addIngredient(ingredient);
+  const draftFlour: IngredientDraft = {
+    name: 'Flour',
+    unit: 'g',
+    quantity: '200',
+    note: 'sifted',
+    type: ingredientType.cereal,
+    season: [],
+  };
+
+  beforeEach(async () => {
+    await database.init();
+  });
+
+  afterEach(async () => {
+    await database.closeAndReset();
+  });
+
+  test('returns empty mappings without inserting when given empty maps', async () => {
+    const result = await persistDraftMappings(
+      { tagMappings: new Map(), ingredientMappings: new Map() },
+      addTag,
+      addIngredient
+    );
+
+    expect(result.tagMappings.size).toBe(0);
+    expect(result.ingredientMappings.size).toBe(0);
+    expect(database.get_tags()).toEqual([]);
+    expect(database.get_ingredients()).toEqual([]);
+  });
+
+  test('keeps entries that already have an id without inserting them', async () => {
+    const existingTag = await database.addTag({ name: 'Italian' });
+    const existingIngredient = await database.addIngredient(draftFlour);
+
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map([['italian', existingTag]]),
+        ingredientMappings: new Map([['flour', existingIngredient]]),
+      },
+      addTag,
+      addIngredient
+    );
+
+    expect(result.tagMappings.get('italian')).toEqual(existingTag);
+    expect(result.ingredientMappings.get('flour')).toEqual(existingIngredient);
+    expect(database.get_tags()).toHaveLength(1);
+    expect(database.get_ingredients()).toHaveLength(1);
+  });
+
+  test('inserts a draft tag and writes its id back', async () => {
+    const result = await persistDraftMappings(
+      { tagMappings: new Map([['dessert', { name: 'Dessert' }]]), ingredientMappings: new Map() },
+      addTag,
+      addIngredient
+    );
+
+    const insertedTag = database.get_tags().find(tag => tag.name === 'Dessert');
+    expect(insertedTag).toBeDefined();
+    expect(result.tagMappings.get('dessert')).toEqual(insertedTag);
+  });
+
+  test('inserts one tag for several keys resolving to the same normalized draft name', async () => {
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map<string, TagDraft>([
+          ['dessert', { name: 'Dessert' }],
+          ['desserts', { name: ' dessert ' }],
+        ]),
+        ingredientMappings: new Map(),
+      },
+      addTag,
+      addIngredient
+    );
+
+    expect(database.get_tags()).toHaveLength(1);
+    expect(result.tagMappings.get('dessert')!.id).toBe(result.tagMappings.get('desserts')!.id);
+  });
+
+  test('reuses the id of an existing ingredient sharing the draft normalized name', async () => {
+    const existingFlour = await database.addIngredient(draftFlour);
+
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map(),
+        ingredientMappings: new Map<string, IngredientDraft>([
+          ['flours', { ...draftFlour, name: 'flour', quantity: '50' }],
+          ['flour', existingFlour],
+        ]),
+      },
+      addTag,
+      addIngredient
+    );
+
+    expect(database.get_ingredients()).toHaveLength(1);
+    expect(result.ingredientMappings.get('flours')!.id).toBe(existingFlour.id);
+  });
+
+  test('reuses the id of an existing tag sharing the draft normalized name', async () => {
+    const existingDessert = await database.addTag({ name: 'Dessert' });
+
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map<string, TagDraft>([
+          ['dessert', existingDessert],
+          ['desserts', { name: 'dessert' }],
+        ]),
+        ingredientMappings: new Map(),
+      },
+      addTag,
+      addIngredient
+    );
+
+    expect(database.get_tags()).toHaveLength(1);
+    expect(result.tagMappings.get('desserts')!.id).toBe(existingDessert.id);
+  });
+
+  test('inserts a draft ingredient once and maps every occurrence to the inserted row', async () => {
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map(),
+        ingredientMappings: new Map([
+          ['flour', draftFlour],
+          ['flours', { ...draftFlour, quantity: '50', note: undefined }],
+        ]),
+      },
+      addTag,
+      addIngredient
+    );
+
+    expect(database.get_ingredients()).toHaveLength(1);
+    const insertedId = database.get_ingredients()[0]!.id;
+    expect(result.ingredientMappings.get('flour')!.id).toBe(insertedId);
+    expect(result.ingredientMappings.get('flours')).toBe(result.ingredientMappings.get('flour'));
+  });
+
+  test('rejects without inserting anything when the only tag insert fails', async () => {
+    const failingAddTag = jest.fn().mockRejectedValue(new Error('insert failed'));
+    const addIngredientSpy = jest.fn(addIngredient);
+
+    await expect(
+      persistDraftMappings(
+        {
+          tagMappings: new Map([['dessert', { name: 'Dessert' }]]),
+          ingredientMappings: new Map([['flour', draftFlour]]),
+        },
+        failingAddTag,
+        addIngredientSpy
+      )
+    ).rejects.toThrow('insert failed');
+
+    expect(database.get_tags()).toEqual([]);
+    expect(database.get_ingredients()).toEqual([]);
+    expect(addIngredientSpy).not.toHaveBeenCalled();
+  });
+
+  test('keeps the first tag and stops before ingredients when the second tag insert fails', async () => {
+    const addTagFailingOnSecondCall = jest
+      .fn(addTag)
+      .mockImplementationOnce(addTag)
+      .mockRejectedValueOnce(new Error('second insert failed'));
+    const addIngredientSpy = jest.fn(addIngredient);
+
+    await expect(
+      persistDraftMappings(
+        {
+          tagMappings: new Map<string, TagDraft>([
+            ['dessert', { name: 'Dessert' }],
+            ['italian', { name: 'Italian' }],
+          ]),
+          ingredientMappings: new Map([['flour', draftFlour]]),
+        },
+        addTagFailingOnSecondCall,
+        addIngredientSpy
+      )
+    ).rejects.toThrow('second insert failed');
+
+    expect(addTagFailingOnSecondCall).toHaveBeenCalledTimes(2);
+    expect(database.get_tags().map(tag => tag.name)).toEqual(['Dessert']);
+    expect(database.get_ingredients()).toEqual([]);
+    expect(addIngredientSpy).not.toHaveBeenCalled();
+  });
+
+  test('maps deduped drafts to the persisted row', async () => {
+    const flourAsCondimentInKg: IngredientDraft = {
+      ...draftFlour,
+      unit: 'kg',
+      quantity: '1',
+      note: 'bulk',
+      type: ingredientType.condiment,
+    };
+
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map<string, TagDraft>([
+          ['dessert', { name: 'Dessert' }],
+          ['desserts', { name: ' dessert ' }],
+        ]),
+        ingredientMappings: new Map([
+          ['flour', draftFlour],
+          ['flour powder', flourAsCondimentInKg],
+        ]),
+      },
+      addTag,
+      addIngredient
+    );
+
+    const [persistedTag] = database.get_tags();
+    const [persistedFlour] = database.get_ingredients();
+    expect(result.tagMappings.get('desserts')).toEqual(persistedTag);
+    expect(result.ingredientMappings.get('flour powder')!.id).toBe(persistedFlour!.id);
+    expect(result.ingredientMappings.get('flour powder')).toBe(
+      result.ingredientMappings.get('flour')
+    );
+  });
+
+  test('inserts same-name ingredient drafts once with the first draft fields', async () => {
+    const addIngredientSpy = jest.fn(addIngredient);
+    const flourAsCondimentInKg: IngredientDraft = {
+      ...draftFlour,
+      unit: 'kg',
+      type: ingredientType.condiment,
+    };
+
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map(),
+        ingredientMappings: new Map([
+          ['flour', draftFlour],
+          ['flour powder', flourAsCondimentInKg],
+        ]),
+      },
+      addTag,
+      addIngredientSpy
+    );
+
+    expect(addIngredientSpy).toHaveBeenCalledTimes(1);
+    expect(addIngredientSpy).toHaveBeenCalledWith(draftFlour);
+    expect(database.get_ingredients()).toHaveLength(1);
+    expect(database.get_ingredients()[0]!.type).toBe(ingredientType.cereal);
+    expect(database.get_ingredients()[0]!.unit).toBe('g');
+    expect(result.ingredientMappings.get('flour')!.id).toBe(
+      result.ingredientMappings.get('flour powder')!.id
+    );
+  });
+
+  test('inserts accent variants of a draft name as separate rows', async () => {
+    const addIngredientSpy = jest.fn(addIngredient);
+
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map(),
+        ingredientMappings: new Map([
+          ['crème', { ...draftFlour, name: 'Crème' }],
+          ['creme', { ...draftFlour, name: 'Creme' }],
+        ]),
+      },
+      addTag,
+      addIngredientSpy
+    );
+
+    expect(addIngredientSpy).toHaveBeenCalledTimes(2);
+    expect(database.get_ingredients().map(ingredient => ingredient.name)).toEqual([
+      'Crème',
+      'Creme',
+    ]);
+    expect(result.ingredientMappings.get('crème')!.id).not.toBe(
+      result.ingredientMappings.get('creme')!.id
+    );
+  });
+
+  test('inserts a tag and an ingredient sharing a name as distinct rows', async () => {
+    const result = await persistDraftMappings(
+      {
+        tagMappings: new Map([['chocolate', { name: 'Chocolate' }]]),
+        ingredientMappings: new Map([['chocolate', { ...draftFlour, name: 'Chocolate' }]]),
+      },
+      addTag,
+      addIngredient
+    );
+
+    expect(database.get_tags().map(tag => tag.name)).toEqual(['Chocolate']);
+    expect(database.get_ingredients().map(ingredient => ingredient.name)).toEqual(['Chocolate']);
+    expect(result.tagMappings.get('chocolate')!.id).toBe(database.get_tags()[0]!.id);
+    expect(result.ingredientMappings.get('chocolate')!.id).toBe(database.get_ingredients()[0]!.id);
+  });
+
+  test('waits for each tag insert to resolve before starting the next one', async () => {
+    let resolveFirstInsert: (tag: tagTableElement) => void = () => undefined;
+    const deferredAddTag = jest
+      .fn<Promise<tagTableElement>, [TagDraft]>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<tagTableElement>(resolve => {
+            resolveFirstInsert = resolve;
+          })
+      )
+      .mockResolvedValueOnce({ id: 2, name: 'Italian' });
+
+    const pendingPersist = persistDraftMappings(
+      {
+        tagMappings: new Map<string, TagDraft>([
+          ['dessert', { name: 'Dessert' }],
+          ['italian', { name: 'Italian' }],
+        ]),
+        ingredientMappings: new Map(),
+      },
+      deferredAddTag,
+      addIngredient
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(deferredAddTag).toHaveBeenCalledTimes(1);
+
+    resolveFirstInsert({ id: 1, name: 'Dessert' });
+    const result = await pendingPersist;
+
+    expect(deferredAddTag).toHaveBeenCalledTimes(2);
+    expect(result.tagMappings.get('dessert')!.id).toBe(1);
+    expect(result.tagMappings.get('italian')!.id).toBe(2);
   });
 });

@@ -9,28 +9,29 @@
 
 import {
   FormIngredientElement,
+  IngredientDraft,
   ingredientTableElement,
   TagDraft,
   tagTableElement,
 } from '@customTypes/DatabaseElementTypes';
 
-/** A tag that needs validation, with pre-computed similar items from the database */
+/** A tag that needs validation, with similar database rows or review drafts */
 export type TagWithSimilarity = TagDraft & {
-  similarItems: tagTableElement[];
+  similarItems: TagDraft[];
 };
 
-/** An ingredient that needs validation, with pre-computed similar items from the database */
+/** An ingredient that needs validation, with similar database rows or review drafts */
 export type IngredientWithSimilarity = FormIngredientElement & {
-  similarItems: ingredientTableElement[];
+  similarItems: IngredientDraft[];
 };
 
 /** Resolution status for a single validation item */
 export type ValidationItemStatus = 'pending' | 'resolved' | 'skipped';
 
-/** How an item was resolved */
+/** How an item was resolved; an `add-new` item is a draft without id until import */
 export type ValidationResolution = {
   type: 'use-suggested' | 'add-new' | 'pick-existing';
-  resolvedItem: tagTableElement | ingredientTableElement;
+  resolvedItem: TagDraft | IngredientDraft;
 };
 
 /** Internal state for a single review item */
@@ -49,8 +50,14 @@ export type IngredientReviewItem = IngredientWithSimilarity & {
   reviewState: ReviewItemState;
 };
 
-/** Resolved mappings returned when the user commits the review */
-export type ResolutionMappings = {
+/** Review mappings after import inserted their drafts; every entry has an id */
+export type PersistedMappings = {
   tagMappings: Map<string, tagTableElement>;
   ingredientMappings: Map<string, ingredientTableElement>;
+};
+
+/** Mappings committed by the review, keyed by normalized name; may hold id-less drafts */
+export type ReviewMappings = {
+  tagMappings: Map<string, TagDraft>;
+  ingredientMappings: Map<string, IngredientDraft>;
 };

@@ -16,12 +16,11 @@
 
 import {
   FormIngredientElement,
-  ingredientTableElement,
+  IngredientDraft,
   nutritionTableElement,
   preparationStepElement,
   recipeTableElement,
   TagDraft,
-  tagTableElement,
 } from '@customTypes/DatabaseElementTypes';
 import { IgnoredIngredientPatterns } from '@utils/RecipeScraperConverter';
 import { IngredientWithSimilarity, TagWithSimilarity } from '@customTypes/ValidationTypes';
@@ -262,10 +261,10 @@ export interface BatchValidationState {
   uniqueIngredients: Map<string, FormIngredientElement>;
   /** Map of unique tags by normalized name */
   uniqueTags: Map<string, TagDraft>;
-  /** Map of ingredient names to their validated database entries */
-  ingredientMappings: Map<string, ingredientTableElement>;
-  /** Map of tag names to their validated database entries */
-  tagMappings: Map<string, tagTableElement>;
+  /** Map of ingredient names to their validated entries; id-less drafts are inserted at import */
+  ingredientMappings: Map<string, IngredientDraft>;
+  /** Map of tag names to their validated entries; id-less drafts are inserted at import */
+  tagMappings: Map<string, TagDraft>;
   /** Ingredients requiring user validation (pre-computed similarity, sorted: new first) */
   ingredientsToValidate: IngredientWithSimilarity[];
   /** Tags requiring user validation (pre-computed similarity, sorted: new first) */

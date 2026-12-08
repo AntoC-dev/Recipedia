@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { BulkImportValidation } from '@screens/BulkImportValidation';
 import React from 'react';
 import {
@@ -229,6 +229,103 @@ describe('BulkImportValidation', () => {
       { timeout: 3000 }
     );
     expect(getByTestId('BulkImportValidation::FinishButton')).toBeTruthy();
+  });
+
+  test('replaces the import button with the importing indicator while saving', async () => {
+    let resolveSave: () => void = () => {};
+    const addMultipleRecipesSpy = jest
+      .spyOn(database, 'addMultipleRecipes')
+      .mockImplementation(() => new Promise<void>(resolve => (resolveSave = resolve)));
+
+    const recipes = [
+      createTestRecipe({
+        ingredients: [{ name: 'DraftIngredient', quantity: '100', unit: 'g' }],
+        tags: [{ name: 'DraftTag' }],
+      }),
+    ];
+    const { getByTestId, queryByTestId } = await renderComponent(recipes);
+
+    await waitFor(() => {
+      expect(getByTestId('BulkImportValidation::ValidationReviewList')).toBeTruthy();
+    });
+    await fireEvent.press(getByTestId('BulkImportValidation::ValidationReviewList::onImport'));
+
+    await waitFor(() => {
+      expect(getByTestId('BulkImportValidation::ImportingIndicator')).toBeTruthy();
+    });
+    expect(queryByTestId('BulkImportValidation::ValidationReviewList::onImport')).toBeNull();
+
+    await waitFor(() => expect(addMultipleRecipesSpy).toHaveBeenCalled());
+    await act(async () => resolveSave());
+    await waitFor(() => {
+      expect(getByTestId('BulkImportValidation::FinishButton')).toBeTruthy();
+    });
+  });
+
+  test('inserts reviewed draft tag and ingredient into the database on import', async () => {
+    jest.spyOn(database, 'addMultipleRecipes').mockResolvedValue(undefined);
+
+    const recipes = [
+      createTestRecipe({
+        ingredients: [{ name: 'DraftIngredient', quantity: '100', unit: 'g' }],
+        tags: [{ name: 'DraftTag' }],
+      }),
+    ];
+    const { getByTestId } = await renderComponent(recipes);
+
+    await waitFor(() => {
+      expect(getByTestId('BulkImportValidation::ValidationReviewList')).toBeTruthy();
+    });
+    expect(database.get_tags().some(tag => tag.name === 'DraftTag')).toBe(false);
+
+    await fireEvent.press(getByTestId('BulkImportValidation::ValidationReviewList::onImport'));
+
+    await waitFor(
+      () => {
+        expect(getByTestId('BulkImportValidation::FinishButton')).toBeTruthy();
+      },
+      { timeout: 3000 }
+    );
+    expect(database.get_tags().some(tag => tag.name === 'DraftTag')).toBe(true);
+    expect(
+      database.get_ingredients().some(ingredient => ingredient.name === 'DraftIngredient')
+    ).toBe(true);
+  });
+
+  test('saves the imported recipe referencing the newly inserted draft rows', async () => {
+    const recipes = [
+      createTestRecipe({
+        title: 'Draft Reference Recipe',
+        ingredients: [{ name: 'DraftIngredient', quantity: '100', unit: 'g' }],
+        tags: [{ name: 'DraftTag' }],
+      }),
+    ];
+    const { getByTestId } = await renderComponent(recipes);
+
+    await waitFor(() => {
+      expect(getByTestId('BulkImportValidation::ValidationReviewList')).toBeTruthy();
+    });
+    await fireEvent.press(getByTestId('BulkImportValidation::ValidationReviewList::onImport'));
+    await waitFor(
+      () => {
+        expect(getByTestId('BulkImportValidation::FinishButton')).toBeTruthy();
+      },
+      { timeout: 3000 }
+    );
+
+    const draftTagRows = database.get_tags().filter(tag => tag.name === 'DraftTag');
+    const draftIngredientRows = database
+      .get_ingredients()
+      .filter(ingredient => ingredient.name === 'DraftIngredient');
+    expect(draftTagRows).toHaveLength(1);
+    expect(draftIngredientRows).toHaveLength(1);
+    const savedRecipe = database
+      .get_recipes()
+      .find(recipe => recipe.title === 'Draft Reference Recipe');
+    expect(savedRecipe!.tags.map(tag => tag.id)).toEqual([draftTagRows[0]!.id]);
+    expect(savedRecipe!.ingredients.map(ingredient => ingredient.id)).toEqual([
+      draftIngredientRows[0]!.id,
+    ]);
   });
 
   test('resets navigation on finish', async () => {
