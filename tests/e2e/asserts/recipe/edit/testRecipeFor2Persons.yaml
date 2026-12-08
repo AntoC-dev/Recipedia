@@ -2,7 +2,7 @@ appId: "com.recipedia"
 ---
 - assertVisible:
     id: "RecipeTitle::Text"
-    text: "Title:"
+    text: "Title"
     label: "Title label is rendered"
 
 - assertVisible:
@@ -20,7 +20,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePersons::PrefixText"
-    text: "Servings:"
+    text: "Servings"
     label: "Intro text for the number of persons is rendered"
 
 - scrollUntilVisible:
@@ -50,7 +50,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeIngredients::PrefixText"
-    text: "Ingredients: "
+    text: "Ingredients"
     label: "Section Ingredients is rendered"
 
 - scrollUntilVisible:

@@ -8,7 +8,8 @@ appId: "com.recipedia"
     label: "Image id is displayed"
 
 - assertVisible:
-    text: "Title:"
+    id: "RecipeTitle::Text"
+    text: "Title"
     label: "Title introduction text is displayed"
 
 - assertVisible:
@@ -17,7 +18,7 @@ appId: "com.recipedia"
     label: "Title TextInput is displayed with empty text"
 
 - assertVisible:
-    text: "Description:"
+    text: "Description"
     label: "Description introduction text is displayed"
 
 - assertVisible:
@@ -65,7 +66,7 @@ appId: "com.recipedia"
     label: "Scroll to person section"
 
 - assertVisible:
-    text: "Servings:"
+    text: "Servings"
     label: "Person text sentence begin is displayed"
 
 - assertVisible:
@@ -86,7 +87,7 @@ appId: "com.recipedia"
     label: "Scroll to ingredients section"
 
 - assertVisible:
-    text: "Ingredients: "
+    text: "Ingredients"
     label: "Ingredient section is displayed"
 
 - assertVisible:
@@ -132,7 +133,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTime::PrefixText"
-    text: "Prep time:"
+    text: "Prep time"
     label: "Time to prepare text is displayed"
 
 - assertVisible:
@@ -154,7 +155,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePreparation::PrefixText"
-    text: "Preparation :"
+    text: "Preparation"
     label: "Preparation prefix text is rendered"
 - assertNotVisible:
     text: "Step 1"
@@ -170,7 +171,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePreparation::PrefixText"
-    text: "Preparation :"
+    text: "Preparation"
     label: "Preparation prefix text is displayed"
 
 - assertVisible:

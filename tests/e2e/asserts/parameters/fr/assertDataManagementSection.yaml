@@ -26,7 +26,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "Parameters::Section::Data::Ingredients::Item"
-    text: "Ingrédients , Modifier les ingrédients et leur saisonnalité"
+    text: "Ingrédients, Modifier les ingrédients et leur saisonnalité"
     label: "Ingredients item"
 
 - runFlow:

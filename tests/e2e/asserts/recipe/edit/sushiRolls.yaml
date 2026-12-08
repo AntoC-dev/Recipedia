@@ -11,7 +11,7 @@ appId: "com.recipedia"
     label: "Image is rendered"
 - assertVisible:
     id: "RecipeTitle::Text"
-    text: "Title:"
+    text: "Title"
     label: "Intro text for the title is rendered"
 - assertVisible:
     id: "RecipeTitle::CustomTextInput"
@@ -27,7 +27,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeDescription::Text"
-    text: "Description:"
+    text: "Description"
     label: "Intro text for the description is rendered"
 - assertVisible:
     id: "RecipeDescription::CustomTextInput"
@@ -44,7 +44,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTags::HeaderText"
-    text: "Tags:"
+    text: "Tags"
     label: "Intro text for the tags is rendered"
 
 - scrollUntilVisible:
@@ -110,7 +110,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePersons::PrefixText"
-    text: "Servings:"
+    text: "Servings"
     label: "Intro text for the number of persons is rendered"
 - assertVisible:
     id: "RecipePersons::NumericTextInput"
@@ -131,7 +131,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeIngredients::PrefixText"
-    text: "Ingredients: "
+    text: "Ingredients"
     label: "Section Ingredients is rendered"
 
 - scrollUntilVisible:
@@ -461,7 +461,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTime::PrefixText"
-    text: "Prep time:"
+    text: "Prep time"
     label: "Intro text for the time to prepare is rendered"
 - assertVisible:
     id: "RecipeTime::NumericTextInput"
@@ -482,7 +482,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePreparation::PrefixText"
-    text: "Preparation :"
+    text: "Preparation"
     label: "Preparation prefix text is rendered"
 
 - scrollUntilVisible:

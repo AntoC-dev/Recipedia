@@ -11,7 +11,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "Recipe::RecipeSourceUrl::Label"
-    text: "Importée depuis:"
+    text: "Importée depuis :"
     label: "Source URL label is displayed (French)"
 
 - assertVisible:
