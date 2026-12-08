@@ -11,7 +11,7 @@ export default {
     'Une recette avec des ingrédients similaires existe déjà.\nÊtes-vous sûr de vouloir l\u0027ajouter ?\n\nRecettes existantes :',
   addAnyway: 'Ajouter',
 
-  ingredients: 'Ingrédients ',
+  ingredients: 'Ingrédients',
   ingredientReadOnlyBeforePerson: 'Ingrédients (',
   ingredientReadOnlyAfterPerson: ' personnes)',
   quantity: 'Quantité',
@@ -42,7 +42,7 @@ export default {
   },
   addNoteHint: 'Appui long pour voir/ajouter une note',
 
-  preparationReadOnly: 'Préparation : ',
+  preparationReadOnly: 'Préparation',
   preparationStep: 'Étape',
   preparationStepTitle: 'Titre',
   preparationStepContent: 'Instructions',
@@ -54,10 +54,10 @@ export default {
 
   timeReadOnlyBeforePerson: 'Préparation (',
   timeReadOnlyAfterPerson: ' min)',
-  timePrefix: 'Temps de préparation :',
+  timePrefix: 'Temps de préparation',
   timeSuffixEdit: 'min',
 
-  personPrefix: 'Portions :',
+  personPrefix: 'Portions',
   personSuffixEdit: 'personnes',
 
   validateReadOnly: 'Ajouter au menu',
@@ -106,7 +106,6 @@ export default {
 
   nutrition: {
     title: 'Valeurs nutritionnelles',
-    titleSimple: 'Valeurs nutritionnelles:',
     per100g: 'pour 100g',
     perPortion: 'pour {{weight}}g',
     perPortionTab: 'par portion',
@@ -144,7 +143,7 @@ export default {
   },
 
   sourceUrl: {
-    label: 'Importée depuis:',
+    label: 'Importée depuis :',
     copied: 'URL copiée dans le presse-papiers',
   },
 

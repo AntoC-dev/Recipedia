@@ -105,7 +105,7 @@ function EditableIngredientsField({ form, stackMode, t }: IngredientsFieldProps)
     );
   };
 
-  const prefixText = t('ingredients') + ': ';
+  const prefixText = t('ingredients');
 
   if (stackMode === recipeStateType.addOCR && rowCount === 0) {
     return (

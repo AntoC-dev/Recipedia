@@ -82,6 +82,12 @@ const recipeMargins = {
 };
 
 /**
+ * Text variant for recipe form section headers.
+ * MD3 Title role: headers are labels, so they carry no trailing punctuation.
+ */
+export const recipeSectionHeaderVariant = 'titleMedium';
+
+/**
  * Styling for recipe text input and editable components
  * Used in recipe creation and editing forms
  */

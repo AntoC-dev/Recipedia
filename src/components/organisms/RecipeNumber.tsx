@@ -45,7 +45,7 @@
  *   testID="cook-time-input"
  *   numberProps={{
  *     editType: 'add',
- *     prefixText: 'Cooking time:',
+ *     prefixText: 'Cooking time',
  *     suffixText: 'minutes',
  *     scanField: recipeColumnsNames.time,
  *     withScan: true,
@@ -62,7 +62,12 @@ import { ScanButton } from '@components/molecules/ScanButton';
 import { RecipeNumberInput } from '@components/molecules/RecipeNumberInput';
 import { RecipeNumberScanInput } from '@components/molecules/RecipeNumberScanInput';
 import { Icons } from '@assets/Icons';
-import { recipeButtonStyles, recipeNumberStyles, recipeTextStyles } from '@styles/recipeComponents';
+import {
+  recipeButtonStyles,
+  recipeNumberStyles,
+  recipeTextStyles,
+  recipeSectionHeaderVariant,
+} from '@styles/recipeComponents';
 import { HelperText, Text } from 'react-native-paper';
 import { useI18n } from '@utils/i18n';
 import type { OcrModalTarget } from '@utils/OCR';
@@ -159,7 +164,7 @@ function RecipeNumberEditablePart(
     <View>
       <Text
         testID={addOrEditProps.testID + '::PrefixText'}
-        variant={'headlineSmall'}
+        variant={recipeSectionHeaderVariant}
         style={recipeTextStyles.containerElement}
       >
         {addOrEditProps.prefixText}

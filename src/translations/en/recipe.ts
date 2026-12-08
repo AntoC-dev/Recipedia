@@ -44,10 +44,10 @@ export default {
 
   timeReadOnlyBeforePerson: 'Preparation (',
   timeReadOnlyAfterPerson: ' min)',
-  timePrefix: 'Prep time:',
+  timePrefix: 'Prep time',
   timeSuffixEdit: 'min',
 
-  preparationReadOnly: 'Preparation :',
+  preparationReadOnly: 'Preparation',
   preparationStep: 'Step',
   preparationStepTitle: 'Title',
   preparationStepContent: 'Instructions',
@@ -57,7 +57,7 @@ export default {
   preparationDeleteStepConfirmTitle: 'Delete step {{number}}?',
   preparationDeleteStepConfirmContent: 'Its title and content will be removed from the recipe.',
 
-  personPrefix: 'Servings:',
+  personPrefix: 'Servings',
   personSuffixEdit: 'persons',
 
   validateReadOnly: 'Add to the menu',
@@ -105,7 +105,6 @@ export default {
 
   nutrition: {
     title: 'Nutritional values',
-    titleSimple: 'Nutritional values:',
     per100g: 'per 100g',
     perPortion: 'per {{weight}}g',
     perPortionTab: 'per portion',
