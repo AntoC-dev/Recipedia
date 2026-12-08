@@ -11,14 +11,15 @@
 import React, { useState } from 'react';
 import {
   FormIngredientElement,
+  IngredientDraft,
   ingredientTableElement,
   TagDraft,
   tagTableElement,
 } from '@customTypes/DatabaseElementTypes';
 import {
+  ReviewMappings,
   IngredientReviewItem,
   IngredientWithSimilarity,
-  ResolutionMappings,
   ReviewItemState,
   TagReviewItem,
   TagWithSimilarity,
@@ -27,7 +28,6 @@ import {
 import {
   computeIngredientSimilarity,
   computeTagSimilarity,
-  mergeIngredient,
   sortAlphabetically,
 } from '@utils/RecipeValidationHelpers';
 import { cleanIngredientName, namesMatch, normalizeKey } from '@utils/NutritionUtils';
@@ -44,36 +44,19 @@ export interface UseValidationReviewStateReturn {
   skipIngredient: (itemName: string) => void;
   undoTag: (itemName: string) => void;
   undoIngredient: (itemName: string) => void;
-  getResolutionMappings: () => ResolutionMappings;
+  /**
+   * Mappings of resolved items only, keyed by normalized original name; skipped
+   * and undone items are absent. `add-new` entries are id-less drafts.
+   */
+  getResolutionMappings: () => ReviewMappings;
 }
 
 function makeKey(type: 'Tag' | 'Ingredient', name: string): string {
   return `${type}:${normalizeKey(name)}`;
 }
 
-/**
- * Refreshes a single item's `similarItems` against the current finder result.
- * Filters out the item itself so a previously-added DB entry with the same
- * name doesn't suggest itself.
- */
-export function refreshSimilarityFor<
-  TItem extends { name?: string; similarItems: TMatch[] },
-  TMatch extends { name: string },
->(
-  setItems: React.Dispatch<React.SetStateAction<TItem[]>>,
-  finder: (name: string) => TMatch[],
-  itemName: string
-) {
-  setItems(prev => {
-    const idx = prev.findIndex(item => item.name !== undefined && namesMatch(item.name, itemName));
-    if (idx === -1) return prev;
-    const target = prev[idx]!;
-    const targetName = target.name as string;
-    const newSimilar = finder(targetName).filter(s => !namesMatch(s.name, targetName));
-    const next = [...prev];
-    next[idx] = { ...target, similarItems: newSimilar };
-    return next;
-  });
+function isDraftNamed(item: TagDraft | IngredientDraft, name: string): boolean {
+  return item.id === undefined && namesMatch(item.name, name);
 }
 
 /**
@@ -84,8 +67,8 @@ export function refreshSimilarityFor<
  *
  * @param rawTags - Tags needing validation (from BatchValidationState)
  * @param rawIngredients - Ingredients needing validation (from BatchValidationState)
- * @param findSimilarTags - Database lookup for computing and re-checking similarity
- * @param findSimilarIngredients - Database lookup for computing and re-checking similarity
+ * @param findSimilarTags - Database lookup for computing initial similarity
+ * @param findSimilarIngredients - Database lookup for computing initial similarity
  * @returns Review state with sorted items, actions, and resolution mappings
  */
 export function useValidationReviewState(
@@ -148,29 +131,37 @@ export function useValidationReviewState(
     tags.every(t => t.reviewState.status !== 'pending') &&
     ingredients.every(i => i.reviewState.status !== 'pending');
 
-  function autoResolveAgainst<TItem extends { name?: string }, TMatch extends { name: string }>(
+  function autoResolveAgainst(
     type: 'Tag' | 'Ingredient',
-    items: TItem[],
-    addedItem: TMatch,
-    buildResolvedItem: (item: TItem, match: TMatch) => ValidationResolution['resolvedItem']
+    items: { name?: string }[],
+    resolvedName: string,
+    addedItem: TagDraft | IngredientDraft
   ) {
-    const updates = new Map<string, ReviewItemState>();
-    for (const item of items) {
-      if (!item.name) continue;
-      if (!namesMatch(item.name, addedItem.name)) continue;
-      const key = makeKey(type, item.name);
-      const state = stateMap.get(key);
-      if (state && state.status !== 'pending') continue;
-      updates.set(key, {
-        status: 'resolved',
-        resolution: { type: 'add-new', resolvedItem: buildResolvedItem(item, addedItem) },
-      });
-    }
-    if (updates.size === 0) return;
+    const resolvedKey = makeKey(type, resolvedName);
     setStateMap(prevMap => {
-      const merged = new Map(prevMap);
-      for (const [k, v] of updates) merged.set(k, v);
-      return merged;
+      const next = new Map(prevMap);
+      let changed = false;
+      for (const item of items) {
+        if (!item.name) continue;
+        const key = makeKey(type, item.name);
+        if (key === resolvedKey) continue;
+        const state = prevMap.get(key);
+        if (!state || state.status === 'pending') {
+          if (!namesMatch(item.name, addedItem.name)) continue;
+          next.set(key, {
+            status: 'resolved',
+            resolution: { type: 'add-new', resolvedItem: addedItem },
+          });
+          changed = true;
+        } else if (
+          state.resolution &&
+          isDraftNamed(state.resolution.resolvedItem, addedItem.name)
+        ) {
+          next.set(key, { ...state, resolution: { ...state.resolution, resolvedItem: addedItem } });
+          changed = true;
+        }
+      }
+      return changed ? next : prevMap;
     });
   }
 
@@ -204,6 +195,31 @@ export function useValidationReviewState(
     });
   }
 
+  function unusedUndoneDraftName(
+    items: (TagReviewItem | IngredientReviewItem)[],
+    undoneName: string
+  ): string | undefined {
+    const undone = items.find(item => namesMatch(item.name, undoneName));
+    const resolution = undone?.reviewState.resolution;
+    if (resolution?.type !== 'add-new') return undefined;
+    const draftName = resolution.resolvedItem.name;
+    const stillUsed = items.some(
+      item =>
+        item !== undone &&
+        item.reviewState.status === 'resolved' &&
+        item.reviewState.resolution !== undefined &&
+        isDraftNamed(item.reviewState.resolution.resolvedItem, draftName)
+    );
+    return stillUsed ? undefined : draftName;
+  }
+
+  function hasDraftSuggestion(
+    item: { similarItems: (TagDraft | IngredientDraft)[] },
+    draftName: string
+  ): boolean {
+    return item.similarItems.some(s => isDraftNamed(s, draftName));
+  }
+
   const resolveTag = (itemName: string, resolution: ValidationResolution) => {
     setStateMap(prev => {
       const next = new Map(prev);
@@ -212,8 +228,8 @@ export function useValidationReviewState(
     });
 
     if (resolution.type === 'add-new') {
-      const addedTag = resolution.resolvedItem as tagTableElement;
-      autoResolveAgainst('Tag', tagItems, addedTag, (_, match) => match);
+      const addedTag = resolution.resolvedItem as TagDraft;
+      autoResolveAgainst('Tag', tagItems, itemName, addedTag);
       appendSimilarityAgainst('Tag', setTagItems, pendingTagsIndex, addedTag);
     }
   };
@@ -226,10 +242,8 @@ export function useValidationReviewState(
     });
 
     if (resolution.type === 'add-new') {
-      const addedIng = resolution.resolvedItem as ingredientTableElement;
-      autoResolveAgainst('Ingredient', ingredientItems, addedIng, (ing, match) =>
-        mergeIngredient(ing, match)
-      );
+      const addedIng = resolution.resolvedItem as IngredientDraft;
+      autoResolveAgainst('Ingredient', ingredientItems, itemName, addedIng);
       appendSimilarityAgainst('Ingredient', setIngredientItems, pendingIngredientsIndex, addedIng);
     }
   };
@@ -256,7 +270,16 @@ export function useValidationReviewState(
       next.set(makeKey('Tag', itemName), { status: 'pending' });
       return next;
     });
-    refreshSimilarityFor(setTagItems, findSimilarTags, itemName);
+    const draftName = unusedUndoneDraftName(tags, itemName);
+    if (!draftName) return;
+    setTagItems(prev =>
+      prev.some(tag => hasDraftSuggestion(tag, draftName))
+        ? prev.map(tag => ({
+            ...tag,
+            similarItems: tag.similarItems.filter(s => !isDraftNamed(s, draftName)),
+          }))
+        : prev
+    );
   };
 
   const undoIngredient = (itemName: string) => {
@@ -265,18 +288,27 @@ export function useValidationReviewState(
       next.set(makeKey('Ingredient', itemName), { status: 'pending' });
       return next;
     });
-    refreshSimilarityFor(setIngredientItems, findSimilarIngredients, itemName);
+    const draftName = unusedUndoneDraftName(ingredients, itemName);
+    if (!draftName) return;
+    setIngredientItems(prev =>
+      prev.some(ing => hasDraftSuggestion(ing, draftName))
+        ? prev.map(ing => ({
+            ...ing,
+            similarItems: ing.similarItems.filter(s => !isDraftNamed(s, draftName)),
+          }))
+        : prev
+    );
   };
 
-  const getResolutionMappings = (): ResolutionMappings => {
-    const tagMappings = new Map<string, tagTableElement>();
-    const ingredientMappings = new Map<string, ingredientTableElement>();
+  const getResolutionMappings = (): ReviewMappings => {
+    const tagMappings = new Map<string, TagDraft>();
+    const ingredientMappings = new Map<string, IngredientDraft>();
 
     for (const tag of tags) {
       if (tag.reviewState.status === 'resolved' && tag.reviewState.resolution) {
         tagMappings.set(
           normalizeKey(tag.name),
-          tag.reviewState.resolution.resolvedItem as tagTableElement
+          tag.reviewState.resolution.resolvedItem as TagDraft
         );
       }
     }
@@ -285,7 +317,7 @@ export function useValidationReviewState(
       if (ing.reviewState.status === 'resolved' && ing.reviewState.resolution && ing.name) {
         ingredientMappings.set(
           normalizeKey(ing.name),
-          ing.reviewState.resolution.resolvedItem as ingredientTableElement
+          ing.reviewState.resolution.resolvedItem as IngredientDraft
         );
       }
     }

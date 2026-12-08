@@ -9,8 +9,10 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
+  IngredientDraft,
   ingredientTableElement,
   RecipeDraft,
+  TagDraft,
   tagTableElement,
 } from '@customTypes/DatabaseElementTypes';
 import {
@@ -24,6 +26,7 @@ import {
   applyMappingsToRecipes,
   getValidationProgress,
   initializeBatchValidation,
+  persistDraftMappings,
 } from '@utils/BatchValidation';
 import {
   processIngredientsForValidation,
@@ -41,13 +44,10 @@ export type InitializationStage = 'analyzing' | 'matching-ingredients' | 'matchi
 
 /** Handler functions returned by the hook */
 export interface ValidationHandlers {
-  /** Called when the user maps or skips a tag during the review phase */
-  onTagValidated: (originalTag: tagTableElement, validatedTag: tagTableElement) => void;
-  /** Called when the user maps or skips an ingredient during the review phase */
-  onIngredientValidated: (
-    originalName: string,
-    validatedIngredient: ingredientTableElement
-  ) => void;
+  /** Called when the user maps a tag (possibly an id-less draft) during review */
+  onTagValidated: (originalTag: TagDraft, validatedTag: TagDraft) => void;
+  /** Called when the user maps an ingredient (possibly an id-less draft) during review */
+  onIngredientValidated: (originalName: string, validatedIngredient: IngredientDraft) => void;
   /** Triggers the final import after all items have been reviewed */
   startImport: () => void;
   /** Dismisses the pre-validation skipped-recipes warning and advances to the next phase */
@@ -99,14 +99,16 @@ export interface UseValidationWorkflowReturn {
  *
  * Handles the complete validation lifecycle including:
  * - Initialization and analysis of imported recipes
- * - Review phase where user validates all items inline
- * - Final recipe import to database
+ * - Review phase where user validates all items inline, without writing to the database
+ * - Final import: draft tags/ingredients are inserted first, then recipes are saved
  *
  * @param selectedRecipes - Recipes to validate and import
  * @param addMultipleRecipes - Database function to save recipes
  * @param defaultPersons - User's default serving count to apply to all imported recipes
  * @param findSimilarTags - Function to find similar tags by name (from RecipeDatabase)
  * @param findSimilarIngredients - Function to find similar ingredients by name (from RecipeDatabase)
+ * @param addTag - Inserts a draft tag at import time and resolves to the persisted row
+ * @param addIngredient - Inserts a draft ingredient at import time and resolves to the persisted row
  * @param onImportComplete - Optional async callback called after successful import with source URLs
  * @returns Workflow state and handlers
  */
@@ -116,6 +118,8 @@ export function useValidationWorkflow(
   defaultPersons: number,
   findSimilarTags: (name: string) => tagTableElement[],
   findSimilarIngredients: (name: string) => ingredientTableElement[],
+  addTag: (tag: TagDraft) => Promise<tagTableElement>,
+  addIngredient: (ingredient: IngredientDraft) => Promise<ingredientTableElement>,
   onImportComplete?: (importedSourceUrls: string[]) => void | Promise<void>
 ): UseValidationWorkflowReturn {
   const { t } = useI18n();
@@ -133,7 +137,8 @@ export function useValidationWorkflow(
   const validationStateRef = useRef<BatchValidationState | null>(null);
 
   /**
-   * Saves validated recipes to the database
+   * Inserts draft tags/ingredients, then saves validated recipes to the database.
+   * A failure moves to the error phase; drafts inserted before it stay in the database.
    *
    * @param state - The current batch validation state with mappings
    */
@@ -141,7 +146,12 @@ export function useValidationWorkflow(
     setPhase('importing');
 
     try {
-      const validatedRecipes = applyMappingsToRecipes(recipesRef.current, state, defaultPersons);
+      const persistedMappings = await persistDraftMappings(state, addTag, addIngredient);
+      const validatedRecipes = applyMappingsToRecipes(
+        recipesRef.current,
+        persistedMappings,
+        defaultPersons
+      );
       const recipesWithIngredients = validatedRecipes.filter(r => r.ingredients.length > 0);
 
       const allSkipped = recipesRef.current
@@ -257,7 +267,7 @@ export function useValidationWorkflow(
    * @param originalTag - The original tag from import
    * @param validatedTag - The validated/mapped tag
    */
-  const handleTagValidated = (originalTag: tagTableElement, validatedTag: tagTableElement) => {
+  const handleTagValidated = (originalTag: TagDraft, validatedTag: TagDraft) => {
     const state = validationStateRef.current;
     if (!state) return;
 
@@ -272,7 +282,7 @@ export function useValidationWorkflow(
    */
   const handleIngredientValidated = (
     originalName: string,
-    validatedIngredient: ingredientTableElement
+    validatedIngredient: IngredientDraft
   ) => {
     const state = validationStateRef.current;
     if (!state) return;

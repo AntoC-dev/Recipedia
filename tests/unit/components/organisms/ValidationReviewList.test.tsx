@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, RenderResult, waitFor } from '@testing-library/react-native';
 import {
   ValidationReviewList,
   ValidationReviewListProps,
@@ -43,6 +43,11 @@ const baseProps = {
 
 async function renderValidationReviewList(props: ValidationReviewListProps) {
   return render(<ValidationReviewList {...props} />);
+}
+
+async function addNewThroughDialog(getByTestId: RenderResult['getByTestId'], itemPath: string) {
+  await fireEvent.press(getByTestId(`${testID}::${itemPath}::onAddNew`));
+  await fireEvent.press(getByTestId(`${testID}::AddNewDialog::Item::OnConfirm`));
 }
 
 describe('ValidationReviewList', () => {
@@ -255,8 +260,7 @@ describe('ValidationReviewList', () => {
         rawIngredients: [],
       });
 
-      await fireEvent.press(getByTestId(`${testID}::Tag::Italian::onAddNew`));
-      await fireEvent.press(getByTestId(`${testID}::AddNewDialog::Item::OnConfirm`));
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
 
       await waitFor(() => {
         expect(getByTestId(`${testID}::Tag::Italian::Status`).props.children).toBe('resolved');
@@ -276,32 +280,148 @@ describe('ValidationReviewList', () => {
     });
   });
 
-  describe('add-new persists to database', () => {
-    test('adding a new ingredient saves it to the database', async () => {
+  describe('add-new does not write to the DB', () => {
+    test('adding a new ingredient keeps the database unchanged', async () => {
+      const ingredientsBefore = [...database.get_ingredients()];
       const { getByTestId } = await renderValidationReviewList({ ...baseProps, rawTags: [] });
 
-      await fireEvent.press(getByTestId(`${testID}::Ingredient::Tomato::onAddNew`));
-      await fireEvent.press(getByTestId(`${testID}::AddNewDialog::Item::OnConfirm`));
+      await addNewThroughDialog(getByTestId, 'Ingredient::Tomato');
 
-      await waitFor(() => {
-        const added = database.get_ingredients().find(i => i.name === 'New Value');
-        expect(added).toBeDefined();
-      });
+      expect(getByTestId(`${testID}::Ingredient::Tomato::Status`).props.children).toBe('resolved');
+      expect(database.get_ingredients()).toEqual(ingredientsBefore);
     });
 
-    test('adding a new tag saves it to the database', async () => {
+    test('adding a new tag keeps the database unchanged', async () => {
+      const tagsBefore = [...database.get_tags()];
       const { getByTestId } = await renderValidationReviewList({
         ...baseProps,
         rawIngredients: [],
       });
 
-      await fireEvent.press(getByTestId(`${testID}::Tag::Italian::onAddNew`));
-      await fireEvent.press(getByTestId(`${testID}::AddNewDialog::Item::OnConfirm`));
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
 
-      await waitFor(() => {
-        const added = database.get_tags().find(t => t.name === 'New Value');
-        expect(added).toBeDefined();
+      expect(getByTestId(`${testID}::Tag::Italian::Status`).props.children).toBe('resolved');
+      expect(database.get_tags()).toEqual(tagsBefore);
+    });
+
+    test('undoing an added tag keeps the database unchanged', async () => {
+      const tagsBefore = [...database.get_tags()];
+      const { getByTestId } = await renderValidationReviewList({
+        ...baseProps,
+        rawIngredients: [],
       });
+
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      await fireEvent.press(getByTestId(`${testID}::Tag::Italian::onUndo`));
+
+      expect(getByTestId(`${testID}::Tag::Italian::Status`).props.children).toBe('pending');
+      expect(database.get_tags()).toEqual(tagsBefore);
+    });
+
+    test('re-adding the same tag after undo resolves it again', async () => {
+      const onImport = jest.fn();
+      const { getByTestId } = await renderValidationReviewList({
+        ...baseProps,
+        rawIngredients: [],
+        onImport,
+      });
+
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      await fireEvent.press(getByTestId(`${testID}::Tag::Italian::onUndo`));
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      await fireEvent.press(getByTestId(`${testID}::BottomActionButton::onPress`));
+
+      expect(getByTestId(`${testID}::Tag::Italian::Status`).props.children).toBe('resolved');
+      expect(database.get_tags().filter(tag => tag.name === 'New Value')).toEqual([]);
+      const { tagMappings } = onImport.mock.calls[0][0];
+      expect([...tagMappings.entries()]).toEqual([['italian', { name: 'New Value' }]]);
+    });
+
+    test('re-adding the same ingredient after undo imports a single id-less draft', async () => {
+      const onImport = jest.fn();
+      const ingredientsBefore = [...database.get_ingredients()];
+      const { getByTestId } = await renderValidationReviewList({
+        ...baseProps,
+        rawTags: [],
+        onImport,
+      });
+
+      await addNewThroughDialog(getByTestId, 'Ingredient::Tomato');
+      await fireEvent.press(getByTestId(`${testID}::Ingredient::Tomato::onUndo`));
+      await addNewThroughDialog(getByTestId, 'Ingredient::Tomato');
+      await fireEvent.press(getByTestId(`${testID}::BottomActionButton::onPress`));
+
+      expect(getByTestId(`${testID}::Ingredient::Tomato::Status`).props.children).toBe('resolved');
+      expect(database.get_ingredients()).toEqual(ingredientsBefore);
+      const { ingredientMappings } = onImport.mock.calls[0][0];
+      expect([...ingredientMappings.keys()]).toEqual(['tomato']);
+      expect(ingredientMappings.get('tomato').id).toBeUndefined();
+      expect(ingredientMappings.get('tomato').name).toBe('New Value');
+    });
+
+    test('a card using a draft appended as suggestion maps to the same id-less draft', async () => {
+      const onImport = jest.fn();
+      const { getByTestId } = await renderValidationReviewList({
+        ...baseProps,
+        rawTags: [{ name: 'Italian' }, { name: 'New Valu' }],
+        rawIngredients: [],
+        onImport,
+      });
+
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      expect(getByTestId(`${testID}::Tag::New Valu::SuggestedMatch`).props.children).toBe(
+        'New Value'
+      );
+      await fireEvent.press(getByTestId(`${testID}::Tag::New Valu::onUseSuggested`));
+      await fireEvent.press(getByTestId(`${testID}::BottomActionButton::onPress`));
+
+      const { tagMappings } = onImport.mock.calls[0][0];
+      expect(tagMappings.get('italian')).toEqual({ name: 'New Value' });
+      expect(tagMappings.get('new valu')).toEqual({ name: 'New Value' });
+    });
+
+    test('unmounting after adding drafts without importing keeps the database unchanged', async () => {
+      const tagsBefore = [...database.get_tags()];
+      const ingredientsBefore = [...database.get_ingredients()];
+      const { getByTestId, unmount } = await renderValidationReviewList(baseProps);
+
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      await addNewThroughDialog(getByTestId, 'Ingredient::Tomato');
+      await unmount();
+
+      expect(database.get_tags()).toEqual(tagsBefore);
+      expect(database.get_ingredients()).toEqual(ingredientsBefore);
+    });
+
+    test('import button follows add, undo and re-add of the only pending item', async () => {
+      const { getByTestId } = await renderValidationReviewList({
+        ...baseProps,
+        rawIngredients: [],
+      });
+      const importDisabledText = () =>
+        getByTestId(`${testID}::BottomActionButton::Disabled`).props.children;
+
+      expect(importDisabledText()).toBe('true');
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      expect(importDisabledText()).toBe('false');
+      await fireEvent.press(getByTestId(`${testID}::Tag::Italian::onUndo`));
+      expect(importDisabledText()).toBe('true');
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      expect(importDisabledText()).toBe('false');
+    });
+
+    test('passes id-less drafts to onImport', async () => {
+      const onImport = jest.fn();
+      const { getByTestId } = await renderValidationReviewList({ ...baseProps, onImport });
+
+      await addNewThroughDialog(getByTestId, 'Tag::Italian');
+      await addNewThroughDialog(getByTestId, 'Ingredient::Tomato');
+      await fireEvent.press(getByTestId(`${testID}::BottomActionButton::onPress`));
+
+      const { tagMappings, ingredientMappings } = onImport.mock.calls[0][0];
+      expect(tagMappings.get('italian')).toEqual({ name: 'New Value' });
+      expect(ingredientMappings.get('tomato').id).toBeUndefined();
+      expect(ingredientMappings.get('tomato').name).toBe('New Value');
     });
   });
 

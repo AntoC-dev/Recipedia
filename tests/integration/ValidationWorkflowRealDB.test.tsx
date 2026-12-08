@@ -11,34 +11,9 @@ import {
   tagTableElement,
 } from '@customTypes/DatabaseElementTypes';
 import { ConvertedImportRecipe } from '@customTypes/BulkImportTypes';
+import { buildImportRecipe } from '@test-helpers/buildImportRecipe';
 
 const DEFAULT_PERSONS = 4;
-
-function buildRecipe(
-  title: string,
-  tagNames: string[],
-  ingredientNames: string[]
-): ConvertedImportRecipe {
-  return {
-    title,
-    description: `${title} description`,
-    imageUrl: 'https://example.com/image.jpg',
-    persons: DEFAULT_PERSONS,
-    time: 30,
-    tags: tagNames.map(name => ({ id: 0, name })),
-    ingredients: ingredientNames.map(name => ({
-      id: 0,
-      name,
-      unit: 'g',
-      quantity: '100',
-      type: ingredientType.vegetable,
-      season: [],
-    })),
-    preparation: [{ title: 'Step 1', description: 'Cook it' }],
-    sourceUrl: `https://example.com/${title.toLowerCase().replace(/\s/g, '-')}`,
-    sourceProvider: 'test',
-  };
-}
 
 function buildIngredient(name: string): IngredientDraft {
   return { name, unit: 'g', type: ingredientType.vegetable, season: [] };
@@ -62,7 +37,9 @@ async function renderWorkflow(recipes: ConvertedImportRecipe[], db: RecipeDataba
       db.addMultipleRecipes.bind(db),
       DEFAULT_PERSONS,
       findSimilarTags,
-      findSimilarIngredients
+      findSimilarIngredients,
+      db.addTag.bind(db),
+      db.addIngredient.bind(db)
     )
   );
 
@@ -85,7 +62,7 @@ describe('useValidationWorkflow with real DB', () => {
     test('ingredient with exact DB name skips validation queue and goes to complete', async () => {
       await db.addMultipleIngredients([buildIngredient('Tomato')]);
 
-      const recipes = [buildRecipe('Pasta', [], ['Tomato'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['Tomato'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(
@@ -107,7 +84,7 @@ describe('useValidationWorkflow with real DB', () => {
       await db.addMultipleIngredients([buildIngredient('Chicken')]);
       await db.addMultipleTags([buildTag('Italian')]);
 
-      const recipes = [buildRecipe('Pasta', ['Italian'], ['Chicken'])];
+      const recipes = [buildImportRecipe('Pasta', ['Italian'], ['Chicken'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(
@@ -128,7 +105,7 @@ describe('useValidationWorkflow with real DB', () => {
     test('exact match is case-insensitive', async () => {
       await db.addMultipleIngredients([buildIngredient('tomato')]);
 
-      const recipes = [buildRecipe('Pasta', [], ['Tomato'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['Tomato'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(
@@ -146,7 +123,7 @@ describe('useValidationWorkflow with real DB', () => {
     test('fuzzy-only ingredient match routes to reviewing phase', async () => {
       await db.addMultipleIngredients([buildIngredient('Tomato')]);
 
-      const recipes = [buildRecipe('Pasta', [], ['Tomatoe'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['Tomatoe'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(
@@ -165,7 +142,7 @@ describe('useValidationWorkflow with real DB', () => {
       await db.addMultipleTags([buildTag('Italian')]);
       await db.addMultipleIngredients([buildIngredient('Chicken')]);
 
-      const recipes = [buildRecipe('Pasta', ['Italyan'], ['Chicken'])];
+      const recipes = [buildImportRecipe('Pasta', ['Italyan'], ['Chicken'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(
@@ -183,7 +160,7 @@ describe('useValidationWorkflow with real DB', () => {
 
   describe('no match at all', () => {
     test('brand new ingredient with empty DB routes to reviewing', async () => {
-      const recipes = [buildRecipe('Pasta', [], ['XyzUnknownIngredient99'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['XyzUnknownIngredient99'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(
@@ -202,7 +179,7 @@ describe('useValidationWorkflow with real DB', () => {
     test('brand new tag with empty DB routes to reviewing', async () => {
       await db.addMultipleIngredients([buildIngredient('Chicken')]);
 
-      const recipes = [buildRecipe('Pasta', ['XyzBrandNewTag99'], ['Chicken'])];
+      const recipes = [buildImportRecipe('Pasta', ['XyzBrandNewTag99'], ['Chicken'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(
@@ -221,7 +198,7 @@ describe('useValidationWorkflow with real DB', () => {
     test('startImport persists recipes to DB after fuzzy-match validation', async () => {
       const dbIngredient = await db.addIngredient(buildIngredient('Tomato'));
 
-      const recipes = [buildRecipe('Pasta', [], ['Tomatoe'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['Tomatoe'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(() => {
@@ -246,11 +223,82 @@ describe('useValidationWorkflow with real DB', () => {
       expect(result.current.importedCount).toBe(1);
     });
 
+    test('startImport inserts draft tag and ingredient once and links them to every recipe', async () => {
+      const recipes = [
+        buildImportRecipe('Pasta', ['Fresh'], ['Courgete']),
+        buildImportRecipe('Salad', ['Fresh'], ['Courgete']),
+      ];
+      const result = await renderWorkflow(recipes, db);
+
+      await waitFor(() => {
+        expect(result.current.phase).toBe('reviewing');
+      });
+
+      await act(() => {
+        result.current.handlers.onTagValidated(buildTag('Fresh'), buildTag('Fresh'));
+        result.current.handlers.onIngredientValidated('Courgete', buildIngredient('Courgette'));
+      });
+
+      expect(db.get_tags()).toEqual([]);
+      expect(db.get_ingredients()).toEqual([]);
+
+      await act(() => {
+        result.current.handlers.startImport();
+      });
+
+      await waitFor(() => {
+        expect(result.current.phase).toBe('complete');
+      });
+
+      expect(db.get_tags().map(tag => tag.name)).toEqual(['Fresh']);
+      expect(db.get_ingredients().map(ingredient => ingredient.name)).toEqual(['Courgette']);
+      expect(db.get_recipes()).toHaveLength(2);
+      for (const recipe of db.get_recipes()) {
+        expect(recipe.tags.map(tag => tag.name)).toEqual(['Fresh']);
+        expect(recipe.ingredients.map(ingredient => ingredient.name)).toEqual(['Courgette']);
+      }
+    });
+
+    test('useTags and useIngredients expose drafts only after the import completes', async () => {
+      const { result: tagsHook } = await renderHook(() => useTags());
+      const { result: ingredientsHook } = await renderHook(() => useIngredients());
+      const result = await renderWorkflow([buildImportRecipe('Soup', ['Cosy'], ['Leek'])], db);
+      const exposedTagNames = () => tagsHook.current.tags.map(tag => tag.name);
+      const exposedIngredientNames = () =>
+        ingredientsHook.current.ingredients.map(ingredient => ingredient.name);
+
+      await waitFor(() => {
+        expect(result.current.phase).toBe('reviewing');
+      });
+      await act(() => {
+        result.current.handlers.onTagValidated(buildTag('Cosy'), buildTag('Cosy'));
+        result.current.handlers.onIngredientValidated('Leek', buildIngredient('Leek'));
+      });
+
+      expect(exposedTagNames()).not.toContain('Cosy');
+      expect(exposedIngredientNames()).not.toContain('Leek');
+
+      await act(() => {
+        result.current.handlers.startImport();
+      });
+      await waitFor(() => {
+        expect(result.current.phase).toBe('complete');
+      });
+
+      await waitFor(() => {
+        expect(exposedTagNames()).toEqual(['Cosy']);
+      });
+      expect(exposedIngredientNames()).toEqual(['Leek']);
+    });
+
     test('multiple recipes all saved after validation with real DB ingredients', async () => {
       const dbIngredient1 = await db.addIngredient(buildIngredient('Chicken'));
       const dbIngredient2 = await db.addIngredient(buildIngredient('Rice'));
 
-      const recipes = [buildRecipe('Pasta', [], ['Chickin']), buildRecipe('Pizza', [], ['Ryce'])];
+      const recipes = [
+        buildImportRecipe('Pasta', [], ['Chickin']),
+        buildImportRecipe('Pizza', [], ['Ryce']),
+      ];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(() => {
@@ -277,7 +325,7 @@ describe('useValidationWorkflow with real DB', () => {
 
   describe('phase transitions', () => {
     test('starts as initializing then moves to reviewing for unknown ingredients', async () => {
-      const recipes = [buildRecipe('Pasta', [], ['UnknownIngredient'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['UnknownIngredient'])];
 
       const { result: tagResult } = await renderHook(() => useTags());
       const { result: ingredientResult } = await renderHook(() => useIngredients());
@@ -292,7 +340,9 @@ describe('useValidationWorkflow with real DB', () => {
           db.addMultipleRecipes.bind(db),
           DEFAULT_PERSONS,
           findSimilarTags,
-          findSimilarIngredients
+          findSimilarIngredients,
+          db.addTag.bind(db),
+          db.addIngredient.bind(db)
         )
       );
 
@@ -304,7 +354,7 @@ describe('useValidationWorkflow with real DB', () => {
     });
 
     test('full phase sequence: initializing → reviewing → importing → complete', async () => {
-      const recipes = [buildRecipe('Pasta', [], ['SomeNewIng'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['SomeNewIng'])];
       const result = await renderWorkflow(recipes, db);
 
       expect(result.current.phase).toBe('initializing');
@@ -339,7 +389,7 @@ describe('useValidationWorkflow with real DB', () => {
     test('onTagValidated adds mapping to validation state', async () => {
       await db.addMultipleIngredients([buildIngredient('Chicken')]);
 
-      const recipes = [buildRecipe('Pasta', ['NewTagHere'], ['Chicken'])];
+      const recipes = [buildImportRecipe('Pasta', ['NewTagHere'], ['Chicken'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(() => {
@@ -357,7 +407,7 @@ describe('useValidationWorkflow with real DB', () => {
     });
 
     test('onIngredientValidated adds mapping to validation state', async () => {
-      const recipes = [buildRecipe('Pasta', [], ['NewIngHere'])];
+      const recipes = [buildImportRecipe('Pasta', [], ['NewIngHere'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(() => {
@@ -383,7 +433,7 @@ describe('useValidationWorkflow with real DB', () => {
       const dbIngredient = await db.addIngredient(buildIngredient('IngA'));
       const dbTag = await db.addTag(buildTag('TagA'));
 
-      const recipes = [buildRecipe('Pasta', ['TagX'], ['IngX'])];
+      const recipes = [buildImportRecipe('Pasta', ['TagX'], ['IngX'])];
       const result = await renderWorkflow(recipes, db);
 
       await waitFor(() => {
@@ -409,7 +459,7 @@ describe('useValidationWorkflow with real DB', () => {
 
   describe('progress tracking', () => {
     test('progress is null during initializing and populated during reviewing', async () => {
-      const recipes = [buildRecipe('Pasta', ['TagX', 'TagY'], ['IngX'])];
+      const recipes = [buildImportRecipe('Pasta', ['TagX', 'TagY'], ['IngX'])];
 
       const { result: tagResult } = await renderHook(() => useTags());
       const { result: ingredientResult } = await renderHook(() => useIngredients());
@@ -424,7 +474,9 @@ describe('useValidationWorkflow with real DB', () => {
           db.addMultipleRecipes.bind(db),
           DEFAULT_PERSONS,
           findSimilarTags,
-          findSimilarIngredients
+          findSimilarIngredients,
+          db.addTag.bind(db),
+          db.addIngredient.bind(db)
         )
       );
 

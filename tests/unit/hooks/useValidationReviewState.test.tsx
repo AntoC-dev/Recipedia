@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { refreshSimilarityFor, useValidationReviewState } from '@hooks/useValidationReviewState';
+import { useValidationReviewState } from '@hooks/useValidationReviewState';
 import { ingredientType } from '@customTypes/DatabaseElementTypes';
 
 const mockTags = [
@@ -239,7 +239,7 @@ describe('useValidationReviewState', () => {
   });
 
   describe('undoTag', () => {
-    test('resets resolved tag to pending and re-checks similarity', async () => {
+    test('resets resolved tag to pending', async () => {
       const findTags = createFindSimilarTags({ italian: [{ id: 50, name: 'New Italian' }] });
 
       const { result } = await renderHook(() =>
@@ -256,8 +256,6 @@ describe('useValidationReviewState', () => {
       expect(result.current.tags.find(t => t.name === 'Italian')?.reviewState.status).toBe(
         'resolved'
       );
-
-      findTags.mockReturnValue([{ id: 60, name: 'Italian Refreshed' }]);
 
       await act(() => {
         result.current.undoTag('Italian');
@@ -295,33 +293,32 @@ describe('useValidationReviewState', () => {
     });
   });
 
-  describe('undo single-item recheck', () => {
-    test('undoTag invokes findSimilarTags only for the undone item', async () => {
-      const findTags = createFindSimilarTags();
+  describe('undo keeps suggestions', () => {
+    test('undoTag keeps similarItems without querying the database again', async () => {
+      const italianMatch = { id: 50, name: 'Italian Original' };
+      const findTags = createFindSimilarTags({ italian: [italianMatch] });
 
       const { result } = await renderHook(() =>
         useValidationReviewState(mockTags, [], findTags, createFindSimilarIngredients())
       );
 
       await act(() => {
-        result.current.resolveTag('Italian', {
-          type: 'use-suggested',
-          resolvedItem: { id: 10, name: 'Italian Cuisine' },
-        });
+        result.current.skipTag('Italian');
       });
-
       findTags.mockClear();
 
       await act(() => {
         result.current.undoTag('Italian');
       });
 
-      expect(findTags).toHaveBeenCalledTimes(1);
-      expect(findTags).toHaveBeenCalledWith('Italian');
+      expect(findTags).not.toHaveBeenCalled();
+      expect(result.current.tags.find(t => t.name === 'Italian')?.similarItems).toEqual([
+        italianMatch,
+      ]);
     });
 
-    test('undoIngredient invokes findSimilarIngredients only for the undone item', async () => {
-      const findIngs = createFindSimilarIngredients();
+    test('undoIngredient keeps similarItems without querying the database again', async () => {
+      const findIngs = createFindSimilarIngredients({ tomatoe: [dbIngredient] });
 
       const { result } = await renderHook(() =>
         useValidationReviewState([], mockIngredients, createFindSimilarTags(), findIngs)
@@ -333,70 +330,16 @@ describe('useValidationReviewState', () => {
           resolvedItem: dbIngredient,
         });
       });
-
       findIngs.mockClear();
 
       await act(() => {
         result.current.undoIngredient('Tomatoe');
       });
 
-      expect(findIngs).toHaveBeenCalledTimes(1);
-      expect(findIngs).toHaveBeenCalledWith('Tomatoe');
-    });
-
-    test('undoTag refreshes similarity only for the undone tag, leaves others untouched', async () => {
-      const initialItalianMatch = { id: 50, name: 'Italian Original' };
-      const dessertMatch = { id: 51, name: 'Dessert Original' };
-      const findTags = createFindSimilarTags({
-        italian: [initialItalianMatch],
-        dessert: [dessertMatch],
-      });
-
-      const { result } = await renderHook(() =>
-        useValidationReviewState(mockTags, [], findTags, createFindSimilarIngredients())
-      );
-
-      await act(() => {
-        result.current.skipTag('Italian');
-      });
-
-      const refreshedItalianMatch = { id: 60, name: 'Italian Refreshed' };
-      findTags.mockImplementation((name: string) =>
-        name === 'Italian' ? [refreshedItalianMatch] : [dessertMatch]
-      );
-
-      await act(() => {
-        result.current.undoTag('Italian');
-      });
-
-      const italian = result.current.tags.find(t => t.name === 'Italian');
-      expect(italian?.similarItems).toEqual([refreshedItalianMatch]);
-
-      const dessert = result.current.tags.find(t => t.name === 'Dessert');
-      expect(dessert?.similarItems).toEqual([dessertMatch]);
-    });
-
-    test('undoTag excludes the undone tag itself from refreshed similarity results', async () => {
-      const selfMatch = { id: 1, name: 'Italian' };
-      const otherMatch = { id: 70, name: 'Italian Fusion' };
-      const findTags = createFindSimilarTags();
-
-      const { result } = await renderHook(() =>
-        useValidationReviewState(mockTags, [], findTags, createFindSimilarIngredients())
-      );
-
-      await act(() => {
-        result.current.skipTag('Italian');
-      });
-
-      findTags.mockReturnValue([selfMatch, otherMatch]);
-
-      await act(() => {
-        result.current.undoTag('Italian');
-      });
-
-      const italian = result.current.tags.find(t => t.name === 'Italian');
-      expect(italian?.similarItems).toEqual([otherMatch]);
+      expect(findIngs).not.toHaveBeenCalled();
+      expect(result.current.ingredients.find(i => i.name === 'Tomatoe')?.similarItems).toEqual([
+        dbIngredient,
+      ]);
     });
 
     test('undoTag with a name not in the list leaves all tags untouched', async () => {
@@ -437,41 +380,6 @@ describe('useValidationReviewState', () => {
       result.current.ingredients.forEach((ing, i) => {
         expect(ing.similarItems).toBe(before[i]!.similarItems);
       });
-    });
-
-    test('undoIngredient excludes the undone ingredient from refreshed similarity results', async () => {
-      const selfMatch = {
-        id: 99,
-        name: 'Tomatoe',
-        unit: 'g',
-        type: ingredientType.vegetable,
-        season: [],
-      };
-      const otherMatch = {
-        id: 100,
-        name: 'Tomato Paste',
-        unit: 'g',
-        type: ingredientType.vegetable,
-        season: [],
-      };
-      const findIngs = createFindSimilarIngredients();
-
-      const { result } = await renderHook(() =>
-        useValidationReviewState([], mockIngredients, createFindSimilarTags(), findIngs)
-      );
-
-      await act(() => {
-        result.current.skipIngredient('Tomatoe');
-      });
-
-      findIngs.mockReturnValue([selfMatch, otherMatch]);
-
-      await act(() => {
-        result.current.undoIngredient('Tomatoe');
-      });
-
-      const tomato = result.current.ingredients.find(i => i.name === 'Tomatoe');
-      expect(tomato?.similarItems).toEqual([otherMatch]);
     });
   });
 
@@ -761,6 +669,55 @@ describe('useValidationReviewState', () => {
       expect(italanItem?.similarItems).toBe(initialSimilar);
     });
 
+    test('an id-less draft auto-resolves same-name tags and is suggested to fuzzy matches', async () => {
+      const tags = [{ name: 'Italian' }, { name: 'italian' }, { name: 'Italan' }];
+      const { result } = await renderHook(() =>
+        useValidationReviewState(tags, [], createFindSimilarTags(), createFindSimilarIngredients())
+      );
+
+      const draftTag = { name: 'Italian' };
+      await act(() => {
+        result.current.resolveTag('Italian', { type: 'add-new', resolvedItem: draftTag });
+      });
+
+      const duplicate = result.current.tags.find(t => t.name === 'italian');
+      expect(duplicate?.reviewState.resolution?.resolvedItem).toEqual(draftTag);
+      const italanItem = result.current.tags.find(t => t.name === 'Italan');
+      expect(italanItem?.similarItems).toContainEqual(draftTag);
+    });
+
+    test('an id-less ingredient draft auto-resolves same-name ingredients without an id', async () => {
+      const ingredients = [
+        { name: 'Tomatoe', unit: 'g', quantity: '200', type: ingredientType.vegetable },
+        { name: 'tomatoe', unit: 'g', quantity: '100', type: ingredientType.vegetable },
+      ];
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [],
+          ingredients,
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
+
+      const draftIngredient = {
+        name: 'Tomatoe',
+        unit: 'g',
+        type: ingredientType.vegetable,
+        season: [],
+      };
+      await act(() => {
+        result.current.resolveIngredient('Tomatoe', {
+          type: 'add-new',
+          resolvedItem: draftIngredient,
+        });
+      });
+
+      const duplicate = result.current.ingredients.find(i => i.name === 'tomatoe');
+      expect(duplicate?.reviewState.status).toBe('resolved');
+      expect(duplicate?.reviewState.resolution?.resolvedItem).toEqual(draftIngredient);
+    });
+
     test('does not re-check already resolved items', async () => {
       const findTags = createFindSimilarTags();
 
@@ -867,71 +824,305 @@ describe('useValidationReviewState', () => {
       expect(tagMappings.size).toBe(1);
       expect(tagMappings.has('italian')).toBe(false);
     });
+
+    test('returns id-less drafts and drops undone ones', async () => {
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          mockTags,
+          [],
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
+
+      await act(() => {
+        result.current.resolveTag('Italian', {
+          type: 'add-new',
+          resolvedItem: { name: 'Italian' },
+        });
+        result.current.resolveTag('Dessert', {
+          type: 'add-new',
+          resolvedItem: { name: 'Dessert' },
+        });
+      });
+      await act(() => {
+        result.current.undoTag('Dessert');
+      });
+
+      const { tagMappings } = result.current.getResolutionMappings();
+
+      expect(tagMappings.get('italian')).toEqual({ name: 'Italian' });
+      expect(tagMappings.has('dessert')).toBe(false);
+    });
   });
 
-  describe('refreshSimilarityFor (pure helper)', () => {
-    type Item = { name?: string; similarItems: { id: number; name: string }[] };
-    type Match = { id: number; name: string };
+  describe('re-resolving after undoing an add-new draft', () => {
+    const singleTag = [{ name: 'QuickMeals' }];
+    const quickMealsDraft = { name: 'QuickMeals' };
 
-    const makeItem = (name: string | undefined, similar: Match[] = []): Item => ({
-      name,
-      similarItems: similar,
+    async function renderWithUndoneDraft() {
+      const hook = await renderHook(() =>
+        useValidationReviewState(
+          singleTag,
+          [],
+          createFindSimilarTags({ quickmeals: [dbTag] }),
+          createFindSimilarIngredients()
+        )
+      );
+      await act(() => {
+        hook.result.current.resolveTag('QuickMeals', {
+          type: 'add-new',
+          resolvedItem: quickMealsDraft,
+        });
+      });
+      await act(() => {
+        hook.result.current.undoTag('QuickMeals');
+      });
+      return hook.result;
+    }
+
+    test('maps to the suggested database row with its id', async () => {
+      const result = await renderWithUndoneDraft();
+
+      await act(() => {
+        result.current.resolveTag('QuickMeals', { type: 'use-suggested', resolvedItem: dbTag });
+      });
+
+      expect(result.current.getResolutionMappings().tagMappings.get('quickmeals')).toEqual(dbTag);
+      expect(result.current.allResolved).toBe(true);
     });
 
-    test('returns the same array reference when no item matches the given name', () => {
-      const initial: Item[] = [makeItem('Italian'), makeItem('Dessert')];
-      let captured = initial;
-      const setItems: React.Dispatch<React.SetStateAction<Item[]>> = updater => {
-        captured = typeof updater === 'function' ? updater(captured) : updater;
-      };
+    test('maps to the picked existing row id', async () => {
+      const pickedTag = { id: 42, name: 'Fast Food' };
+      const result = await renderWithUndoneDraft();
 
-      refreshSimilarityFor(setItems, () => [{ id: 99, name: 'Should Not Be Used' }], 'Missing');
+      await act(() => {
+        result.current.resolveTag('QuickMeals', { type: 'pick-existing', resolvedItem: pickedTag });
+      });
 
-      expect(captured).toBe(initial);
+      expect(result.current.getResolutionMappings().tagMappings.get('quickmeals')!.id).toBe(42);
     });
 
-    test('refreshes only the matched item, leaving others by reference', () => {
-      const dessertSimilar = [{ id: 1, name: 'Old Dessert' }];
-      const original: Item[] = [makeItem('Italian'), makeItem('Dessert', dessertSimilar)];
-      let captured = original;
-      const setItems: React.Dispatch<React.SetStateAction<Item[]>> = updater => {
-        captured = typeof updater === 'function' ? updater(captured) : updater;
-      };
+    test('omits the key from mappings once skipped and reports all resolved', async () => {
+      const result = await renderWithUndoneDraft();
 
-      const newSimilar: Match[] = [{ id: 2, name: 'New Dessert' }];
-      refreshSimilarityFor(setItems, () => newSimilar, 'Dessert');
+      await act(() => {
+        result.current.skipTag('QuickMeals');
+      });
 
-      expect(captured).not.toBe(original);
-      expect(captured[0]).toBe(original[0]);
-      expect(captured[1]!.similarItems).toEqual(newSimilar);
+      expect(result.current.getResolutionMappings().tagMappings.has('quickmeals')).toBe(false);
+      expect(result.current.allResolved).toBe(true);
     });
 
-    test('filters self-match out of the refreshed similar list', () => {
-      const original: Item[] = [makeItem('Italian')];
-      let captured = original;
-      const setItems: React.Dispatch<React.SetStateAction<Item[]>> = updater => {
-        captured = typeof updater === 'function' ? updater(captured) : updater;
-      };
+    test('keeps a sibling auto-resolved by the draft when the adding card is undone', async () => {
+      const vegetarianDraft = { name: 'Vegetarian' };
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [{ name: 'Végé' }, { name: 'vegetarian' }],
+          [],
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
 
-      const selfMatch: Match = { id: 1, name: 'Italian' };
-      const otherMatch: Match = { id: 2, name: 'Italian Fresh' };
-      refreshSimilarityFor(setItems, () => [selfMatch, otherMatch], 'Italian');
+      await act(() => {
+        result.current.resolveTag('Végé', { type: 'add-new', resolvedItem: vegetarianDraft });
+      });
+      const siblingAfterAdd = result.current.tags.find(t => t.name === 'vegetarian');
+      expect(siblingAfterAdd?.reviewState.status).toBe('resolved');
+      expect(siblingAfterAdd?.reviewState.resolution?.resolvedItem).toEqual(vegetarianDraft);
 
-      expect(captured[0]!.similarItems).toEqual([otherMatch]);
+      await act(() => {
+        result.current.undoTag('Végé');
+      });
+
+      const siblingAfterUndo = result.current.tags.find(t => t.name === 'vegetarian');
+      expect(siblingAfterUndo?.reviewState.status).toBe('resolved');
+      const { tagMappings } = result.current.getResolutionMappings();
+      expect([...tagMappings.entries()]).toEqual([['vegetarian', vegetarianDraft]]);
+    });
+  });
+
+  describe('undoing the card that added a draft', () => {
+    const italianDraft = { name: 'Italian' };
+
+    test('stops suggesting the draft to pending cards', async () => {
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [{ name: 'Italian' }, { name: 'Italan' }],
+          [],
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
+
+      await act(() => {
+        result.current.resolveTag('Italian', { type: 'add-new', resolvedItem: italianDraft });
+      });
+      expect(result.current.tags.find(t => t.name === 'Italan')?.similarItems).toContainEqual(
+        italianDraft
+      );
+      await act(() => {
+        result.current.undoTag('Italian');
+      });
+
+      expect(result.current.tags.find(t => t.name === 'Italan')?.similarItems).not.toContainEqual(
+        italianDraft
+      );
     });
 
-    test('skips items without a name when scanning', () => {
-      const original: Item[] = [makeItem(undefined), makeItem('Italian')];
-      let captured = original;
-      const setItems: React.Dispatch<React.SetStateAction<Item[]>> = updater => {
-        captured = typeof updater === 'function' ? updater(captured) : updater;
+    test('stops suggesting an ingredient draft to pending cards', async () => {
+      const tomatoDraft = { name: 'Tomato', unit: 'g', type: ingredientType.vegetable, season: [] };
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [],
+          [
+            { name: 'Tomato', unit: 'g', quantity: '200', type: ingredientType.vegetable },
+            { name: 'Tomatoe', unit: 'g', quantity: '100', type: ingredientType.vegetable },
+          ],
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
+
+      await act(() => {
+        result.current.resolveIngredient('Tomato', { type: 'add-new', resolvedItem: tomatoDraft });
+      });
+      expect(
+        result.current.ingredients.find(i => i.name === 'Tomatoe')?.similarItems
+      ).toContainEqual(tomatoDraft);
+      await act(() => {
+        result.current.undoIngredient('Tomato');
+      });
+
+      expect(
+        result.current.ingredients.find(i => i.name === 'Tomatoe')?.similarItems
+      ).not.toContainEqual(tomatoDraft);
+    });
+
+    test('keeps suggesting the draft while a same-name sibling still adds it', async () => {
+      const vegetarianDraft = { name: 'Vegetarian' };
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [{ name: 'Végé' }, { name: 'vegetarian' }, { name: 'Vegetarain' }],
+          [],
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
+
+      await act(() => {
+        result.current.resolveTag('Végé', { type: 'add-new', resolvedItem: vegetarianDraft });
+      });
+      expect(result.current.tags.find(t => t.name === 'Vegetarain')?.similarItems).toContainEqual(
+        vegetarianDraft
+      );
+      await act(() => {
+        result.current.undoTag('Végé');
+      });
+
+      expect(result.current.tags.find(t => t.name === 'Vegetarain')?.similarItems).toContainEqual(
+        vegetarianDraft
+      );
+    });
+
+    test('keeps suggesting the draft while another card uses it as suggestion', async () => {
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [{ name: 'Italian' }, { name: 'Italan' }, { name: 'Itallian' }],
+          [],
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
+
+      await act(() => {
+        result.current.resolveTag('Italian', { type: 'add-new', resolvedItem: italianDraft });
+      });
+      await act(() => {
+        result.current.resolveTag('Italan', { type: 'use-suggested', resolvedItem: italianDraft });
+      });
+      await act(() => {
+        result.current.undoTag('Italian');
+      });
+
+      expect(result.current.tags.find(t => t.name === 'Itallian')?.similarItems).toContainEqual(
+        italianDraft
+      );
+    });
+
+    test('updates cards that used the stale draft when the name is added again', async () => {
+      const tomatoOriginal = {
+        name: 'Tomato',
+        unit: 'g',
+        quantity: '200',
+        type: ingredientType.vegetable,
       };
+      const tomatoeOriginal = {
+        name: 'Tomatoe',
+        unit: 'g',
+        quantity: '50',
+        type: ingredientType.vegetable,
+      };
+      const staleDraft = { name: 'Tomato', unit: 'g', type: ingredientType.vegetable, season: [] };
+      const freshDraft = { name: 'Tomato', unit: 'piece', type: ingredientType.fruit, season: [] };
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [],
+          [tomatoOriginal, tomatoeOriginal],
+          createFindSimilarTags(),
+          createFindSimilarIngredients()
+        )
+      );
 
-      const newSimilar: Match[] = [{ id: 5, name: 'Italian Match' }];
-      refreshSimilarityFor(setItems, () => newSimilar, 'Italian');
+      await act(() => {
+        result.current.resolveIngredient('Tomato', { type: 'add-new', resolvedItem: staleDraft });
+      });
+      await act(() => {
+        result.current.resolveIngredient('Tomatoe', {
+          type: 'use-suggested',
+          resolvedItem: staleDraft,
+        });
+      });
+      await act(() => {
+        result.current.undoIngredient('Tomato');
+      });
+      await act(() => {
+        result.current.resolveIngredient('Tomato', { type: 'add-new', resolvedItem: freshDraft });
+      });
 
-      expect(captured[0]).toBe(original[0]);
-      expect(captured[1]!.similarItems).toEqual(newSimilar);
+      const { ingredientMappings } = result.current.getResolutionMappings();
+      expect(ingredientMappings.get('tomatoe')).toEqual(freshDraft);
+      const tomatoe = result.current.ingredients.find(i => i.name === 'Tomatoe');
+      expect(tomatoe?.reviewState.resolution?.type).toBe('use-suggested');
+    });
+  });
+
+  describe('undoing a card that used a draft suggestion', () => {
+    test('keeps the draft among its suggestions next to the database ones', async () => {
+      const dbItalyTag = { id: 11, name: 'Italy' };
+      const italianDraft = { name: 'Italian' };
+      const { result } = await renderHook(() =>
+        useValidationReviewState(
+          [{ name: 'Italian' }, { name: 'Italan' }],
+          [],
+          createFindSimilarTags({ italan: [dbItalyTag] }),
+          createFindSimilarIngredients()
+        )
+      );
+
+      await act(() => {
+        result.current.resolveTag('Italian', { type: 'add-new', resolvedItem: italianDraft });
+      });
+      await act(() => {
+        result.current.resolveTag('Italan', { type: 'use-suggested', resolvedItem: italianDraft });
+      });
+      await act(() => {
+        result.current.undoTag('Italan');
+      });
+
+      const italanItem = result.current.tags.find(t => t.name === 'Italan');
+      expect(italanItem?.similarItems).toEqual([dbItalyTag, italianDraft]);
     });
   });
 });

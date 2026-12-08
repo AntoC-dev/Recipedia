@@ -1,6 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useValidationWorkflow } from '@hooks/useValidationWorkflow';
-import { ingredientTableElement, ingredientType } from '@customTypes/DatabaseElementTypes';
+import {
+  IngredientDraft,
+  ingredientTableElement,
+  ingredientType,
+  TagDraft,
+} from '@customTypes/DatabaseElementTypes';
 import { ConvertedImportRecipe } from '@customTypes/BulkImportTypes';
 
 const createMockRecipe = (
@@ -30,11 +35,218 @@ const createMockRecipe = (
 const mockAddMultipleRecipes = jest.fn();
 const mockFindSimilarTags = jest.fn().mockReturnValue([]);
 const mockFindSimilarIngredients = jest.fn().mockReturnValue([]);
+const insertedTagId = 500;
+const insertedIngredientId = 600;
+const mockAddTag = jest.fn();
+const mockAddIngredient = jest.fn();
 
 describe('useValidationWorkflow', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockAddMultipleRecipes.mockResolvedValue(undefined);
+    mockAddTag.mockImplementation(async (tag: TagDraft) => ({ ...tag, id: insertedTagId }));
+    mockAddIngredient.mockImplementation(async (ingredient: IngredientDraft) => ({
+      ...ingredient,
+      id: insertedIngredientId,
+    }));
+  });
+
+  describe('draft mappings', () => {
+    const draftTag: TagDraft = { name: 'Draft Tag' };
+    const draftIngredient: IngredientDraft = {
+      name: 'Draft Ingredient',
+      unit: 'g',
+      type: ingredientType.vegetable,
+      season: [],
+    };
+
+    async function renderReviewingWorkflow() {
+      const recipes = [createMockRecipe('Test Recipe', ['NewTag'], ['NewIngredient'])];
+      const { result } = await renderHook(() =>
+        useValidationWorkflow(
+          recipes,
+          mockAddMultipleRecipes,
+          4,
+          mockFindSimilarTags,
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
+        )
+      );
+      await waitFor(() => expect(result.current.phase).toBe('reviewing'));
+      await act(() => {
+        result.current.handlers.onTagValidated({ name: 'NewTag' }, draftTag);
+        result.current.handlers.onIngredientValidated('NewIngredient', draftIngredient);
+      });
+      return result;
+    }
+
+    test('does not insert drafts before startImport', async () => {
+      await renderReviewingWorkflow();
+
+      expect(mockAddTag).not.toHaveBeenCalled();
+      expect(mockAddIngredient).not.toHaveBeenCalled();
+    });
+
+    test('inserts drafts at startImport and saves recipes with their ids', async () => {
+      const result = await renderReviewingWorkflow();
+
+      await act(() => result.current.handlers.startImport());
+
+      await waitFor(() => expect(result.current.phase).toBe('complete'));
+      expect(mockAddTag).toHaveBeenCalledWith(draftTag);
+      expect(mockAddIngredient).toHaveBeenCalledWith(draftIngredient);
+      const savedRecipe = mockAddMultipleRecipes.mock.calls[0][0][0];
+      expect(savedRecipe.tags).toEqual([{ ...draftTag, id: insertedTagId }]);
+      expect(savedRecipe.ingredients[0].id).toBe(insertedIngredientId);
+    });
+
+    test('moves to error without saving recipes when a draft insert fails', async () => {
+      mockAddIngredient.mockRejectedValue(new Error('insert failed'));
+      const result = await renderReviewingWorkflow();
+
+      await act(() => result.current.handlers.startImport());
+
+      await waitFor(() => expect(result.current.phase).toBe('error'));
+      expect(result.current.errorMessage).toBe('insert failed');
+      expect(mockAddTag).toHaveBeenCalledTimes(1);
+      expect(mockAddTag).toHaveBeenCalledWith(draftTag);
+      expect(mockAddIngredient).toHaveBeenCalledTimes(1);
+      expect(mockAddMultipleRecipes).not.toHaveBeenCalled();
+    });
+
+    test('stops before ingredients and recipes when a tag insert fails', async () => {
+      mockAddTag.mockRejectedValue(new Error('tag insert failed'));
+      const result = await renderReviewingWorkflow();
+
+      await act(() => result.current.handlers.startImport());
+
+      await waitFor(() => expect(result.current.phase).toBe('error'));
+      expect(result.current.errorMessage).toBe('tag insert failed');
+      expect(mockAddIngredient).not.toHaveBeenCalled();
+      expect(mockAddMultipleRecipes).not.toHaveBeenCalled();
+    });
+
+    test('inserts one tag when two original tags map to the same draft', async () => {
+      const recipes = [
+        createMockRecipe('Sweet Recipe', ['Sweet'], ['NewIngredient']),
+        createMockRecipe('Sucre Recipe', ['Sucré'], ['NewIngredient']),
+      ];
+      const { result } = await renderHook(() =>
+        useValidationWorkflow(
+          recipes,
+          mockAddMultipleRecipes,
+          4,
+          mockFindSimilarTags,
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
+        )
+      );
+      await waitFor(() => expect(result.current.phase).toBe('reviewing'));
+      const dessertDraft: TagDraft = { name: 'Dessert' };
+
+      await act(() => {
+        result.current.handlers.onTagValidated({ name: 'Sweet' }, dessertDraft);
+        result.current.handlers.onTagValidated({ name: 'Sucré' }, dessertDraft);
+        result.current.handlers.onIngredientValidated('NewIngredient', draftIngredient);
+      });
+      await act(() => result.current.handlers.startImport());
+
+      await waitFor(() => expect(result.current.phase).toBe('complete'));
+      expect(mockAddTag).toHaveBeenCalledTimes(1);
+      const [sweetRecipe, sucreRecipe] = mockAddMultipleRecipes.mock.calls[0][0];
+      expect(sweetRecipe.tags).toEqual([{ name: 'Dessert', id: insertedTagId }]);
+      expect(sucreRecipe.tags).toEqual([{ name: 'Dessert', id: insertedTagId }]);
+    });
+
+    test('inserts only the draft tag when another tag exactly matches a database row', async () => {
+      const italianRow = { id: 7, name: 'Italian' };
+      const findSimilarTagsMatchingItalian = jest.fn((name: string) =>
+        name === 'Italian' ? [italianRow] : []
+      );
+      const recipes = [createMockRecipe('Test Recipe', ['Italian', 'NewTag'], ['NewIngredient'])];
+      const { result } = await renderHook(() =>
+        useValidationWorkflow(
+          recipes,
+          mockAddMultipleRecipes,
+          4,
+          findSimilarTagsMatchingItalian,
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
+        )
+      );
+      await waitFor(() => expect(result.current.phase).toBe('reviewing'));
+
+      await act(() => {
+        result.current.handlers.onTagValidated({ name: 'NewTag' }, draftTag);
+        result.current.handlers.onIngredientValidated('NewIngredient', draftIngredient);
+      });
+      await act(() => result.current.handlers.startImport());
+
+      await waitFor(() => expect(result.current.phase).toBe('complete'));
+      expect(mockAddTag).toHaveBeenCalledTimes(1);
+      expect(mockAddTag).toHaveBeenCalledWith(draftTag);
+      const savedRecipe = mockAddMultipleRecipes.mock.calls[0][0][0];
+      expect(savedRecipe.tags).toEqual([italianRow, { ...draftTag, id: insertedTagId }]);
+    });
+
+    test('saves a draft ingredient with its new id, scaled quantity and recipe unit', async () => {
+      const recipes = [createMockRecipe('Test Recipe', [], ['NewIngredient'])];
+      const { result } = await renderHook(() =>
+        useValidationWorkflow(
+          recipes,
+          mockAddMultipleRecipes,
+          2,
+          mockFindSimilarTags,
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
+        )
+      );
+      await waitFor(() => expect(result.current.phase).toBe('reviewing'));
+
+      await act(() => {
+        result.current.handlers.onIngredientValidated('NewIngredient', {
+          ...draftIngredient,
+          unit: 'kg',
+          quantity: '100',
+        });
+      });
+      await act(() => result.current.handlers.startImport());
+
+      await waitFor(() => expect(result.current.phase).toBe('complete'));
+      const savedRecipe = mockAddMultipleRecipes.mock.calls[0][0][0];
+      expect(savedRecipe.persons).toBe(2);
+      expect(savedRecipe.ingredients).toEqual([
+        { ...draftIngredient, id: insertedIngredientId, quantity: '50', unit: 'g' },
+      ]);
+    });
+
+    test('moves to error without inserting when every item was skipped', async () => {
+      const recipes = [createMockRecipe('Test Recipe', ['NewTag'], ['NewIngredient'])];
+      const { result } = await renderHook(() =>
+        useValidationWorkflow(
+          recipes,
+          mockAddMultipleRecipes,
+          4,
+          mockFindSimilarTags,
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
+        )
+      );
+      await waitFor(() => expect(result.current.phase).toBe('reviewing'));
+
+      await act(() => result.current.handlers.startImport());
+
+      await waitFor(() => expect(result.current.phase).toBe('error'));
+      expect(result.current.errorMessage).toBe('bulkImport.validation.noValidRecipes');
+      expect(mockAddTag).not.toHaveBeenCalled();
+      expect(mockAddIngredient).not.toHaveBeenCalled();
+      expect(mockAddMultipleRecipes).not.toHaveBeenCalled();
+    });
   });
 
   describe('initialization', () => {
@@ -47,7 +259,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -68,7 +282,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -86,7 +302,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -109,7 +327,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -129,7 +349,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -158,7 +380,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -178,7 +402,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -210,7 +436,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -244,7 +472,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -278,7 +508,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -315,7 +547,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -353,7 +587,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -395,6 +631,8 @@ describe('useValidationWorkflow', () => {
           4,
           mockFindSimilarTags,
           mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient,
           mockOnImportComplete
         )
       );
@@ -448,6 +686,8 @@ describe('useValidationWorkflow', () => {
           4,
           mockFindSimilarTags,
           mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient,
           mockOnImportComplete
         )
       );
@@ -494,7 +734,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -520,7 +762,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           localFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -550,7 +794,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          localFindSimilarIngredients
+          localFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -573,7 +819,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -594,7 +842,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -617,7 +867,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -679,7 +931,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -701,7 +955,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -721,7 +977,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -747,7 +1005,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -781,7 +1041,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -820,7 +1082,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -842,7 +1106,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -870,7 +1136,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -911,7 +1179,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          localFindSimilarIngredients
+          localFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -940,7 +1210,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -965,7 +1237,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -1002,7 +1276,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -1042,7 +1318,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -1078,7 +1356,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -1098,7 +1378,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 
@@ -1124,7 +1406,9 @@ describe('useValidationWorkflow', () => {
           mockAddMultipleRecipes,
           4,
           mockFindSimilarTags,
-          mockFindSimilarIngredients
+          mockFindSimilarIngredients,
+          mockAddTag,
+          mockAddIngredient
         )
       );
 

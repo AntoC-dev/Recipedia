@@ -27,8 +27,8 @@ Must hold — violations cause subtle bugs or break CI. UI rules:
 
 - **Integration tests never mock hooks, DB, or any in-app layer.** Mock only
   irreducible native modules (e.g. `@react-native-ml-kit/text-recognition`,
-  `modules/vision-text-recognition`).
-  This is what separates them from unit tests.
+  `modules/vision-text-recognition`). This is what separates them from unit
+  tests.
 
 ## Database
 
@@ -43,6 +43,9 @@ Must hold — violations cause subtle bugs or break CI. UI rules:
   - Any new mutation path must leave caches equal to a full reload; asserted for
     every mutation method by the table-driven test in
     `tests/unit/utils/RecipeDatabase.test.tsx`.
+- **Bulk validation review never writes to SQLite before Import.** "Add new"
+  keeps id-less drafts in review state; `persistDraftMappings` inserts them at
+  Import. Undo/skip/leaving the screen leaves the DB untouched.
 
 ## OCR parsing
 
@@ -54,16 +57,17 @@ Must hold — violations cause subtle bugs or break CI. UI rules:
 
 - **Google ML Kit telemetry stays off on Android** (no public opt-out).
   `withMlKitTelemetryDisabled` removes the DataTransport CCT backend → silences
-  _every_ SDK logging via CCT. Relies on ML Kit internals: re-check on every
-  ML Kit bump.
-- **iOS ships no ML Kit.** `expo.autolinking.ios.exclude` (`package.json`)
-  drops it; OCR uses Apple Vision (`modules/vision-text-recognition`, iOS
-  26.0+), mapped to ML Kit's result shape.
+  _every_ SDK logging via CCT. Relies on ML Kit internals: re-check on every ML
+  Kit bump.
+- **iOS ships no ML Kit.** `expo.autolinking.ios.exclude` (`package.json`) drops
+  it; OCR uses Apple Vision (`modules/vision-text-recognition`, iOS 26.0+),
+  mapped to ML Kit's result shape.
   - `src/utils/TextRecognizer.ts` is the only place choosing the recognizer.
   - Module uses `RecognizeDocumentsRequest` (`minimumTextHeightFraction` 0);
     returns text-only paragraphs → lines, no geometry.
-    `modules/vision-text-recognition/src/recognizeTextWithVision.ts` maps paragraphs → blocks, lines → lines.
-    No frames → sideways strip retry never runs on iOS.
+    `modules/vision-text-recognition/src/recognizeTextWithVision.ts` maps
+    paragraphs → blocks, lines → lines. No frames → sideways strip retry never
+    runs on iOS.
 - **No ingredient quantity scan on iOS.** Vision misses lone digits in narrow
   quantity columns; `canScanIngredientQuantities()` hides the button.
 - **GWP-ASan off on Android.** `withGwpAsanDisabled` sets

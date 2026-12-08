@@ -9,6 +9,7 @@
 
 import {
   FormIngredientElement,
+  IngredientDraft,
   ingredientTableElement,
   TagDraft,
   tagTableElement,
@@ -18,7 +19,12 @@ import {
   ConvertedImportRecipe,
   ValidatedRecipe,
 } from '@customTypes/BulkImportTypes';
-import { IngredientWithSimilarity, TagWithSimilarity } from '@customTypes/ValidationTypes';
+import {
+  IngredientWithSimilarity,
+  PersistedMappings,
+  ReviewMappings,
+  TagWithSimilarity,
+} from '@customTypes/ValidationTypes';
 import { bulkImportLogger } from '@utils/logger';
 import { normalizeKey } from '@utils/NutritionUtils';
 import { scaleQuantityForPersons } from '@utils/Quantity';
@@ -82,8 +88,8 @@ export function collectUniqueItems(recipes: ConvertedImportRecipe[]): {
 export function initializeBatchValidation(recipes: ConvertedImportRecipe[]): BatchValidationState {
   const { uniqueIngredients, uniqueTags } = collectUniqueItems(recipes);
 
-  const ingredientMappings = new Map<string, ingredientTableElement>();
-  const tagMappings = new Map<string, tagTableElement>();
+  const ingredientMappings = new Map<string, IngredientDraft>();
+  const tagMappings = new Map<string, TagDraft>();
 
   const ingredientsToValidate: IngredientWithSimilarity[] = [...uniqueIngredients.values()]
     .filter(ing => !!ing.name)
@@ -113,12 +119,12 @@ export function initializeBatchValidation(recipes: ConvertedImportRecipe[]): Bat
  *
  * @param state - Current batch validation state
  * @param originalName - Original ingredient name from the import
- * @param validatedIngredient - Validated ingredient from the database
+ * @param validatedIngredient - Validated ingredient, from the database or an id-less draft
  */
 export function addIngredientMapping(
   state: BatchValidationState,
   originalName: string,
-  validatedIngredient: ingredientTableElement
+  validatedIngredient: IngredientDraft
 ): void {
   const key = normalizeKey(originalName);
   state.ingredientMappings.set(key, validatedIngredient);
@@ -134,12 +140,12 @@ export function addIngredientMapping(
  *
  * @param state - Current batch validation state
  * @param originalName - Original tag name from the import
- * @param validatedTag - Validated tag from the database
+ * @param validatedTag - Validated tag, from the database or an id-less draft
  */
 export function addTagMapping(
   state: BatchValidationState,
   originalName: string,
-  validatedTag: tagTableElement
+  validatedTag: TagDraft
 ): void {
   const key = normalizeKey(originalName);
   state.tagMappings.set(key, validatedTag);
@@ -150,6 +156,60 @@ export function addTagMapping(
   });
 }
 
+function isPersisted<T extends { id?: number }>(item: T): item is T & { id: number } {
+  return item.id !== undefined;
+}
+
+function persistedRowsByName<T extends { id?: number; name: string }>(mappings: Map<string, T>) {
+  const rows = new Map<string, T & { id: number }>();
+  for (const item of mappings.values()) {
+    if (isPersisted(item)) rows.set(normalizeKey(item.name), item);
+  }
+  return rows;
+}
+
+/**
+ * Inserts each draft name once, in order, and maps every draft to its persisted row.
+ *
+ * @param mappings - Mappings committed by the review, possibly holding drafts
+ * @param addTag - Inserts a tag and resolves to the persisted row
+ * @param addIngredient - Inserts an ingredient and resolves to the persisted row
+ * @returns Mappings whose entries all carry a database id
+ */
+export async function persistDraftMappings(
+  mappings: ReviewMappings,
+  addTag: (tag: TagDraft) => Promise<tagTableElement>,
+  addIngredient: (ingredient: IngredientDraft) => Promise<ingredientTableElement>
+): Promise<PersistedMappings> {
+  const tagMappings = new Map<string, tagTableElement>();
+  const tagRows = persistedRowsByName(mappings.tagMappings);
+  for (const [key, tag] of mappings.tagMappings) {
+    if (isPersisted(tag)) {
+      tagMappings.set(key, tag);
+      continue;
+    }
+    const name = normalizeKey(tag.name);
+    const row = tagRows.get(name) ?? (await addTag(tag));
+    tagRows.set(name, row);
+    tagMappings.set(key, row);
+  }
+
+  const ingredientMappings = new Map<string, ingredientTableElement>();
+  const ingredientRows = persistedRowsByName(mappings.ingredientMappings);
+  for (const [key, ingredient] of mappings.ingredientMappings) {
+    if (isPersisted(ingredient)) {
+      ingredientMappings.set(key, ingredient);
+      continue;
+    }
+    const name = normalizeKey(ingredient.name);
+    const row = ingredientRows.get(name) ?? (await addIngredient(ingredient));
+    ingredientRows.set(name, row);
+    ingredientMappings.set(key, row);
+  }
+
+  return { tagMappings, ingredientMappings };
+}
+
 /**
  * Applies validated mappings to convert imported recipes to database format
  *
@@ -157,13 +217,13 @@ export function addTagMapping(
  * preserving quantity and unit from the original import.
  *
  * @param recipes - Array of converted import recipes
- * @param state - Batch validation state containing mappings
+ * @param mappings - Persisted tag and ingredient mappings keyed by normalized original name
  * @param defaultPersons - User's default serving count, used instead of the provider's value
  * @returns Array of validated recipes ready for database insertion
  */
 export function applyMappingsToRecipes(
   recipes: ConvertedImportRecipe[],
-  state: BatchValidationState,
+  mappings: PersistedMappings,
   defaultPersons: number
 ): ValidatedRecipe[] {
   const validatedRecipes: ValidatedRecipe[] = [];
@@ -175,19 +235,19 @@ export function applyMappingsToRecipes(
       if (!ing.name) continue;
 
       const key = normalizeKey(ing.name);
-      const mappedIngredient = state.ingredientMappings.get(key);
+      const mappedIngredient = mappings.ingredientMappings.get(key);
 
       if (mappedIngredient) {
-        const originalQuantity = ing.quantity || mappedIngredient.quantity;
         const scaledQuantity =
-          originalQuantity && recipe.persons > 0 && recipe.persons !== defaultPersons
-            ? scaleQuantityForPersons(originalQuantity, recipe.persons, defaultPersons)
-            : originalQuantity;
+          ing.quantity && recipe.persons > 0 && recipe.persons !== defaultPersons
+            ? scaleQuantityForPersons(ing.quantity, recipe.persons, defaultPersons)
+            : ing.quantity;
 
         mappedIngredients.push({
           ...mappedIngredient,
           quantity: scaledQuantity,
           unit: ing.unit || mappedIngredient.unit,
+          note: ing.note,
         });
       } else {
         bulkImportLogger.warn('Ingredient not found in mappings, skipping', {
@@ -201,7 +261,7 @@ export function applyMappingsToRecipes(
 
     for (const tag of recipe.tags) {
       const key = normalizeKey(tag.name);
-      const mappedTag = state.tagMappings.get(key);
+      const mappedTag = mappings.tagMappings.get(key);
 
       if (mappedTag) {
         mappedTags.push(mappedTag);

@@ -6,7 +6,7 @@ import { RecipeDatabase } from '@utils/RecipeDatabase';
 import { performanceTags } from '@assets/datasets/performance/tags';
 import { performanceIngredients } from '@assets/datasets/performance/ingredients';
 import { tagTableElement, FormIngredientElement } from '@customTypes/DatabaseElementTypes';
-import { ResolutionMappings } from '@customTypes/ValidationTypes';
+import { ReviewMappings } from '@customTypes/ValidationTypes';
 import { HEAVY_WARMUP } from './perfOptions';
 
 jest.mock('@utils/i18n', () => require('@mocks/utils/i18n-mock').i18nMock());
@@ -25,7 +25,7 @@ function ValidationReviewListWrapper({
       testID='PerfTest'
       rawTags={rawTags}
       rawIngredients={rawIngredients}
-      onImport={(_: ResolutionMappings) => {}}
+      onImport={(_: ReviewMappings) => {}}
       recipeCount={recipeCount}
     />
   );

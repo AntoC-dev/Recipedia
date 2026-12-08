@@ -14,18 +14,18 @@ import { Divider, Text, useTheme } from 'react-native-paper';
 import { FlashList } from '@shopify/flash-list';
 import {
   FormIngredientElement,
+  IngredientDraft,
   ingredientTableElement,
   TagDraft,
   tagTableElement,
 } from '@customTypes/DatabaseElementTypes';
 import {
   IngredientReviewItem,
-  ResolutionMappings,
+  ReviewMappings,
   TagReviewItem,
   ValidationResolution,
 } from '@customTypes/ValidationTypes';
 import { useValidationReviewState } from '@hooks/useValidationReviewState';
-import { mergeIngredient } from '@utils/RecipeValidationHelpers';
 import { ValidationReviewItem } from '@components/molecules/ValidationReviewItem';
 import { ItemDialog } from '@components/dialogs/ItemDialog';
 import { DatabasePickerDialog } from '@components/dialogs/DatabasePickerDialog';
@@ -43,7 +43,7 @@ export type ValidationReviewListProps = {
   testID: string;
   rawTags: TagDraft[];
   rawIngredients: FormIngredientElement[];
-  onImport: (mappings: ResolutionMappings) => void;
+  onImport: (mappings: ReviewMappings) => void;
   recipeCount: number;
 };
 
@@ -62,8 +62,7 @@ type ReviewRowProps = {
   onUseSuggested: (
     type: 'Tag' | 'Ingredient',
     itemName: string,
-    match: tagTableElement | ingredientTableElement,
-    original?: IngredientReviewItem
+    match: TagDraft | IngredientDraft
   ) => void;
   onAddNew: (type: 'Tag' | 'Ingredient', itemName: string) => void;
   onPickFromDatabase: (type: 'Tag' | 'Ingredient', itemName: string) => void;
@@ -106,15 +105,7 @@ function ReviewRow({
       suggestedMatch={suggestedMatch}
       status={item.reviewState.status}
       resolution={item.reviewState.resolution}
-      onUseSuggested={() =>
-        suggestedMatch &&
-        onUseSuggested(
-          sectionType,
-          itemName,
-          suggestedMatch,
-          sectionType === 'Ingredient' ? (item as IngredientReviewItem) : undefined
-        )
-      }
+      onUseSuggested={() => suggestedMatch && onUseSuggested(sectionType, itemName, suggestedMatch)}
       onAddNew={() => onAddNew(sectionType, itemName)}
       onPickFromDatabase={() => onPickFromDatabase(sectionType, itemName)}
       onSkip={() => onSkip(sectionType, itemName)}
@@ -143,8 +134,8 @@ export function ValidationReviewList({
 }: ValidationReviewListProps) {
   const { t } = useI18n();
   const { colors } = useTheme();
-  const { tags: dbTags, addTag, findSimilarTags } = useTags();
-  const { ingredients: dbIngredients, addIngredient, findSimilarIngredients } = useIngredients();
+  const { tags: dbTags, findSimilarTags } = useTags();
+  const { ingredients: dbIngredients, findSimilarIngredients } = useIngredients();
 
   const [addNewItem, setAddNewItem] = useState<DialogTarget | null>(null);
   const [pickItem, setPickItem] = useState<DialogTarget | null>(null);
@@ -198,15 +189,11 @@ export function ValidationReviewList({
   const handleUseSuggested = (
     type: 'Tag' | 'Ingredient',
     itemName: string,
-    suggestedMatch: tagTableElement | ingredientTableElement,
-    originalItem?: IngredientReviewItem
+    suggestedMatch: TagDraft | IngredientDraft
   ) => {
     const resolution: ValidationResolution = {
       type: 'use-suggested',
-      resolvedItem:
-        type === 'Ingredient' && originalItem
-          ? mergeIngredient(originalItem, suggestedMatch as ingredientTableElement)
-          : suggestedMatch,
+      resolvedItem: suggestedMatch,
     };
     if (type === 'Tag') {
       resolveTag(itemName, resolution);
@@ -219,19 +206,11 @@ export function ValidationReviewList({
     if (!pickItem) {
       return;
     }
+    const resolution: ValidationResolution = { type: 'pick-existing', resolvedItem: picked };
     if (pickItem.type === 'Tag') {
-      resolveTag(pickItem.itemName, {
-        type: 'pick-existing',
-        resolvedItem: picked as tagTableElement,
-      });
+      resolveTag(pickItem.itemName, resolution);
     } else {
-      const original = ingredients.find(i => i.name === pickItem.itemName);
-      resolveIngredient(pickItem.itemName, {
-        type: 'pick-existing',
-        resolvedItem: original
-          ? mergeIngredient(original, picked as ingredientTableElement)
-          : (picked as ingredientTableElement),
-      });
+      resolveIngredient(pickItem.itemName, resolution);
     }
     setPickItem(null);
   };
@@ -292,22 +271,17 @@ export function ValidationReviewList({
             addNewItem.type === 'Tag'
               ? {
                   type: 'Tag',
-                  value: { id: -1, name: addNewItem.itemName },
-                  onConfirmTag: async (_, tag) => {
-                    const savedTag = await addTag(tag);
-                    resolveTag(addNewItem.itemName, { type: 'add-new', resolvedItem: savedTag });
+                  value: { name: addNewItem.itemName },
+                  onConfirmTag: (_, tag) => {
+                    resolveTag(addNewItem.itemName, { type: 'add-new', resolvedItem: tag });
                     setAddNewItem(null);
                   },
                 }
               : {
                   type: 'Ingredient',
                   value: { name: addNewItem.itemName },
-                  onConfirmIngredient: async (_, ing) => {
-                    const savedIng = await addIngredient(ing);
-                    resolveIngredient(addNewItem.itemName, {
-                      type: 'add-new',
-                      resolvedItem: savedIng,
-                    });
+                  onConfirmIngredient: (_, ing) => {
+                    resolveIngredient(addNewItem.itemName, { type: 'add-new', resolvedItem: ing });
                     setAddNewItem(null);
                   },
                 }

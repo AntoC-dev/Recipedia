@@ -43,7 +43,7 @@ import { useTags } from '@hooks/useTags';
 import { useIngredients } from '@hooks/useIngredients';
 import { useDefaultPersons } from '@context/DefaultPersonsContext';
 import { useValidationWorkflow } from '@hooks/useValidationWorkflow';
-import { ResolutionMappings } from '@customTypes/ValidationTypes';
+import { ReviewMappings } from '@customTypes/ValidationTypes';
 import { padding } from '@styles/spacing';
 
 type BulkImportValidationRouteProp = RouteProp<StackScreenParamList, 'BulkImportValidation'>;
@@ -66,8 +66,8 @@ export function BulkImportValidation() {
   const { providerId, selectedRecipes } = route.params;
   const { addMultipleRecipes } = useRecipes();
   const { removeFromSeenHistory } = useImportHistory();
-  const { findSimilarTags } = useTags();
-  const { findSimilarIngredients } = useIngredients();
+  const { findSimilarTags, addTag } = useTags();
+  const { findSimilarIngredients, addIngredient } = useIngredients();
   const { defaultPersons } = useDefaultPersons();
 
   const handleImportComplete = async (importedUrls: string[]) => {
@@ -88,12 +88,14 @@ export function BulkImportValidation() {
     defaultPersons,
     findSimilarTags,
     findSimilarIngredients,
+    addTag,
+    addIngredient,
     handleImportComplete
   );
 
-  const handleImport = ({ tagMappings, ingredientMappings }: ResolutionMappings) => {
-    for (const [, validatedTag] of tagMappings) {
-      handlers.onTagValidated({ id: -1, name: validatedTag.name }, validatedTag);
+  const handleImport = ({ tagMappings, ingredientMappings }: ReviewMappings) => {
+    for (const [originalName, validatedTag] of tagMappings) {
+      handlers.onTagValidated({ name: originalName }, validatedTag);
     }
     for (const [originalName, validatedIngredient] of ingredientMappings) {
       handlers.onIngredientValidated(originalName, validatedIngredient);

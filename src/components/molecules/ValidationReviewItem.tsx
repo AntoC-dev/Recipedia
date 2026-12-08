@@ -10,7 +10,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, Chip, Icon, IconButton, Text, useTheme } from 'react-native-paper';
-import { ingredientTableElement, tagTableElement } from '@customTypes/DatabaseElementTypes';
+import { IngredientDraft, TagDraft } from '@customTypes/DatabaseElementTypes';
 import { ValidationItemStatus, ValidationResolution } from '@customTypes/ValidationTypes';
 import { useI18n } from '@utils/i18n';
 import { padding } from '@styles/spacing';
@@ -20,7 +20,7 @@ export type ValidationReviewItemProps = {
   testID: string;
   itemType: 'Tag' | 'Ingredient';
   itemName: string;
-  suggestedMatch?: tagTableElement | ingredientTableElement;
+  suggestedMatch?: TagDraft | IngredientDraft;
   status: ValidationItemStatus;
   resolution?: ValidationResolution;
   onUseSuggested: () => void;

@@ -20,16 +20,13 @@ export function validationReviewListMock({
       <Button
         testID={`${testId}::onImport`}
         onPress={() => {
-          const tagMappings = new Map(
-            rawTags.map(t => [normalizeKey(t.name), { id: t.id ?? 0, name: t.name }])
-          );
+          const tagMappings = new Map(rawTags.map(t => [normalizeKey(t.name), { name: t.name }]));
           const ingredientMappings = new Map(
             rawIngredients
               .filter(i => !!i.name)
               .map(i => [
                 normalizeKey(i.name!),
                 {
-                  id: 0,
                   name: i.name!,
                   unit: i.unit || 'g',
                   type: ingredientType.vegetable,
