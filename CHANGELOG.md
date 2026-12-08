@@ -1,3 +1,12 @@
+## [3.2.1](https://github.com/AntoC-dev/Recipedia/compare/v3.2.0...v3.2.1) (2026-12-08)
+
+### Bug Fixes
+
+* **e2e:** give mediastore more time before reopening gallery ([7a12c55](https://github.com/AntoC-dev/Recipedia/commit/7a12c555c7ba671f91426c9df2eaa4b3bde94b56))
+* **e2e:** open files app directly on images root for cleanup ([66468bd](https://github.com/AntoC-dev/Recipedia/commit/66468bdb1e0f75096c0cde3cce5b0d61c8e44965))
+* **e2e:** scroll to dismissed recipes item before asserting it ([b1f8e46](https://github.com/AntoC-dev/Recipedia/commit/b1f8e4650c8cf55ff37376bf2160a694168ee066))
+* **e2e:** share chrome page from the address bar ([39a3ee9](https://github.com/AntoC-dev/Recipedia/commit/39a3ee9b2cf931e05290ec4c84ccfb631752fd2b))
+
 ## [3.2.0](https://github.com/AntoC-dev/Recipedia/compare/v3.1.0...v3.2.0) (2026-12-06)
 
 ### Features
