@@ -59,6 +59,15 @@ describe('NutritionTable', () => {
       expect(queryByTestId(`${testId}::NutritionTable::EditForm`)).toBeNull();
     });
 
+    test('renders the view mode buttons with their testIds', async () => {
+      const { getByTestId } = await render(
+        <NutritionTable nutrition={mockNutrition} parentTestId={testId} />
+      );
+
+      expect(getByTestId(`${testId}::NutritionTable::ViewMode::per100g`)).toBeTruthy();
+      expect(getByTestId(`${testId}::NutritionTable::ViewMode::perPortion`)).toBeTruthy();
+    });
+
     test('renders all nutrition rows with correct testIds and values', async () => {
       const { getByTestId } = await render(
         <NutritionTable nutrition={mockNutrition} parentTestId={testId} />
