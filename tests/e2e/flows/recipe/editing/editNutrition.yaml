@@ -8,10 +8,12 @@ appId: "com.recipedia"
 
 - waitForAnimationToEnd
 
-- swipe:
-    from:
-      id: "Recipe::RecipeNutrition::NutritionTable-container"
-    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "Recipe::RecipeNutrition::NutritionTable::NutritionRow::EnergyKcal::NumericTextInput"
+    direction: UP
+    speed: 20
+    centerElement: true
     label: "Bring the first nutrition row back from under the app bar"
 
 - waitForAnimationToEnd
