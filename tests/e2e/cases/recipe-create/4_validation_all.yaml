@@ -21,25 +21,11 @@ tags:
       MISSING_ELEMENTS: "\n\t- an image\n\t- a title\n\t- some ingredients\n\t- some instructions for the preparation\n\t- a preparation time"
     label: "Assert - Verify validation error for all missing elements"
 
-- scrollUntilVisible:
-    element:
-      id: "Recipe::RecipeNutrition::NutritionEmptyState::AddButton::RoundButton"
-    direction: DOWN
-    speed: 20
-    timeout: 30000
-    label: "Action - Scroll to nutrition section"
-
-- waitForAnimationToEnd:
-    label: "Wait for scroll animation to end"
-
-- swipe:
-    start: "50%, 80%"
-    end: "50%, 30%"
-    duration: 600
-    label: "Action - Scroll again to ensure nutrition section is visible"
-
-- waitForAnimationToEnd:
-    label: "Wait for scroll animation to end"
+- runFlow:
+    file: "../../flows/scrollToEndTarget.yaml"
+    env:
+      TARGET_ID: "Recipe::RecipeNutrition::NutritionEmptyState::AddButton::RoundButton"
+    label: "Action - Scroll to the add nutrition button"
 
 - tapOn:
     id: "Recipe::RecipeNutrition::NutritionEmptyState::AddButton::RoundButton"
