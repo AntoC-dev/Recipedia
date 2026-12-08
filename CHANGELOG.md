@@ -1,3 +1,10 @@
+## [3.2.2](https://github.com/AntoC-dev/Recipedia/compare/v3.2.1...v3.2.2) (2026-12-08)
+
+### Bug Fixes
+
+* **bulk-import:** keep new tags and ingredients as drafts until import ([cd267fa](https://github.com/AntoC-dev/Recipedia/commit/cd267fa42935191c5c996d20fcd7f95096cec1c4)), closes [#581](https://github.com/AntoC-dev/Recipedia/issues/581) [#581](https://github.com/AntoC-dev/Recipedia/issues/581)
+* **bulk-import:** keep new tags and ingredients as drafts until import ([#805](https://github.com/AntoC-dev/Recipedia/issues/805)) ([20f401f](https://github.com/AntoC-dev/Recipedia/commit/20f401fc3c0f9a12abe5b7acd3f2bb2177491e3f)), closes [#802](https://github.com/AntoC-dev/Recipedia/issues/802) [#804](https://github.com/AntoC-dev/Recipedia/issues/804)
+
 ## [3.2.1](https://github.com/AntoC-dev/Recipedia/compare/v3.2.0...v3.2.1) (2026-12-08)
 
 ### Bug Fixes
