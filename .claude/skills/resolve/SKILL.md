@@ -73,7 +73,7 @@ code to reuse. Adopt unless it contradicts AGENTS.md. Small change → skip.
 ### 3b — E2E coverage gap (bugfix / feature)
 Would an existing case in `tests/e2e/cases/<feature>/` have caught this / exercise this feature?
 - User-visible symptom (screen unreachable, wrong UI state, hang) or issue found via E2E/CI, and no case asserts
-  it → extend the case that already walks the path, else add one per `tests/e2e/E2E_TESTING.md` → Adding Tests
+  it → extend the case that already walks the path, else add one per `tests/e2e/guides/structure.md` → Adding Tests
   (raw case + `ci/` wrapper + suite `flowsOrder`). Assert the regression (tight `extendedWaitUntil`,
   `assertVisible` on the fixed state), not just a walk-through.
 - Not deterministically reproducible via UI → add a guard only if it asserts something the fix guarantees; else
@@ -124,7 +124,7 @@ free device → list impacted cases as "not run".
 `take_screenshot`, classify:
 - **regression** → fix code (Fast Refresh), re-run Step 4 + Step 6 on touched files, re-run case. Max 2 attempts,
   then report fail.
-- **flow outdated by intended UI change** → update the case per `tests/e2e/E2E_TESTING.md` (never prettier E2E YAML).
+- **flow outdated by intended UI change** → update the case per `tests/e2e/guides/writing-rules.md` (never prettier E2E YAML).
 - **env / flaky** → re-run once; still failing → report, don't chase.
 
 ## Step 8 — Isolation and teardown

@@ -86,10 +86,12 @@ export function NutritionTable({
                 {
                   value: 'per100g' as const,
                   label: t(translationPrefix + 'per100g'),
+                  testID: testId + '::ViewMode::per100g',
                 },
                 {
                   value: 'perPortion' as const,
                   label: t(translationPrefix + 'perPortionTab'),
+                  testID: testId + '::ViewMode::perPortion',
                 },
               ]}
               style={recipeTextStyles.button}

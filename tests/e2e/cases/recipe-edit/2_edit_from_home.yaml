@@ -101,9 +101,18 @@ env:
     file: "../../asserts/recipe/readonly/en/sushiRollsEmpty.yaml"
     label: "Assert - Verify modified Sushi Rolls recipe without nutrition is displayed correctly"
 
+- scrollUntilVisible:
+    element:
+      id: "RecipeIngredients::1::IngredientName"
+    direction: UP
+    speed: 20
+    timeout: 30000
+    centerElement: true
+    label: "Action - Scroll the view up to the Nori Sheets ingredient"
+
 - runFlow:
     file: "../../flows/recipe/tapRecipeEdit.yaml"
-    label: "Action - Re-enter edit mode to edit the note"
+    label: "Action - Re-enter edit mode on the ingredients to edit the note"
 
 - runFlow:
     file: "../../flows/recipe/ingredients/editNoteOnIngredient.yaml"

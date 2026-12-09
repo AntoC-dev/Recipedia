@@ -15,19 +15,11 @@ tags:
     id: "BottomTabs::Parameters"
     label: "Action - Navigate to Parameters screen"
 
-- scrollUntilVisible:
-    element:
-      id: "Parameters::Section::About::BugReport::Item"
-    direction: DOWN
-    speed: 95
-    label: "Action - Scroll to Bug report section"
-
-- swipe:
-    direction: UP
-    duration: 1000
-    label: "Action - Scroll down to ensure the bug report section is not behind the bottom bar"
-
-- waitForAnimationToEnd
+- runFlow:
+    file: "../../flows/scrollToEndTarget.yaml"
+    env:
+      TARGET_ID: "Parameters::Section::About::BugReport::Item"
+    label: "Action - Scroll to the Bug report item"
 
 - tapOn:
     id: "Parameters::Section::About::BugReport::Item"

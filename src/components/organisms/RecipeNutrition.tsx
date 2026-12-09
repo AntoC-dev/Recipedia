@@ -39,9 +39,9 @@
  * />
  * ```
  */
-import React, { useState } from 'react';
+import React, { Ref, useState } from 'react';
 import { useResetOnChange } from '@hooks/useResetOnChange';
-import { View } from 'react-native';
+import { HostInstance, View } from 'react-native';
 import { HelperText } from 'react-native-paper';
 import { nutritionTableElement, recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
 import { NutritionTable } from '@components/molecules/NutritionTable';
@@ -63,6 +63,8 @@ export interface RecipeNutritionProps {
   parentTestId: string;
   /** Optional i18n key or message for an inline field-level error */
   error?: string;
+  /** Root view ref, used to locate the section in the scroll content */
+  ref?: Ref<HostInstance>;
 }
 
 export function RecipeNutrition({
@@ -72,6 +74,7 @@ export function RecipeNutrition({
   withScan,
   parentTestId,
   error,
+  ref,
 }: RecipeNutritionProps) {
   const [editedNutrition, setEditedNutrition] = useState<nutritionTableElement | undefined>(
     nutrition
@@ -119,7 +122,7 @@ export function RecipeNutrition({
 
   if (!currentNutrition && isEditing) {
     return (
-      <View>
+      <View ref={ref}>
         <NutritionEmptyState
           withScan={withScan}
           onButtonPressed={handleAddNutrition}
@@ -135,7 +138,7 @@ export function RecipeNutrition({
   }
 
   return (
-    <View>
+    <View ref={ref}>
       <NutritionTable
         nutrition={currentNutrition}
         isEditable={isEditing}

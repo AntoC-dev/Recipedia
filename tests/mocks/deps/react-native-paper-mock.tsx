@@ -465,13 +465,11 @@ export const SegmentedButtons: React.FC<any> = props => (
     {props.buttons?.map((button: any, index: number) => (
       <TouchableOpacity
         key={button.value || index}
-        testID={props.testID + '::Button::' + (button.value || index)}
+        testID={button.testID}
         onPress={() => props.onValueChange && props.onValueChange(button.value)}
         {...{ value: props.value, onValueChange: props.onValueChange }}
       >
-        <RNText testID={props.testID + '::Button::' + (button.value || index) + '::Label'}>
-          {button.label}
-        </RNText>
+        <RNText testID={button.testID + '::Label'}>{button.label}</RNText>
       </TouchableOpacity>
     ))}
   </View>

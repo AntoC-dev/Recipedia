@@ -21,6 +21,7 @@ several short suites joined by `+` (e.g. `app-init+locale-fr+recipe-readonly`, s
 - `<flow name>/` — per-flow debug output (`logs/maestro.log`, Android `logs/device-logcat.txt`, screenshots,
   hierarchies), kept only for failed flows and flows that passed after a failed `retry` attempt
 - `crash-reports/*.ips` — iOS crash reports written during the suite
+- `xctest_runner_*.log` — iOS XCTest driver log (taps, hierarchy fetches, keyboard focus)
 - iOS driver-latch reruns: `rerun-<case>/` folders with their own `report-rerun-*.xml`
 
 **Download from GitHub Actions:**
@@ -83,7 +84,7 @@ grep -rn "testID" src/screens/ src/components/ | grep -i "<partial-id>"
 
 ## Project-Specific Context
 
-- **testID convention**: See `tests/e2e/E2E_TESTING.md` for naming patterns
+- **testID convention**: See `tests/e2e/guides/structure.md` for naming patterns
 - **Language**: Tests run in English by default; French assertions are in `asserts/<screen>/fr/`
 - **CI retry**: All CI test cases are wrapped in `cases/*/ci/` with retry logic — a single failure on run 3 of 3 is
   still a real failure

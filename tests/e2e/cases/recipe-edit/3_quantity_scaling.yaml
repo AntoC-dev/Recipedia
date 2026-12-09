@@ -43,19 +43,20 @@ tags:
     file: "../../asserts/recipe/readonly/en/chocolateCakeFor4Persons.yaml"
     label: "Assert - Verify initial state: 4 persons, scaled quantities"
 
-- tapOn:
-    id: "Recipe::AppBar::Edit"
-    label: "Action - Enter edit mode"
-
-- waitForAnimationToEnd
-
 - scrollUntilVisible:
     element:
       id: "RecipeImage"
     direction: UP
     speed: 20
+    timeout: 120000
     centerElement: true
-    label: "Action - Scroll back to top"
+    label: "Action - Scroll the view back to the top so edit mode opens there"
+
+- tapOn:
+    id: "Recipe::AppBar::Edit"
+    label: "Action - Enter edit mode"
+
+- waitForAnimationToEnd
 
 - runFlow:
     file: "../../asserts/recipe/edit/chocolateCakeFor4Persons.yaml"

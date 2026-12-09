@@ -98,7 +98,7 @@ maestro test cases/settings/1_dark_mode.yaml          # one case, no retry
 
 Build and install a test app first with the scripts in the [installation guide](installation.md#local-test-builds); `pnpm run workflow:build-test:ios` chains build, simulator boot and install for iOS. Android CI runs on an API 34 emulator and iOS on an iPhone 17e with the iOS 26.4 runtime.
 
-Suite list, TestID conventions, CI retry wrappers, OCR, locale and keyboard handling, and troubleshooting are in [tests/e2e/E2E_TESTING.md](../tests/e2e/E2E_TESTING.md).
+Writing rules, suite list, TestID conventions, CI retry wrappers, OCR, locale and keyboard handling, and troubleshooting are indexed in [tests/e2e/E2E_TESTING.md](../tests/e2e/E2E_TESTING.md).
 
 ---
 

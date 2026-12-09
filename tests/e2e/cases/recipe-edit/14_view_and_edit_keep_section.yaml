@@ -1,0 +1,144 @@
+name: "14 - Recipe View And Edit Keep The Same Section Flow"
+appId: "com.recipedia"
+tags:
+  - recipe-edit
+---
+- runFlow:
+    file: "../../flows/search/searchAndOpenRecipe.yaml"
+    env:
+      RECIPE_NAME: "Sushi Rolls"
+    label: "Action - Open Sushi Rolls (6 ingredients, 4 steps)"
+
+- scrollUntilVisible:
+    element:
+      id: "RecipePreparation::ReadOnlyStep::3::SectionTitle"
+    direction: DOWN
+    speed: 20
+    timeout: 30000
+    centerElement: true
+    label: "Action - Scroll the view down to the last preparation step"
+
+- runFlow:
+    file: "../../flows/recipe/tapRecipeEdit.yaml"
+    label: "Action - Enter edit mode from the preparation"
+
+- extendedWaitUntil:
+    visible:
+      id: "Recipe::AppBar::Validate"
+    timeout: 5000
+    label: "Wait for the edit screen"
+
+- assertNotVisible:
+    id: "RecipeImage"
+    label: "Assert - View to edit: the form does not open at the top"
+
+- assertVisible:
+    id: "RecipePreparation::EditableStep::0::TextInputContent::CustomTextInput"
+    label: "Assert - View to edit: the form opens on the preparation"
+
+- tapOn:
+    id: "Recipe::AppBar::Cancel"
+    label: "Action - Cancel without moving in the form"
+
+- extendedWaitUntil:
+    visible:
+      id: "Recipe::AppBar::Edit"
+    timeout: 5000
+    label: "Wait for the view screen"
+
+- assertNotVisible:
+    id: "RecipeImage"
+    label: "Assert - Edit to view, same section: the view does not jump to the top"
+
+- assertVisible:
+    id: "RecipePreparation::ReadOnlyStep::3::SectionTitle"
+    label: "Assert - Edit to view, same section: the view stays where it was"
+
+- runFlow:
+    file: "../../flows/recipe/tapRecipeEdit.yaml"
+    label: "Action - Enter edit mode again from the preparation"
+
+- extendedWaitUntil:
+    visible:
+      id: "Recipe::AppBar::Validate"
+    timeout: 5000
+    label: "Wait for the edit screen"
+
+- scrollUntilVisible:
+    element:
+      id: "RecipeIngredients::1::ActionsButton"
+    direction: UP
+    speed: 20
+    timeout: 30000
+    centerElement: true
+    label: "Action - Scroll the form up to the ingredients"
+
+- tapOn:
+    id: "Recipe::AppBar::Validate"
+    label: "Action - Save on the ingredients"
+
+- extendedWaitUntil:
+    visible:
+      id: "Recipe::AppBar::Edit"
+    timeout: 10000
+    label: "Wait for the view screen"
+
+- assertNotVisible:
+    id: "RecipeImage"
+    label: "Assert - Edit to view, other section: the view left the preparation for the start of the ingredients"
+
+- assertVisible:
+    id: "RecipePersons::Text"
+    label: "Assert - Edit to view, other section: the view shows the ingredients heading"
+
+- assertVisible:
+    id: "RecipeIngredients::0::IngredientName"
+    label: "Assert - Edit to view, other section: the view shows the ingredients"
+
+- runFlow:
+    file: "../../flows/recipe/tapRecipeEdit.yaml"
+    label: "Action - Enter edit mode from the ingredients"
+
+- extendedWaitUntil:
+    visible:
+      id: "Recipe::AppBar::Validate"
+    timeout: 5000
+    label: "Wait for the edit screen"
+
+- assertNotVisible:
+    id: "RecipeImage"
+    label: "Assert - View to edit: the form does not open at the top"
+
+- assertVisible:
+    id: "RecipePersons::SuffixText"
+    label: "Assert - View to edit: the servings field heading the ingredients is shown"
+
+- assertVisible:
+    id: "RecipeIngredients::0::ActionsButton"
+    label: "Assert - View to edit: the form opens on the ingredients"
+
+- scrollUntilVisible:
+    element:
+      id: "RecipeImage"
+    direction: UP
+    speed: 20
+    timeout: 30000
+    label: "Action - Scroll the form up to the image"
+
+- tapOn:
+    id: "Recipe::AppBar::Cancel"
+    label: "Action - Cancel at the top of the form"
+
+- extendedWaitUntil:
+    visible:
+      id: "Recipe::AppBar::Edit"
+    timeout: 5000
+    label: "Wait for the view screen"
+
+- assertNotVisible:
+    id: "RecipeIngredients::0::IngredientName"
+    label: "Assert - Edit to view, other section: the view left the ingredients"
+
+- assertVisible:
+    id: "RecipeImage"
+    label: "Assert - Edit to view, other section: the view shows the top"
