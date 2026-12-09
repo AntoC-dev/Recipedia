@@ -50,7 +50,6 @@
     "workflow:quality": "pnpm run quality && pnpm run test:unit:coverage",
     "release": "semantic-release",
     "security:audit": "pnpm audit --audit-level moderate",
-    "prepare": "husky",
     "android": "expo run:android",
     "ios": "expo run:ios"
   },
@@ -70,15 +69,6 @@
         "listUnknownPackages": false
       }
     }
-  },
-  "lint-staged": {
-    "{src,tests,modules}/**/*.{ts,tsx,js,jsx}": [
-      "prettier --write",
-      "eslint --fix"
-    ],
-    "{src,tests}/**/*.{json,md}": [
-      "prettier --write"
-    ]
   },
   "dependencies": {
     "@babel/core": "^7.29.0",
@@ -164,12 +154,10 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-native": "^5.0.0",
-    "husky": "9.1.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "jest-junit": "^16.0.0",
     "knip": "6.42.1",
-    "lint-staged": "16.4.0",
     "prettier": "^3.10.2",
     "pyodide": "314.0.8",
     "reassure": "1.6.1",

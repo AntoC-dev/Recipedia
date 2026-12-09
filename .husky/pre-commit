@@ -1,3 +1,0 @@
-node scripts/sync-cursor.mjs
-git add .cursor
-pnpm exec lint-staged

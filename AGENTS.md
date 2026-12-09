@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI coding agents in this repo — Claude Code, Cursor, and any tool that reads `AGENTS.md`.
+Guidance for AI coding agents in this repo — Claude Code and any tool that reads `AGENTS.md`.
 
 ## Output
 
@@ -16,9 +16,8 @@ Using the emulator/simulator dev build (pick a free device, Android preferred, n
 
 ## Agent setup
 
-- MCP servers live in `.mcp.json` (Claude Code) / `.cursor/mcp.json` (Cursor) — kept in sync by
-  `scripts/sync-cursor.mjs` on pre-commit. Edit `.mcp.json`; Cursor copy is regenerated.
-- Skills live only in `.claude/skills/`; Cursor reads them natively (no copy).
+- MCP servers live in `.mcp.json`.
+- Skills live in `.claude/skills/`.
 - The `github` server needs a personal token — export `GITHUB_MCP_PAT` (a GitHub PAT) in your shell env. Never commit
   it; the config references `${GITHUB_MCP_PAT}`.
 

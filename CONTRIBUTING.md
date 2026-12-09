@@ -197,7 +197,6 @@ refactor/321-database-optimization
 - [ ] API documentation builds without warnings (`pnpm run docs:build`)
 - [ ] Commit messages follow semantic conventions
 - [ ] No merge conflicts with main branch
-- [ ] Pre-commit hooks are set up and working
 
 ### PR Template
 
@@ -293,7 +292,6 @@ E2E tests use Maestro and test complete user workflows.
 
 The project enforces code quality through:
 
-- **Pre-commit hooks**: Automatic formatting and linting on commit
 - **ESLint**: Code linting with React Native and TypeScript rules
 - **Prettier**: Consistent code formatting
 - **TypeScript**: Strict type checking
@@ -309,8 +307,7 @@ The project enforces code quality through:
 
 ### Code Formatting
 
-- **Automatic**: Pre-commit hooks format code automatically
-- **Manual**: Run `pnpm run format` to format all files
+- **Formatting**: `pnpm run format` formats all files
 - **Validation**: `pnpm run format:check` validates formatting
 - **Configuration**: See `.prettierrc.js` for settings
 

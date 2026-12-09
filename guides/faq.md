@@ -67,7 +67,7 @@ A new category file must also be exported from each language's `index.ts`. See [
 
 ### What do the quality checks run?
 
-`pnpm run quality` runs ESLint, Prettier check, `tsc --noEmit`, knip and expo-doctor. Husky and lint-staged run Prettier and `eslint --fix` on staged files at commit time. If a hook fails, fix the cause rather than using `--no-verify`.
+`pnpm run quality` runs ESLint, Prettier check, `tsc --noEmit`, knip and expo-doctor. CI enforces these checks.
 
 ### How does the onboarding tutorial work?
 
