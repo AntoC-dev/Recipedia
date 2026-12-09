@@ -65,3 +65,6 @@ ios/*
 
 
 TODO.md
+
+# ESLint cache
+.eslintcache

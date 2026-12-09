@@ -50,7 +50,6 @@ module.exports = defineConfig([
         plugins: {
             '@typescript-eslint': require('@typescript-eslint/eslint-plugin'),
             'react-native': require('eslint-plugin-react-native'),
-            prettier: require('eslint-plugin-prettier'),
         },
         rules: {
             'no-unused-vars': 'off',
@@ -82,8 +81,6 @@ module.exports = defineConfig([
             'no-unreachable': 'error',
             'no-unused-expressions': 'error',
             'no-useless-return': 'error',
-
-            'prettier/prettier': 'error',
         },
         settings: {
             react: {
@@ -151,7 +148,6 @@ module.exports = defineConfig([
         plugins: {
             '@typescript-eslint': require('@typescript-eslint/eslint-plugin'),
             'react-native': require('eslint-plugin-react-native'),
-            prettier: require('eslint-plugin-prettier'),
         },
         rules: {
             'no-undef': 'off',
@@ -159,7 +155,6 @@ module.exports = defineConfig([
             '@typescript-eslint/no-explicit-any': 'off',
             'no-console': 'off',
             '@typescript-eslint/no-unused-vars': ['warn', {argsIgnorePattern: '^_'}],
-            'prettier/prettier': 'error',
         },
         settings: {
             react: {
