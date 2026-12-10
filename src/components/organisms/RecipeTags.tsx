@@ -51,6 +51,9 @@ import { recipeButtonStyles, recipeTagsStyles } from '@styles/recipeComponents';
 import { Text, useTheme } from 'react-native-paper';
 import { useI18n } from '@utils/i18n';
 import { padding } from '@styles/spacing';
+import { animationsDisabled } from '@utils/Constants';
+
+const sortableItemAnimation = animationsDisabled ? null : undefined;
 
 /** Props for add/edit modes; the Scan button renders only when `withScan` is set */
 export type RecipeTagsAddOrEditProps = {
@@ -136,6 +139,8 @@ export function RecipeTags(tagsProps: RecipeTagProps) {
                 columnGap={padding.medium}
                 rowGap={padding.medium}
                 inactiveItemOpacity={1}
+                itemEntering={sortableItemAnimation}
+                itemExiting={sortableItemAnimation}
                 onDragEnd={({ fromIndex, toIndex }) => {
                   if (fromIndex !== toIndex) {
                     tagsProps.moveTag(fromIndex, toIndex);
