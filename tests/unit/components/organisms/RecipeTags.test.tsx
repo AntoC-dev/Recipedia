@@ -140,7 +140,7 @@ describe('RecipeTags Component', () => {
       });
 
       describe('tag chip reordering and removal', () => {
-        it('renders the chips inside a wrapping sortable flex with gaps and opaque inactive chips', async () => {
+        it('renders the chips inside a wrapping sortable flex with gaps, opaque inactive chips and default enter and exit animations', async () => {
           const { getByTestId } = await renderRecipeTags(defaultProps);
 
           expect(JSON.parse(getByTestId('Sortable::Props').props.children)).toEqual({
