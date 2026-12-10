@@ -9,3 +9,7 @@ export function constantsMock() {
     ],
   };
 }
+
+export function animationsDisabledConstantsMock() {
+  return { ...jest.requireActual('@utils/Constants'), animationsDisabled: true };
+}
