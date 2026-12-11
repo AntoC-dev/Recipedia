@@ -1,3 +1,11 @@
+## [3.2.3](https://github.com/AntoC-dev/Recipedia/compare/v3.2.2...v3.2.3) (2026-12-11)
+
+### Performance Improvements
+
+* **jest:** limit crawl roots and cap local workers ([95386aa](https://github.com/AntoC-dev/Recipedia/commit/95386aa2b5d492964f3e519994ddc89f9232478c))
+* **lint:** drop eslint-plugin-prettier and cache ESLint runs ([5023ea1](https://github.com/AntoC-dev/Recipedia/commit/5023ea150956bc646ce5f53721f5176379f4ba64))
+* **tooling:** speed up local tests and lint ([#807](https://github.com/AntoC-dev/Recipedia/issues/807)) ([bef2aad](https://github.com/AntoC-dev/Recipedia/commit/bef2aad409f76b7457a4b1a1c60273a7618139a8))
+
 ## [3.2.2](https://github.com/AntoC-dev/Recipedia/compare/v3.2.1...v3.2.2) (2026-12-08)
 
 ### Bug Fixes
