@@ -49,4 +49,3 @@ modules/recipe-scraper/android/build/
 # IDE / editor / tooling config
 .idea/
 .windsurf/
-.husky/

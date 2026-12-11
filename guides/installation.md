@@ -43,7 +43,7 @@ cd Recipedia
 pnpm install
 ```
 
-`pnpm install` also applies `patches/` (`patchedDependencies` in `pnpm-workspace.yaml`) and installs the Husky git hooks (`prepare`). There are no required `.env` files.
+`pnpm install` also applies `patches/` (`patchedDependencies` in `pnpm-workspace.yaml`). There are no required `.env` files.
 
 ---
 

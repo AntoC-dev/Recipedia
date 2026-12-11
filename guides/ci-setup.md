@@ -7,7 +7,7 @@ Recipedia runs all CI/CD on GitHub Actions. This guide explains what each workfl
 | File | Name | Runs when |
 |---|---|---|
 | `quality.yml` | Code Quality | push / PR to `main` |
-| `build-test.yml` | Build & Test Pipeline | push / PR to `main`, except docs-only changes (`**/*.md`, `guides/**`, `store-listing/**`, `.claude/**`, `.cursor/**`) |
+| `build-test.yml` | Build & Test Pipeline | push / PR to `main`, except docs-only changes (`**/*.md`, `guides/**`, `store-listing/**`, `.claude/**`) |
 | `build-app.yml` | Build App | reusable, called by `build-test.yml` |
 | `e2e-maestro.yml` | E2E Maestro Tests | reusable, called by `build-test.yml` |
 | `performance.yml` | Performance Tests (Flashlight) | weekly (Thursday 02:00 UTC, only if there were commits in the last 7 days) and `workflow_dispatch` |

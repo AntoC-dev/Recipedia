@@ -36,8 +36,8 @@
     "test:perf:baseline": "reassure --baseline",
     "test:scripts": "node --test .github/scripts/*.test.mjs",
     "e2e:check-syntax": "git ls-files -z 'tests/e2e/flows/*.yaml' 'tests/e2e/cases/*.yaml' 'tests/e2e/asserts/*.yaml' | xargs -0 maestro check-syntax",
-    "lint": "eslint src/",
-    "lint:fix": "eslint src/ --fix",
+    "lint": "eslint src/ --cache --cache-strategy content",
+    "lint:fix": "eslint src/ --fix --cache --cache-strategy content",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json}\"",
     "typecheck": "tsc --noEmit",
@@ -50,7 +50,6 @@
     "workflow:quality": "pnpm run quality && pnpm run test:unit:coverage",
     "release": "semantic-release",
     "security:audit": "pnpm audit --audit-level moderate",
-    "prepare": "husky",
     "android": "expo run:android",
     "ios": "expo run:ios"
   },
@@ -70,15 +69,6 @@
         "listUnknownPackages": false
       }
     }
-  },
-  "lint-staged": {
-    "{src,tests,modules}/**/*.{ts,tsx,js,jsx}": [
-      "prettier --write",
-      "eslint --fix"
-    ],
-    "{src,tests}/**/*.{json,md}": [
-      "prettier --write"
-    ]
   },
   "dependencies": {
     "@babel/core": "^7.29.0",
@@ -160,16 +150,13 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-native": "^5.0.0",
-    "husky": "9.1.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "jest-junit": "^16.0.0",
     "knip": "6.42.1",
-    "lint-staged": "16.4.0",
     "prettier": "^3.10.2",
     "pyodide": "314.0.8",
     "reassure": "1.6.1",
