@@ -33,7 +33,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeIngredients::PrefixText"
-    text: "Ingredients: "
+    text: "Ingredients"
     label: "Section Ingredients is rendered"
 
 - scrollUntilVisible:

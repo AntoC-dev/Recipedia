@@ -243,7 +243,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePreparation::PrefixText"
-    text: "Preparation :"
+    text: "Preparation"
     label: "Preparation prefix text is rendered"
 
 - scrollUntilVisible:
@@ -255,7 +255,7 @@ appId: "com.recipedia"
     label: "Scroll to time section"
 
 - assertVisible:
-    text: "Prep time:"
+    text: "Prep time"
     label: "Time to prepare text is displayed"
 
 - assertVisible:
@@ -480,7 +480,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeIngredients::PrefixText"
-    text: "Ingredients: "
+    text: "Ingredients"
     label: "Ingredient section is displayed"
 
 - scrollUntilVisible:
@@ -502,7 +502,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePersons::PrefixText"
-    text: "Servings:"
+    text: "Servings"
     label: "Person text sentence begin is displayed"
 
 - scrollUntilVisible:
@@ -589,7 +589,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTags::HeaderText"
-    text: "Tags:"
+    text: "Tags"
     label: "Header text id for the tags is displayed with the correct text"
 
 - scrollUntilVisible:
@@ -607,7 +607,7 @@ appId: "com.recipedia"
     label: "Description TextInput is displayed with the correct text"
 
 - assertVisible:
-    text: "Description:"
+    text: "Description"
     label: "Description Title id is displayed with the correct text"
 
 - scrollUntilVisible:
@@ -624,7 +624,8 @@ appId: "com.recipedia"
     label: "Title TextInput is displayed with its text"
 
 - assertVisible:
-    text: "Title:"
+    id: "RecipeTitle::Text"
+    text: "Title"
     label: "Title introduction text is displayed"
 
 - assertVisible:

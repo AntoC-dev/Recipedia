@@ -11,7 +11,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "Recipe::RecipeNutrition::NutritionEmptyState::Title"
-    text: "Nutritional values:"
+    text: "Nutritional values"
     label: "Nutrition title is displayed (empty state)"
 
 - assertVisible:

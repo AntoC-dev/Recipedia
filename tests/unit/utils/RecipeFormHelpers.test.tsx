@@ -310,6 +310,7 @@ describe('RecipeFormHelpers', () => {
         t: mockT,
       });
       expect(result.rootText.style).toBe('title');
+      expect(result.rootText.value).toBe('title');
       expect(result.addOrEditProps?.editType).toBe('editable');
     });
 
@@ -489,6 +490,17 @@ describe('RecipeFormHelpers', () => {
       expect(result.rootText.style).toBe('paragraph');
       expect(result.rootText.value).toBe('A tasty recipe');
       expect(result.addOrEditProps).toBeUndefined();
+    });
+
+    test('returns the bare description label as header in edit mode', () => {
+      const result = buildRecipeDescriptionProps({
+        stackMode: recipeStateType.edit,
+        recipeDescription: 'A tasty recipe',
+        setRecipeDescription: mockSetDescription,
+        t: mockT,
+      });
+      expect(result.rootText.style).toBe('title');
+      expect(result.rootText.value).toBe('description');
     });
 
     test('addOCR empty description without onManuallyFill falls back to editable input', () => {

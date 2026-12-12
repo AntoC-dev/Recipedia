@@ -20,7 +20,11 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, HelperText, IconButton, Text, useTheme } from 'react-native-paper';
 import { preparationStepElement, recipeColumnsNames } from '@customTypes/DatabaseElementTypes';
-import { recipeButtonStyles, recipeTextRenderStyles } from '@styles/recipeComponents';
+import {
+  recipeButtonStyles,
+  recipeTextRenderStyles,
+  recipeSectionHeaderVariant,
+} from '@styles/recipeComponents';
 import { padding } from '@styles/spacing';
 import { RoundButton } from '@components/atomic/RoundButton';
 import { ScanButton } from '@components/molecules/ScanButton';
@@ -125,7 +129,7 @@ export function PreparationSection({
     <View style={recipeTextRenderStyles.containerSection}>
       <Text
         testID={`${TEST_ID}::PrefixText`}
-        variant={'headlineSmall'}
+        variant={recipeSectionHeaderVariant}
         style={[recipeTextRenderStyles.containerElement, stepStyles.prefixText]}
       >
         {prefixText}

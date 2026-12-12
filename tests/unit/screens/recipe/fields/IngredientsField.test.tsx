@@ -630,7 +630,7 @@ describe('RecipeIngredientsField', () => {
         }),
         { recipeIngredients: [] }
       );
-      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toBe('ingredients: ');
+      expect(getByTestId('RecipeIngredients::PrefixText').props.children).toBe('ingredients');
       expect(
         getByTestId('RecipeIngredients::OpenModalNames::RoundButton::Icon').props.children
       ).toBe('line-scan');

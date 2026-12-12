@@ -47,7 +47,11 @@ import { HorizontalList } from '@components/molecules/HorizontalList';
 import { TagButton } from '@components/atomic/TagButton';
 import { TextInputWithDropDown } from '@components/molecules/TextInputWithDropDown';
 import { useTags } from '@hooks/useTags';
-import { recipeButtonStyles, recipeTagsStyles } from '@styles/recipeComponents';
+import {
+  recipeButtonStyles,
+  recipeTagsStyles,
+  recipeSectionHeaderVariant,
+} from '@styles/recipeComponents';
 import { Text, useTheme } from 'react-native-paper';
 import { useI18n } from '@utils/i18n';
 import { padding } from '@styles/spacing';
@@ -114,10 +118,10 @@ export function RecipeTags(tagsProps: RecipeTagProps) {
         <View>
           <Text
             testID={tagsTestID + '::HeaderText'}
-            variant={'headlineSmall'}
+            variant={recipeSectionHeaderVariant}
             style={recipeTagsStyles.containerElement}
           >
-            {t('tags')}:
+            {t('tags')}
           </Text>
           <Text
             testID={tagsTestID + '::ElementText'}

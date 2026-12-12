@@ -37,7 +37,7 @@ import {
 } from '@utils/Quantity';
 import { canScanIngredientQuantities } from '@utils/TextRecognizer';
 import { padding } from '@styles/spacing';
-import { recipeButtonStyles } from '@styles/recipeComponents';
+import { recipeButtonStyles, recipeSectionHeaderVariant } from '@styles/recipeComponents';
 
 /**
  * Read-only display of an ingredient list.
@@ -129,7 +129,11 @@ export function IngredientsTable({
 
   return (
     <View style={cellStyles.container} accessible={false}>
-      <Text testID={`${testID}::PrefixText`} variant='headlineSmall' style={cellStyles.prefixText}>
+      <Text
+        testID={`${testID}::PrefixText`}
+        variant={recipeSectionHeaderVariant}
+        style={cellStyles.prefixText}
+      >
         {prefixText}
       </Text>
       <DataTable style={cellStyles.table} accessible={false}>
@@ -457,7 +461,11 @@ export function IngredientsAddEmpty({
 }: IngredientsAddEmptyProps) {
   return (
     <View style={cellStyles.container} accessible={false}>
-      <Text testID={`${testID}::PrefixText`} variant='headlineSmall' style={cellStyles.prefixText}>
+      <Text
+        testID={`${testID}::PrefixText`}
+        variant={recipeSectionHeaderVariant}
+        style={cellStyles.prefixText}
+      >
         {prefixText}
       </Text>
       <IngredientsOcrButtons

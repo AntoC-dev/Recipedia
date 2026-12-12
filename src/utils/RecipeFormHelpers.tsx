@@ -218,7 +218,7 @@ export function buildRecipeTitleProps({
   const titleTestID = 'RecipeTitle';
   const titleRootText: TextProp = {
     style: TITLE_STYLE_CONFIG[stackMode],
-    value: stackMode === recipeStateType.readOnly ? recipeTitle : t('title') + ':',
+    value: stackMode === recipeStateType.readOnly ? recipeTitle : t('title'),
   };
 
   if (stackMode === recipeStateType.readOnly) {
@@ -296,7 +296,7 @@ export function buildRecipeDescriptionProps({
   const descriptionTestID = 'RecipeDescription';
   const descriptionRootText: TextProp = {
     style: stackMode === recipeStateType.readOnly ? 'paragraph' : 'title',
-    value: stackMode === recipeStateType.readOnly ? recipeDescription : t('description') + ':',
+    value: stackMode === recipeStateType.readOnly ? recipeDescription : t('description'),
   };
 
   if (stackMode === recipeStateType.readOnly) {

@@ -87,7 +87,7 @@ describe('IngredientsTable', () => {
     const { getByTestId, getByText } = await renderWithRecipeDialogs(
       <IngredientsTable
         testID={TEST_ID}
-        prefixText='Ingredients :'
+        prefixText='Ingredients'
         columnTitles={columnTitles}
         addIngredientButtonLabel='New ingredient'
         onAddIngredient={onAddIngredient}
@@ -96,7 +96,8 @@ describe('IngredientsTable', () => {
       </IngredientsTable>
     );
 
-    expect(getByTestId(`${TEST_ID}::PrefixText`).props.children).toEqual('Ingredients :');
+    expect(getByTestId(`${TEST_ID}::PrefixText`).props.children).toEqual('Ingredients');
+    expect(getByTestId(`${TEST_ID}::PrefixText`).props.variant).toBe('titleMedium');
     expect(getByTestId(`${TEST_ID}::AddButton::RoundButton::Label`).props.children).toEqual(
       'New ingredient'
     );
@@ -113,7 +114,7 @@ describe('IngredientsTable', () => {
       <IngredientsTable
         testID={TEST_ID}
         addIngredientButtonLabel='New ingredient'
-        prefixText='Ingredients :'
+        prefixText='Ingredients'
         columnTitles={columnTitles}
         withScan
         onAddIngredient={onAddIngredient}
@@ -137,7 +138,7 @@ describe('IngredientsTable', () => {
       <IngredientsTable
         testID={TEST_ID}
         addIngredientButtonLabel='New ingredient'
-        prefixText='Ingredients :'
+        prefixText='Ingredients'
         columnTitles={columnTitles}
         error='boom'
       >
@@ -369,7 +370,7 @@ describe('IngredientsAddEmpty', () => {
     const { getByTestId } = await renderWithRecipeDialogs(
       <IngredientsAddEmpty
         testID={TEST_ID}
-        prefixText='Ingredients :'
+        prefixText='Ingredients'
         addManuallyButtonLabel='Add manually'
         onAddIngredient={onAddIngredient}
       />
@@ -394,13 +395,13 @@ describe('IngredientsAddEmpty', () => {
     const { getByTestId, queryByTestId } = await renderWithRecipeDialogs(
       <IngredientsAddEmpty
         testID={TEST_ID}
-        prefixText='Ingredients :'
+        prefixText='Ingredients'
         addManuallyButtonLabel='Add manually'
         onAddIngredient={jest.fn()}
       />
     );
 
-    expect(getByTestId(`${TEST_ID}::PrefixText`).props.children).toEqual('Ingredients :');
+    expect(getByTestId(`${TEST_ID}::PrefixText`).props.children).toEqual('Ingredients');
     expect(queryByTestId(`${TEST_ID}::OpenModalQuantities::RoundButton::Label`)).toBeNull();
     expect(queryByTestId(`${TEST_ID}::Error`)).toBeNull();
   });
@@ -409,7 +410,7 @@ describe('IngredientsAddEmpty', () => {
     const { getByTestId } = await renderWithRecipeDialogs(
       <IngredientsAddEmpty
         testID={TEST_ID}
-        prefixText='Ingredients :'
+        prefixText='Ingredients'
         addManuallyButtonLabel='Add manually'
         onAddIngredient={jest.fn()}
         error='Needs ingredients'

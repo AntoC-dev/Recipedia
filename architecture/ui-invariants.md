@@ -55,6 +55,9 @@ that's how hardcoded hexes/weights drifted before.
   `colors.secondaryContainer`, `colors.outline`, …
 - Font sizes: Paper `variant` (`<Text variant='titleMedium'>`), never numeric
   `fontSize`.
+- Recipe form section headers (title, tags, ingredients, …):
+  `recipeSectionHeaderVariant` from `@styles/recipeComponents` (MD3 Title role);
+  labels, so no trailing colon.
 - Font weights: carried by `variant`, never set by hand.
   - `configureFonts` in flat-config mode → all 15 variants keep MD3 default
     weight: `'400'` for display/headline/title-large/body, `'500'` for

@@ -8,7 +8,7 @@ import { NutritionRow } from './NutritionRow';
 import { NutritionEditForm } from './NutritionEditForm';
 import { Alert } from '@components/dialogs/Alert';
 import { padding } from '@styles/spacing';
-import { recipeTextStyles } from '@styles/recipeComponents';
+import { recipeTextStyles, recipeSectionHeaderVariant } from '@styles/recipeComponents';
 
 export type NutritionTableProps = {
   nutrition: nutritionTableElement;
@@ -70,7 +70,11 @@ export function NutritionTable({
         testID={testId}
       >
         <Card.Content>
-          <Text variant='headlineSmall' style={styles.title} testID={testId + '::Title'}>
+          <Text
+            variant={recipeSectionHeaderVariant}
+            style={styles.title}
+            testID={testId + '::Title'}
+          >
             {t(translationPrefix + 'title')}
           </Text>
 

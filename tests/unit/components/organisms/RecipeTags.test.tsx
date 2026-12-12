@@ -127,7 +127,8 @@ describe('RecipeTags Component', () => {
         const { getByTestId, queryByTestId } = await renderRecipeTags(defaultProps);
 
         expect(queryByTestId('RecipeTags::OpenModal::RoundButton::OnPressFunction')).toBeNull();
-        expect(getByTestId('RecipeTags::HeaderText')).toHaveTextContent('filters.tags:');
+        expect(getByTestId('RecipeTags::HeaderText')).toHaveTextContent('filters.tags');
+        expect(getByTestId('RecipeTags::HeaderText').props.variant).toBe('titleMedium');
 
         expect(getByTestId('RecipeTags::ElementText').props.children).toContain(randomTags);
 

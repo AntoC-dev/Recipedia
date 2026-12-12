@@ -44,6 +44,7 @@ describe('NutritionTable', () => {
       expect(getByTestId(`${testId}::NutritionTable::Title`).props.children).toBe(
         'recipe.nutrition.title'
       );
+      expect(getByTestId(`${testId}::NutritionTable::Title`).props.variant).toBe('titleMedium');
     });
 
     test('renders in read-only mode without subtitle (indicates segmented buttons present)', async () => {

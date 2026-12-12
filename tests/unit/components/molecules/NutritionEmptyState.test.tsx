@@ -29,8 +29,9 @@ describe('NutritionEmptyState', () => {
       );
 
       expect(getByTestId(expectationTestId + 'Title').props.children).toEqual(
-        'recipe.nutrition.titleSimple'
+        'recipe.nutrition.title'
       );
+      expect(getByTestId(expectationTestId + 'Title').props.variant).toBe('titleMedium');
       expect(
         getByTestId(expectationTestId + 'AddButton::RoundButton::OnPressFunction')
       ).toBeTruthy();
@@ -76,7 +77,7 @@ describe('NutritionEmptyState', () => {
 
       const customExpectation = customTestId + '::NutritionEmptyState::';
       expect(getByTestId(customExpectation + 'Title').props.children).toEqual(
-        'recipe.nutrition.titleSimple'
+        'recipe.nutrition.title'
       );
       expect(
         getByTestId(customExpectation + 'AddButton::RoundButton::OnPressFunction')
@@ -95,7 +96,7 @@ describe('NutritionEmptyState', () => {
       );
 
       expect(getByTestId(expectationTestId + 'Title').props.children).toEqual(
-        'recipe.nutrition.titleSimple'
+        'recipe.nutrition.title'
       );
       expect(
         getByTestId(expectationTestId + 'OCRButton::RoundButton::OnPressFunction')

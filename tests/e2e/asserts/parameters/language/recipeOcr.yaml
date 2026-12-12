@@ -4,11 +4,11 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTitle::Text"
-    text: "Titre:"
+    text: "Titre"
     label: "Intro text for the recipe title is displayed in French"
 - assertVisible:
     id: "RecipeDescription::Text"
-    text: "Description:"
+    text: "Description"
     label: "Intro text for the recipe description is displayed in French"
 - assertVisible:
     id: "RecipeTitle::OpenModal::RoundButton::Label"
@@ -44,7 +44,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTags::HeaderText"
-    text: "Étiquettes:"
+    text: "Étiquettes"
     label: "Intro text for the recipe tags is displayed in French"
 - assertVisible:
     id: "RecipeTags::ElementText"
@@ -69,7 +69,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePersons::PrefixText"
-    text: "Portions :"
+    text: "Portions"
     label: "Intro text for the recipe persons is displayed in French"
 - assertVisible:
     id: "RecipePersons::SuffixText"
@@ -80,7 +80,7 @@ appId: "com.recipedia"
     label: "Inline scan icon of the recipe persons is displayed"
 - assertVisible:
     id: "RecipeIngredients::PrefixText"
-    text: "Ingrédients : "
+    text: "Ingrédients"
     label: "Intro text for the recipe ingredients is displayed in French"
 - assertVisible:
     id: "RecipeIngredients::OpenModalNames::RoundButton::Label"
@@ -101,7 +101,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTime::PrefixText"
-    text: "Temps de préparation :"
+    text: "Temps de préparation"
     label: "Intro text for the recipe time is displayed in French"
 - assertVisible:
     id: "RecipeTime::OpenModal::RoundButton::Label"
@@ -122,7 +122,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePreparation::PrefixText"
-    text: "Préparation : "
+    text: "Préparation"
     label: "Recipe preparation section is displayed in French"
 - assertVisible:
     id: "RecipePreparation::OpenModal::RoundButton::Label"

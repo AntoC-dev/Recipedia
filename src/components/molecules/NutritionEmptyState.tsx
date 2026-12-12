@@ -2,7 +2,11 @@ import React from 'react';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useI18n } from '@utils/i18n';
-import { recipeButtonStyles, recipeTextStyles } from '@styles/recipeComponents';
+import {
+  recipeButtonStyles,
+  recipeTextStyles,
+  recipeSectionHeaderVariant,
+} from '@styles/recipeComponents';
 import { Icons } from '@assets/Icons';
 import { RoundButton } from '@components/atomic/RoundButton';
 import { ScanButton } from '@components/molecules/ScanButton';
@@ -28,11 +32,11 @@ export function NutritionEmptyState({
   return (
     <View style={recipeTextStyles.containerSection}>
       <Text
-        variant={'headlineSmall'}
+        variant={recipeSectionHeaderVariant}
         style={recipeTextStyles.containerElement}
         testID={testId + '::Title'}
       >
-        {t('recipe.nutrition.titleSimple')}
+        {t('recipe.nutrition.title')}
       </Text>
       <View style={recipeButtonStyles.roundButtonsContainer}>
         {withScan ? (

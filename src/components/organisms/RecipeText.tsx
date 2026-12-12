@@ -58,7 +58,11 @@ import { RecipeTextInput } from '@components/molecules/RecipeTextInput';
 import { RecipeTextScanInput } from '@components/molecules/RecipeTextScanInput';
 import type { OcrModalTarget } from '@utils/OCR';
 import { HelperText, Text } from 'react-native-paper';
-import { recipeButtonStyles, recipeTextStyles } from '@styles/recipeComponents';
+import {
+  recipeButtonStyles,
+  recipeTextStyles,
+  recipeSectionHeaderVariant,
+} from '@styles/recipeComponents';
 import { RoundButton } from '@components/atomic/RoundButton';
 import { Icons } from '@assets/Icons';
 import { useI18n } from '@utils/i18n';
@@ -130,7 +134,7 @@ export function RecipeText({ rootText, testID, addOrEditProps, error, onBlur }: 
       variant = 'headlineLarge';
       break;
     case 'title':
-      variant = 'headlineSmall';
+      variant = recipeSectionHeaderVariant;
       break;
     case 'paragraph':
       variant = 'bodyLarge';

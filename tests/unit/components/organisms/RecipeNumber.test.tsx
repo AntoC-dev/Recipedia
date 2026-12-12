@@ -160,7 +160,7 @@ describe('RecipeNumber Component', () => {
       const { getByTestId } = await renderRecipeNumber(props);
 
       const prefix = getByTestId(defaultTestId + '::PrefixText');
-      expect(prefix.props.variant).toBe('headlineSmall');
+      expect(prefix.props.variant).toBe('titleMedium');
       expect(prefix.parent).not.toBe(getByTestId(defaultTestId + '::SuffixText').parent);
     });
 
@@ -182,7 +182,7 @@ describe('RecipeNumber Component', () => {
     test('renders the same title variant in add mode', async () => {
       const { getByTestId } = await renderRecipeNumber(defaultAddProps);
 
-      expect(getByTestId(defaultTestId + '::PrefixText').props.variant).toBe('headlineSmall');
+      expect(getByTestId(defaultTestId + '::PrefixText').props.variant).toBe('titleMedium');
     });
 
     test('keeps the read-only mode as a single inline sentence', async () => {

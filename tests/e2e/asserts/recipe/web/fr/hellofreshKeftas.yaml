@@ -6,7 +6,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTitle::Text"
-    text: "Titre:"
+    text: "Titre"
     label: "Intro text for the title is rendered (French)"
 
 - assertVisible:
@@ -24,7 +24,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeDescription::Text"
-    text: "Description:"
+    text: "Description"
     label: "Intro text for the description is rendered (French)"
 
 - scrollUntilVisible:
@@ -50,7 +50,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTags::HeaderText"
-    text: "Étiquettes:"
+    text: "Étiquettes"
     label: "Intro text for the tags is rendered (French)"
 
 - assertVisible:
@@ -102,7 +102,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePersons::PrefixText"
-    text: "Portions :"
+    text: "Portions"
     label: "Intro text for the number of persons is rendered (French)"
 
 - assertVisible:
@@ -125,7 +125,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeIngredients::PrefixText"
-    text: "Ingrédients : "
+    text: "Ingrédients"
     label: "Section Ingredients is rendered (French)"
 
 - assertVisible:
@@ -190,7 +190,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipeTime::PrefixText"
-    text: "Temps de préparation :"
+    text: "Temps de préparation"
     label: "Intro text for the time to prepare is rendered (French)"
 
 - assertVisible:
@@ -213,7 +213,7 @@ appId: "com.recipedia"
 
 - assertVisible:
     id: "RecipePreparation::PrefixText"
-    text: "Préparation : "
+    text: "Préparation"
     label: "Preparation prefix text is rendered (French)"
 
 - scrollUntilVisible:
