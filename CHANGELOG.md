@@ -1,3 +1,10 @@
+## [3.3.0](https://github.com/AntoC-dev/Recipedia/compare/v3.2.3...v3.3.0) (2026-12-12)
+
+### Features
+
+* **recipe-form:** MD3 section headers without trailing colons ([7a15550](https://github.com/AntoC-dev/Recipedia/commit/7a15550ec161ecba6279b078dfe7446c063801b9)), closes [#709](https://github.com/AntoC-dev/Recipedia/issues/709)
+* **recipe-form:** MD3 section headers without trailing colons ([#806](https://github.com/AntoC-dev/Recipedia/issues/806)) ([5dcb1a5](https://github.com/AntoC-dev/Recipedia/commit/5dcb1a564dd1487f66d0dc8b2cb2e4ac3bcb5279)), closes [#709](https://github.com/AntoC-dev/Recipedia/issues/709) [#712](https://github.com/AntoC-dev/Recipedia/issues/712) [#709](https://github.com/AntoC-dev/Recipedia/issues/709) [#710](https://github.com/AntoC-dev/Recipedia/issues/710) [#711](https://github.com/AntoC-dev/Recipedia/issues/711) [#710](https://github.com/AntoC-dev/Recipedia/issues/710)
+
 ## [3.2.3](https://github.com/AntoC-dev/Recipedia/compare/v3.2.2...v3.2.3) (2026-12-11)
 
 ### Performance Improvements
