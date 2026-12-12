@@ -117,6 +117,14 @@ export function ingredientRowMock({
         title={`Commit row ${index}`}
       />
       <Button
+        testID={`${testID}::${index}::OnCommitThenBlur`}
+        onPress={value => {
+          onCommit(value as unknown as string);
+          onBlur?.();
+        }}
+        title={`Commit then blur row ${index}`}
+      />
+      <Button
         testID={`${testID}::${index}::OnLiveNameChange`}
         onPress={value => onLiveNameChange?.(value as unknown as string)}
         title={`Live name change row ${index}`}
