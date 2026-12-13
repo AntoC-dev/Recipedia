@@ -1,3 +1,10 @@
+## [3.3.1](https://github.com/AntoC-dev/Recipedia/compare/v3.3.0...v3.3.1) (2026-12-13)
+
+### Bug Fixes
+
+* **recipe-form:** keep merged ingredient row from resurrecting on blur ([1e06225](https://github.com/AntoC-dev/Recipedia/commit/1e062250b9527822e4c0982e61bf2d98a53988f2))
+* **recipe-form:** report nutrition error on the nutrition root ([3a3ce56](https://github.com/AntoC-dev/Recipedia/commit/3a3ce5600ffce988d48a23323fe23d7287fc4066))
+
 ## [3.3.0](https://github.com/AntoC-dev/Recipedia/compare/v3.2.3...v3.3.0) (2026-12-12)
 
 ### Features
