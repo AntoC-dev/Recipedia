@@ -179,6 +179,10 @@ export function IngredientRowField({
       onFocus={acquireFocusSlot}
       onBlur={() => {
         releaseFocusSlot();
+        // Row removed by a merge: field.onBlur would re-register it
+        if (form.getValues(`recipeIngredients.${index}`) === undefined) {
+          return;
+        }
         nameCtrl.field.onBlur();
         quantityCtrl.field.onBlur();
         unitCtrl.field.onBlur();

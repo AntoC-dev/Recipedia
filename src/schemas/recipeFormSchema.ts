@@ -78,19 +78,23 @@ const preparationStepSchema = z.object({
 const numericNotSentinel = (errorKey: string) =>
   z.number().refine(v => v !== defaultValueNumber, { error: errorKey });
 
+// Object-level check: RHF drops nested errors of a field registered as a whole object.
 const nutritionSchema = z
   .object({
     id: z.number().optional(),
-    energyKcal: numericNotSentinel('alerts.missingElements.nutrition'),
-    energyKj: numericNotSentinel('alerts.missingElements.nutrition'),
-    fat: numericNotSentinel('alerts.missingElements.nutrition'),
-    saturatedFat: numericNotSentinel('alerts.missingElements.nutrition'),
-    carbohydrates: numericNotSentinel('alerts.missingElements.nutrition'),
-    sugars: numericNotSentinel('alerts.missingElements.nutrition'),
-    fiber: numericNotSentinel('alerts.missingElements.nutrition'),
-    protein: numericNotSentinel('alerts.missingElements.nutrition'),
-    salt: numericNotSentinel('alerts.missingElements.nutrition'),
-    portionWeight: numericNotSentinel('alerts.missingElements.nutrition'),
+    energyKcal: z.number(),
+    energyKj: z.number(),
+    fat: z.number(),
+    saturatedFat: z.number(),
+    carbohydrates: z.number(),
+    sugars: z.number(),
+    fiber: z.number(),
+    protein: z.number(),
+    salt: z.number(),
+    portionWeight: z.number(),
+  })
+  .refine(({ id: _id, ...values }) => !Object.values(values).includes(defaultValueNumber), {
+    error: 'alerts.missingElements.nutrition',
   })
   .optional();
 

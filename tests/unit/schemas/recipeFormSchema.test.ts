@@ -204,6 +204,30 @@ describe('recipeFormSchema', () => {
     expect(result.success).toBe(false);
   });
 
+  test('reports a sentinel nutrition field as a single error on the nutrition root', () => {
+    const result = recipeFormSchema.safeParse({
+      ...validRecipe,
+      recipeNutrition: {
+        energyKcal: 100,
+        energyKj: defaultValueNumber,
+        fat: 1,
+        saturatedFat: 0.5,
+        carbohydrates: 20,
+        sugars: 5,
+        fiber: 2,
+        protein: 3,
+        salt: 0.1,
+        portionWeight: 100,
+      },
+    });
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['recipeNutrition'],
+        message: 'alerts.missingElements.nutrition',
+      }),
+    ]);
+  });
+
   test('defaults tags to empty array when omitted', () => {
     const { recipeTags: _ignored, ...without } = validRecipe;
     const result = recipeFormSchema.safeParse(without);

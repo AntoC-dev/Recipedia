@@ -182,6 +182,45 @@ describe('RecipeIngredientsField', () => {
     );
   });
 
+  test('committing a duplicate name then blurring the same row keeps the merged row only', async () => {
+    const butter = {
+      id: 7,
+      name: 'Butter',
+      quantity: '',
+      unit: 'g',
+      type: ingredientType.dairy,
+      season: [],
+    };
+    setMockIngredients([butter]);
+    mockFindSimilarIngredients.mockImplementation((name: string) =>
+      name.toLowerCase() === 'butter' ? [butter] : []
+    );
+    const { getByTestId, queryByTestId, form } = await renderWithForm(
+      RecipeIngredientsField,
+      f => ({
+        form: f,
+        stackMode: recipeStateType.edit,
+        t,
+      }),
+      {
+        recipeIngredients: [
+          { ...butter, quantity: '100' },
+          { name: '', quantity: '' },
+        ],
+      }
+    );
+
+    await fireEvent(
+      getByTestId('RecipeIngredients::1::OnCommitThenBlur'),
+      'press',
+      '50@@g--Butter'
+    );
+
+    expect(form.getValues('recipeIngredients')).toHaveLength(1);
+    expect(form.getValues('recipeIngredients.0.name')).toBe('Butter');
+    expect(queryByTestId('RecipeIngredients::1::Row')).toBeNull();
+  });
+
   test('does not show row error when row is invalid but untouched', async () => {
     const ingredients = [{ name: '', quantity: '', type: undefined, season: [] }];
     const { queryByTestId, form } = await renderWithForm(
