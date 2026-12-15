@@ -1,3 +1,9 @@
+## [3.3.2](https://github.com/AntoC-dev/Recipedia/compare/v3.3.1...v3.3.2) (2026-12-15)
+
+### Bug Fixes
+
+* **recipe:** skip tag chip layout animations in E2E builds ([a3867e8](https://github.com/AntoC-dev/Recipedia/commit/a3867e8c67f3ab2f10274262cba4821c23caee33))
+
 ## [3.3.1](https://github.com/AntoC-dev/Recipedia/compare/v3.3.0...v3.3.1) (2026-12-13)
 
 ### Bug Fixes
