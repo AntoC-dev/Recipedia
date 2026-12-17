@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796927569469,
+  "lastUpdate": 1797501737948,
   "repoUrl": "https://github.com/AntoC-dev/Recipedia",
   "entries": {
     "Screen FPS": [
@@ -968,6 +968,63 @@ window.BENCHMARK_DATA = {
           {
             "name": "06_parameters",
             "value": 46.8,
+            "unit": "fps"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "semantic-release-bot",
+            "username": "semantic-release-bot",
+            "email": "semantic-release-bot@martynus.net"
+          },
+          "committer": {
+            "name": "semantic-release-bot",
+            "username": "semantic-release-bot",
+            "email": "semantic-release-bot@martynus.net"
+          },
+          "id": "71d90833fff7a321f39f88310529d03466b6f5d2",
+          "message": "chore(release): 3.3.2 [skip ci]\n\n## [3.3.2](https://github.com/AntoC-dev/Recipedia/compare/v3.3.1...v3.3.2) (2026-12-15)\n\n### Bug Fixes\n\n* **recipe:** skip tag chip layout animations in E2E builds ([a3867e8](https://github.com/AntoC-dev/Recipedia/commit/a3867e8c67f3ab2f10274262cba4821c23caee33))",
+          "timestamp": "2026-12-15T06:32:36Z",
+          "url": "https://github.com/AntoC-dev/Recipedia/commit/71d90833fff7a321f39f88310529d03466b6f5d2"
+        },
+        "date": 1797501736584,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "00_seed",
+            "value": 59.4,
+            "unit": "fps"
+          },
+          {
+            "name": "01_app_start",
+            "value": 59.5,
+            "unit": "fps"
+          },
+          {
+            "name": "02_home",
+            "value": 59.3,
+            "unit": "fps"
+          },
+          {
+            "name": "03_search",
+            "value": 59.2,
+            "unit": "fps"
+          },
+          {
+            "name": "04_recipe_view",
+            "value": 59.1,
+            "unit": "fps"
+          },
+          {
+            "name": "05_shopping",
+            "value": 58.9,
+            "unit": "fps"
+          },
+          {
+            "name": "06_parameters",
+            "value": 53.3,
             "unit": "fps"
           }
         ]
