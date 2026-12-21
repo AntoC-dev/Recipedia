@@ -120,7 +120,7 @@
     "react-native-sortables": "1.10.1",
     "react-native-svg": "15.16.2",
     "react-native-webview": "14.0.1",
-    "react-native-worklets": "0.13.0",
+    "react-native-worklets": "0.13.3",
     "zod": "4.6.7"
   },
   "private": true,
