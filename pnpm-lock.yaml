@@ -360,8 +360,8 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(jest@30.5.2(@types/node@26.0.1)(supports-color@8.1.1))(prettier@3.10.2)(supports-color@8.1.1)(typescript@6.0.3)
       '@react-native/jest-preset':
-        specifier: 0.88.1
-        version: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+        specifier: 0.88.2
+        version: 0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       '@semantic-release/changelog':
         specifier: ^6.0.3
         version: 6.0.3(semantic-release@25.0.9(supports-color@8.1.1)(typescript@6.0.3))
@@ -429,8 +429,8 @@ importers:
         specifier: ~30.5.2
         version: 30.5.2(@types/node@26.0.1)(supports-color@8.1.1)
       jest-expo:
-        specifier: ~58.0.16
-        version: 58.0.16(b29b77dae042fbc8ac0f5a38f9d2cbcc)
+        specifier: ~58.0.17
+        version: 58.0.17(448e7d7d00dbbe2392bd7575856d46d5)
       jest-junit:
         specifier: ^16.0.0
         version: 16.0.0
@@ -444,8 +444,8 @@ importers:
         specifier: 314.0.8
         version: 314.0.8
       reassure:
-        specifier: 1.6.1
-        version: 1.6.1(react@19.3.0)(supports-color@8.1.1)
+        specifier: 1.7.0
+        version: 1.7.0(react@19.3.0)(supports-color@8.1.1)
       semantic-release:
         specifier: 25.0.9
         version: 25.0.9(supports-color@8.1.1)(typescript@6.0.3)
@@ -1172,21 +1172,26 @@ packages:
     peerDependencies:
       react: '>=16.3.0'
 
-  '@callstack/reassure-cli@1.6.1':
-    resolution: {integrity: sha512-MAV98coeVfWZuMI0KhMrsWZSISoZePfN3glvRGgVv55jnnjO0sRysL1ZQRJu7ciF1+8XHcXN+ju9C6P/Ii8umw==}
+  '@callstack/reassure-cli@1.7.0':
+    resolution: {integrity: sha512-uJEML019aAXKkdzbLQVJMZJGW6CxlB7BykaiMJAaxn0zHKbt/J2xOxus+QJNQ1aH8bLcarsRSyd9UEcqLlMAdg==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
 
-  '@callstack/reassure-compare@1.6.1':
-    resolution: {integrity: sha512-Kf6K9jidLlW91jCuYYuUatxmWgjQaWbgeEHyKqMOAqQWb6+NrgyG6UyNss+1delgdngkvSpn3XD/3DVEpFwHYw==}
+  '@callstack/reassure-compare@1.7.0':
+    resolution: {integrity: sha512-i8LK8FqUwqvf1VbD48u3/NBP+KRGO3OIGAOv1nLrHmzSshnPTvDJDHT7mzTAmhnb09d4NcrGqwpVhQNaYKSg9A==}
+    engines: {node: '>=22.12.0'}
 
-  '@callstack/reassure-danger@1.6.1':
-    resolution: {integrity: sha512-O+pcW43e5UPDu5FFnie6yFFQHvJnT4uvSD1vGs31oTtQECmjAwU220xjgwdp0FbLYvf+LWuq4uv0WCfHTbtLDw==}
+  '@callstack/reassure-danger@1.7.0':
+    resolution: {integrity: sha512-b4mD/MOn7o+Cp/l3rh3+NcrDnZKLHR/dJHFTHabquPI/Qw4xFRVc6Ef9PWXKT+yz4CrcxlxICfhFaoWhjKCb0A==}
+    engines: {node: '>=22.12.0'}
 
-  '@callstack/reassure-logger@1.6.1':
-    resolution: {integrity: sha512-kZaZUu24T9lPVK22S/3W9Mpmz5nV+Url3TXdSVy1fQYGY/CqdsUI+8TcT43Rb2rJvtTDtjtD0mDJAhAAjZOOPg==}
+  '@callstack/reassure-logger@1.7.0':
+    resolution: {integrity: sha512-0og4ONHb1xNj3wkr3DYPfKohItnvPrwofpzTi8FjaJ8K6b3/lk3lba0tlCtRrCw4BuDtejAFGpzomKUDN/dpKg==}
+    engines: {node: '>=22.12.0'}
 
-  '@callstack/reassure-measure@1.6.1':
-    resolution: {integrity: sha512-BNYUEwNcpqSnTkwzRv4yP9KnSv6dhRoCY5PsV02+li/UnD4bsyG4QcWJFN6LvKna7xsgwc1WGnY1dLvGjYX17g==}
+  '@callstack/reassure-measure@1.7.0':
+    resolution: {integrity: sha512-uGokM9zieNxVh0/CGn2dQI5e2kvp0ttopg2r/+vrUjUclfoQLQywc/kbQ7Dc5NgzxCVxNnYNDtq4tQALL7NiBw==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
       react: '>=18.0.0'
 
@@ -2479,14 +2484,18 @@ packages:
     resolution: {integrity: sha512-zalxoJJ/m5kxLnBy9I1zYrx4jaPxPXdys8DeROvrSOa3pSQkTwVVXRZ4FkXCdGodVA9KR2WitplDo/URNjyvFA==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
-  '@react-native/jest-preset@0.88.1':
-    resolution: {integrity: sha512-ue9L2ejEA+i176kz1uadJah75orz9YvP4L515yuAqqvjNNSwTRSkErUsdg0hS2QbDVTx+2C/D5gMUWCirLKT+w==}
+  '@react-native/jest-preset@0.88.2':
+    resolution: {integrity: sha512-fzZuL4WK0HR2QMha3QRymHSSloCi9cjpulq0tVIb+Cq6S6MyHdIFX0DPk0ri9ULo3iAVgtWqC+C6Z35l5e5GDw==}
     engines: {node: '>= 22.13.0'}
     peerDependencies:
       react: ^19.2.3
 
   '@react-native/js-polyfills@0.88.1':
     resolution: {integrity: sha512-B62O6zVMYW7kK8dxIuCwpdJ5RYcIvET6ItScm0sfsTibJs+llS0krUVSAOHnEUn3lbFMfw+o+sNdWREOAc6FfQ==}
+    engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
+
+  '@react-native/js-polyfills@0.88.2':
+    resolution: {integrity: sha512-qdmrWtqwbywTUUUkIOGNYWQm/ZAGdpMEQVCjY4oBlvPdaF8SLxKhvqTX8jpPUTcJ2C6WIhDkmLEn66J0aaeBBA==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
   '@react-native/normalize-colors@0.88.1':
@@ -5156,11 +5165,11 @@ packages:
     resolution: {integrity: sha512-Ciz4KgTGIbojxSKpuFImgWJj5EyqfE8xMq9NxWmOXnQywHHS03H9Mv+vaCB29J5pr3JBrY27WbRV18rBdjh8Dg==}
     engines: {node: ^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0}
 
-  jest-expo@58.0.16:
-    resolution: {integrity: sha512-nQ/088pLZg0NQ2zm07r1h94jZ4bu62gOVWY41xrQ8ChTgrwqYBgBnKcNr41n0HZcZiON4ggkM9r8rEQiYn3yuA==}
+  jest-expo@58.0.17:
+    resolution: {integrity: sha512-E9KhzXY5IcnlQIge9h5DR0gVIjm7fdTGhVob/BSWtSfuz4UetAiE2iCnOeY5+uxvbpZg3QVbPCL14rfbZI7www==}
     hasBin: true
     peerDependencies:
-      '@react-native/jest-preset': ^0.88.1
+      '@react-native/jest-preset': ^0.88.2
       expo: '*'
       jest: ^29.0.0 || ^30.0.0
       react-native: '*'
@@ -6646,8 +6655,9 @@ packages:
   readable-stream@2.3.8:
     resolution: {integrity: sha512-8p0AUk4XODgIewSi0l8Epjs+EVnWiK7NoDIEGU0HhE7+ZyY8D1IMY7odu5lRrFXGg71L15KG8QrPmum45RTtdA==}
 
-  reassure@1.6.1:
-    resolution: {integrity: sha512-//fLtMMUd/r7ULP7q40ipPdfNKvZ7ZjeIwGRqKJ3TsIf89qFl2b62g1qnsbxYSNnMAjGzBWgh8QYsIsFaum3jQ==}
+  reassure@1.7.0:
+    resolution: {integrity: sha512-pN5d3GwXAbibTX91krw3Z3fjjxI2VyKGPNKvpy1lSO2ujhWv9ltCBv98xBL96NFoj2YE56GQsb4LUjJqivj+QA==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
 
   redent@3.0.0:
@@ -8582,33 +8592,33 @@ snapshots:
       hoist-non-react-statics: 3.3.2
       react: 19.3.0
 
-  '@callstack/reassure-cli@1.6.1(supports-color@8.1.1)':
+  '@callstack/reassure-cli@1.7.0(supports-color@8.1.1)':
     dependencies:
-      '@callstack/reassure-compare': 1.6.1
-      '@callstack/reassure-logger': 1.6.1
+      '@callstack/reassure-compare': 1.7.0
+      '@callstack/reassure-logger': 1.7.0
       chalk: 4.1.2
       simple-git: 4.0.2(supports-color@8.1.1)
       yargs: 17.7.3
     transitivePeerDependencies:
       - supports-color
 
-  '@callstack/reassure-compare@1.6.1':
+  '@callstack/reassure-compare@1.7.0':
     dependencies:
-      '@callstack/reassure-logger': 1.6.1
+      '@callstack/reassure-logger': 1.7.0
       mathjs: 15.2.0
       ts-markdown-builder: 0.6.0
       ts-regex-builder: 1.8.2
       zod: 4.6.7
 
-  '@callstack/reassure-danger@1.6.1': {}
+  '@callstack/reassure-danger@1.7.0': {}
 
-  '@callstack/reassure-logger@1.6.1':
+  '@callstack/reassure-logger@1.7.0':
     dependencies:
       chalk: 4.1.2
 
-  '@callstack/reassure-measure@1.6.1(react@19.3.0)':
+  '@callstack/reassure-measure@1.7.0(react@19.3.0)':
     dependencies:
-      '@callstack/reassure-logger': 1.6.1
+      '@callstack/reassure-logger': 1.7.0
       mathjs: 15.2.0
       pretty-format: 30.5.1
       react: 19.3.0
@@ -10213,10 +10223,10 @@ snapshots:
 
   '@react-native/gradle-plugin@0.88.1': {}
 
-  '@react-native/jest-preset@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)':
+  '@react-native/jest-preset@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)':
     dependencies:
       '@jest/create-cache-key-function': 29.7.0
-      '@react-native/js-polyfills': 0.88.1
+      '@react-native/js-polyfills': 0.88.2
       babel-jest: 29.7.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
       jest-environment-node: 29.7.0
       react: 19.3.0
@@ -10226,6 +10236,8 @@ snapshots:
       - supports-color
 
   '@react-native/js-polyfills@0.88.1': {}
+
+  '@react-native/js-polyfills@0.88.2': {}
 
   '@react-native/normalize-colors@0.88.1': {}
 
@@ -13367,11 +13379,11 @@ snapshots:
       jest-util: 30.5.1
       jest-validate: 30.5.1
 
-  jest-expo@58.0.16(b29b77dae042fbc8ac0f5a38f9d2cbcc):
+  jest-expo@58.0.17(448e7d7d00dbbe2392bd7575856d46d5):
     dependencies:
       '@jest/create-cache-key-function': 30.5.1
       '@jest/globals': 30.5.2(supports-color@8.1.1)
-      '@react-native/jest-preset': 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+      '@react-native/jest-preset': 0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       babel-jest: 30.1.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
       jest: 30.5.2(@types/node@26.0.1)(supports-color@8.1.1)
       jest-environment-jsdom: 30.5.2(supports-color@8.1.1)
@@ -15220,12 +15232,12 @@ snapshots:
       string_decoder: 1.1.1
       util-deprecate: 1.0.2
 
-  reassure@1.6.1(react@19.3.0)(supports-color@8.1.1):
+  reassure@1.7.0(react@19.3.0)(supports-color@8.1.1):
     dependencies:
-      '@callstack/reassure-cli': 1.6.1(supports-color@8.1.1)
-      '@callstack/reassure-compare': 1.6.1
-      '@callstack/reassure-danger': 1.6.1
-      '@callstack/reassure-measure': 1.6.1(react@19.3.0)
+      '@callstack/reassure-cli': 1.7.0(supports-color@8.1.1)
+      '@callstack/reassure-compare': 1.7.0
+      '@callstack/reassure-danger': 1.7.0
+      '@callstack/reassure-measure': 1.7.0(react@19.3.0)
     transitivePeerDependencies:
       - react
       - supports-color
